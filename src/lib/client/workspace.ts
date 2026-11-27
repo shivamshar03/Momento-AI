@@ -1,0 +1,109 @@
+import { create } from "zustand";
+import { deviceList, deviceSave, deviceRemove, deviceFile } from "./device";
+import { type Input, type Memory, searchMemories } from "../memory";
+export async function json<T>(path: string, options?: RequestInit): Promise<T> {
+  const res = await fetch(path, { ...options, cache: "no-store" });
+  const body = await res.json();
+  if (!res.ok)
+    throw Object.assign(new Error(body.error || "Request failed."), {
+      status: res.status,
+    });
+  return body;
+}
+type State = {
+  items: Memory[];
+  managed: boolean;
+  name: string;
+  ready: boolean;
+  login: boolean;
+  load: (managed: boolean) => Promise<void>;
+  save: (input: Input, id?: string, file?: File) => Promise<void>;
+  remove: (id: string) => Promise<void>;
+};
+export const useWorkspace = create<State>((set, get) => ({
+  items: [],
+  managed: false,
+  name: "My workspace",
+  ready: false,
+  login: false,
+  async load(managed) {
+    set({ managed });
+    try {
+      if (managed) {
+        const user = await json<{ name: string }>("/api/session");
+        const items = await json<Memory[]>("/api/memories");
+        set({ items, name: user.name, login: false, ready: true });
+      } else
+        set({
+          items: await deviceList(),
+          ready: true,
+          name: "My workspace",
+          login: false,
+        });
+    } catch (e) {
+      if ((e as { status?: number }).status === 401) {
+        set({ login: true, ready: true, items: [] });
+        return;
+      }
+      throw e;
+    }
+  },
+  async save(input, id, file) {
+    let item: Memory;
+    if (get().managed) {
+      const form = new FormData();
+      form.set("data", JSON.stringify(input));
+      if (file) form.set("file", file);
+      item = await json<Memory>(
+        id ? "/api/memories/" + id : "/api/memories",
+        file
+          ? { method: "POST", body: form }
+          : {
+              method: id ? "PATCH" : "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(input),
+            },
+      );
+    } else item = await deviceSave(input, id, file);
+    set((s) => ({ items: [item, ...s.items.filter((m) => m.id !== item.id)] }));
+  },
+  async remove(id) {
+    if (get().managed) await json("/api/memories/" + id, { method: "DELETE" });
+    else await deviceRemove(id);
+    set((s) => ({ items: s.items.filter((m) => m.id !== id) }));
+  },
+}));
+export async function download(item: Memory, managed: boolean) {
+  const anchor = document.createElement("a");
+  if (managed)
+    anchor.href = (
+      await json<{ url: string }>("/api/memories/" + item.id + "/file")
+    ).url;
+  else {
+    const file = await deviceFile(item.id);
+    if (!file) throw new Error("The attachment could not be found.");
+    anchor.href = URL.createObjectURL(file);
+    setTimeout(() => URL.revokeObjectURL(anchor.href), 30000);
+  }
+  anchor.download = item.filename || "attachment";
+  anchor.click();
+}
+export async function ask(question: string) {
+  const { items, managed } = useWorkspace.getState();
+  if (managed)
+    return json<{ answer: string; sources: Memory[] }>("/api/assistant", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question }),
+    });
+  const sources = searchMemories(items, question).slice(0, 4);
+  return {
+    answer:
+      sources.length === 1
+        ? sources[0].content || sources[0].title
+        : sources.length
+          ? "Here are the closest matches in your workspace."
+          : "I couldn’t find that in your memories. Try a name, place, or phrase you saved.",
+    sources,
+  };
+}
