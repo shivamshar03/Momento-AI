@@ -9,8 +9,8 @@ $job$);
 
 select cron.schedule('memento-index-and-clean','* * * * *',$job$
   select net.http_post(
-    url=(select decrypted_secret from vault.decrypted_secrets where name='memento_origin')||'/api/jobs/index',
-    headers=jsonb_build_object('Authorization','Bearer '||(select decrypted_secret from vault.decrypted_secrets where name='memento_job_secret')),
-    body='{}'::jsonb, timeout_milliseconds:=50000
+    url => (select decrypted_secret from vault.decrypted_secrets where name='memento_origin')||'/api/jobs/index',
+    headers => jsonb_build_object('Authorization','Bearer '||(select decrypted_secret from vault.decrypted_secrets where name='memento_job_secret')),
+    body => '{}'::jsonb, timeout_milliseconds => 50000
   ) where exists(select 1 from memento_jobs.queue where available<=now())
 $job$);

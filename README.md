@@ -2,6 +2,8 @@
 
 Memento is a single Next.js App Router application for saving notes, links, files, item locations, and reminders. Its dashboard, authenticated REST API, Server Actions, and job handler ship together from the repository root.
 
+For the full environment reference, Supabase and Vercel setup, authentication email templates, and administrator recovery procedures, follow the [configuration guide](docs/CONFIGURATION.md).
+
 ## Run locally
 
 Use Node.js 22 and npm.
