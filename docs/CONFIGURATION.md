@@ -25,7 +25,7 @@ Application-specific behavior follows the files linked in this guide. Platform i
 
 1. Create or select the Supabase project for this environment and collect its URL, API keys, and transaction pooler connection string.
 2. Apply `001_workspace.sql`, then `003_accounts.sql` to that project.
-3. Set the application environment variables in Vercel, including an explicit `DATABASE_URL`.
+3. Set the application environment variables in Vercel. Use the integration-provided `SUPABASE_POSTGRES_URL` directly, or configure one of the database URL alternatives below.
 4. Configure Supabase email/password authentication, redirect URLs, email templates, and an authentication email sender.
 5. Deploy the application and verify registration, confirmation, sign-in, and password recovery.
 6. Grant the first administrator access using a verified user UUID.
@@ -58,13 +58,16 @@ Use the variable names in this guide exactly. This app reads its Supabase and in
 - **`MEMENTO_SITE_URL`** — Set to the full public origin, such as `https://momentoai-topaz.vercel.app`. This determines the signup email callback origin. For a stable preview use its HTTPS origin. For local development use `http://localhost:3000`. Password-reset email links use the Supabase Site URL configured later.
 - **`SUPABASE_URL`** — Required in managed mode. Copy the project's API URL, normally `https://PROJECT_REF.supabase.co`, from Supabase's Connect dialog or API settings.
 - **`SUPABASE_PUBLISHABLE_KEY`** — Required in managed mode. Copy the publishable key from the same project. A legacy `anon` key is also supported by the Supabase client. This credential identifies the project, while a signed-in user's session establishes their identity. [Supabase API keys](https://supabase.com/docs/guides/api/api-keys)
-- **`DATABASE_URL`** — Set the complete PostgreSQL transaction pooler URI for the same Supabase project, with the database password and TLS enabled. Use this explicit variable for a deployment that works across existing app versions.
-- **`POSTGRES_URL`** — The current local implementation uses this as a fallback when `DATABASE_URL` is empty. An integration-provided value must point to this application's Supabase database with the required privileges. `DATABASE_URL` takes precedence. Confirm that the deployed revision includes `databaseUrl()` in `src/lib/server/db.ts` before relying on the fallback.
+- **`DATABASE_URL`** — Optional explicit database connection override with the highest priority. For manual setup, set this to the complete PostgreSQL transaction pooler URI for the same Supabase project, with the database password and TLS enabled.
+- **`SUPABASE_POSTGRES_URL`** — The database connection supplied by the Vercel Supabase integration. The app uses it directly when `DATABASE_URL` is empty or absent. Keep the existing integration value and use it as the deployment's database configuration.
+- **`POSTGRES_URL`** — Supported fallback when both `DATABASE_URL` and `SUPABASE_POSTGRES_URL` are empty or absent. It must point to this application's Supabase transaction pooler with TLS and the required database privileges.
 - **`SUPABASE_SERVICE_ROLE_KEY`** — Required by the background worker to remove deleted attachments from Supabase Storage. Copy the server-side `service_role` credential for the same project. It has elevated access and belongs in the server environment. [Supabase API keys](https://supabase.com/docs/guides/api/api-keys)
+
+Configure one database URL variable. The app trims surrounding whitespace and selects the first non-empty value in the order `DATABASE_URL`, `SUPABASE_POSTGRES_URL`, then `POSTGRES_URL`. If a connection fails, correct or clear the selected variable before using a lower-priority value. Keep database URLs in server-side environment variables. Any `NEXT_PUBLIC_` variable is exposed to the browser and must contain only public configuration.
 
 The SQL connection needs access to `auth.users`, `public.memories`, and `memento_jobs`, and the ability to `SET LOCAL ROLE authenticated`. For the documented setup, use the Supabase `postgres` connection supplied by the Connect dialog. A custom database role needs equivalent app privileges. User-facing memory queries switch to `authenticated` within a transaction and set the verified user UUID, allowing row-level security to enforce ownership.
 
-The local fallback is implemented in [db.ts](../src/lib/server/db.ts). Session validation and mode selection are in [auth.ts](../src/lib/server/auth.ts).
+URL resolution and pool creation are implemented in [db.ts](../src/lib/server/db.ts). Both the raw SQL connection and the Drizzle repository use this server-only configuration. Session validation and managed-mode detection use the same URL resolution through [auth.ts](../src/lib/server/auth.ts).
 
 ### Encryption and provider settings
 
@@ -124,12 +127,14 @@ The framework supplies `NODE_ENV`. This app uses `NODE_ENV=production` to mark s
 
 Replace each `REPLACE_...` value with the corresponding value for one environment. The empty provider and embedding fields can stay empty until those features are configured. For local development, use the local origin and the development Supabase project.
 
+This example uses `SUPABASE_POSTGRES_URL`, matching the Vercel Supabase integration. Keep values already supplied by the integration. For a manual connection, choose one supported database URL variable and set its value.
+
 ```dotenv
 MEMENTO_MODE=managed
 MEMENTO_SITE_URL=https://momentoai-topaz.vercel.app
 SUPABASE_URL=https://REPLACE_PROJECT_REF.supabase.co
 SUPABASE_PUBLISHABLE_KEY=REPLACE_PROJECT_PUBLISHABLE_KEY
-DATABASE_URL=postgresql://postgres.REPLACE_PROJECT_REF:REPLACE_ENCODED_DATABASE_PASSWORD@REPLACE_POOLER_HOST:6543/postgres?sslmode=require
+SUPABASE_POSTGRES_URL=postgresql://postgres.REPLACE_PROJECT_REF:REPLACE_ENCODED_DATABASE_PASSWORD@REPLACE_POOLER_HOST:6543/postgres?sslmode=require
 SUPABASE_SERVICE_ROLE_KEY=REPLACE_PROJECT_SERVICE_ROLE_KEY
 
 MEMENTO_ENCRYPTION_KEY=REPLACE_64_HEX_CHARACTER_ENCRYPTION_KEY
@@ -150,6 +155,8 @@ MEMENTO_JOB_SECRET=REPLACE_GENERATED_JOB_SECRET
 ## Supabase database and storage
 
 ### Collect the connection details
+
+If the Vercel Supabase integration has already supplied `SUPABASE_POSTGRES_URL` for the intended environment, use that connection directly and proceed to the schema setup. Check that its Supabase project matches the application's Auth settings and that any higher-priority `DATABASE_URL` value is intentional. Follow these steps when configuring a connection manually.
 
 1. Open the target Supabase project and select **Connect**.
 2. Choose **Transaction pooler** and copy its connection string. The typical port is `6543`. Copy the actual host and username supplied for your project.
@@ -628,7 +635,7 @@ Configure Supabase custom SMTP, verify the sender, and inspect Auth and SMTP del
 
 ### Database connection errors or permission denied for authenticated
 
-Recheck the transaction pooler host, port, username, database password, TLS option, and project. Verify the password was encoded correctly and the project is active. Inspect whether `DATABASE_URL` is overriding an integration-provided value. Use the project's privileged SQL connection as documented, or grant the custom role the specific privileges required by the application.
+Recheck the transaction pooler host, port, username, database password, TLS option, and project. Verify the password was encoded correctly and the project is active. Check the first non-empty value in the priority order `DATABASE_URL`, `SUPABASE_POSTGRES_URL`, then `POSTGRES_URL`. A stale higher-priority value overrides the integration's connection. Keep the intended variable configured and clear obsolete overrides, then redeploy. Use the project's privileged SQL connection as documented, or grant the custom role the specific privileges required by the application.
 
 For the `authenticated` role, the server must be able to start a transaction, set the user's claims, switch role, and query the RLS-protected memories table. Changing row-level security to work around a connection problem changes the ownership guarantees. Repair the connection or migration state.
 

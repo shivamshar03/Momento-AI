@@ -1,7 +1,8 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
-import { db } from "./db";
+import { databaseUrl, db } from "./db";
+import { HttpError } from "./http";
 import { accessSchema, type Access } from "../account";
 import { cookies } from "next/headers";
 
@@ -11,16 +12,9 @@ export const isManaged = () =>
     : Boolean(
         process.env.SUPABASE_URL ||
         process.env.SUPABASE_PUBLISHABLE_KEY ||
-        process.env.DATABASE_URL,
+        databaseUrl(),
       );
-export class HttpError extends Error {
-  constructor(
-    public status: number,
-    message: string,
-  ) {
-    super(message);
-  }
-}
+export { HttpError };
 export async function authClient(token?: string) {
   if (!isManaged())
     throw new HttpError(409, "This workspace uses device storage.");

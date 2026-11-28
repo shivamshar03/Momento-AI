@@ -1,11 +1,24 @@
 import "server-only";
 import postgres from "postgres";
-let pool: ReturnType<typeof postgres> | undefined;
-export function db() {
-  if (!process.env.DATABASE_URL)
-    throw new Error("Database connection required");
-  return (pool ??= postgres(process.env.DATABASE_URL, {
+import { HttpError } from "./http";
+
+export const databaseUrl = () =>
+  process.env.DATABASE_URL?.trim() ||
+  process.env.SUPABASE_POSTGRES_URL?.trim() ||
+  process.env.POSTGRES_URL?.trim();
+
+export function createPool() {
+  const url = databaseUrl();
+  if (!url)
+    throw new HttpError(
+      503,
+      "Workspace database is not configured. Set DATABASE_URL, SUPABASE_POSTGRES_URL, or POSTGRES_URL in the deployment.",
+    );
+  return postgres(url, {
     prepare: false,
     max: 2,
-  }));
+  });
 }
+
+let pool: ReturnType<typeof postgres> | undefined;
+export const db = () => (pool ??= createPool());

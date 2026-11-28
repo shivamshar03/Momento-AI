@@ -1,5 +1,12 @@
 import { ZodError } from "zod";
-import { HttpError } from "./auth";
+export class HttpError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
 export async function handle(fn: () => Promise<unknown>) {
   try {
     return Response.json(await fn(), {
