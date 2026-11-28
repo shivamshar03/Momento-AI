@@ -28,6 +28,12 @@ export async function handle(fn: () => Promise<unknown>) {
 }
 export function protectMutation(req: Request) {
   const origin = req.headers.get("origin");
-  if (origin && origin !== new URL(req.url).origin)
-    throw new HttpError(403, "Invalid request origin.");
+  if (!origin) return;
+  // Next can use an internal hostname for req.url. Host identifies the
+  // browser-facing authority, including the port on a self-hosted deployment.
+  const target = new URL(req.url);
+  const host = req.headers.get("host") || target.host;
+  if (origin === "https://" + host) return;
+  if (target.protocol === "http:" && origin === "http://" + host) return;
+  throw new HttpError(403, "Invalid request origin.");
 }
