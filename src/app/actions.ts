@@ -1,6 +1,20 @@
 "use server";
 import { z } from "zod";
+import { headers } from "next/headers";
 import { authClient } from "@/lib/server/auth";
+
+async function signupRedirectUrl() {
+  const vercelHost =
+    (process.env.VERCEL_ENV === "production" &&
+      process.env.VERCEL_PROJECT_PRODUCTION_URL) ||
+    process.env.VERCEL_URL;
+  const origin =
+    process.env.MEMENTO_SITE_URL ||
+    (vercelHost && `https://${vercelHost}`) ||
+    (await headers()).get("origin");
+  return origin ? new URL("/auth/confirm", origin).href : undefined;
+}
+
 export async function signIn(
   mode: "login" | "register",
   email: string,
@@ -17,7 +31,11 @@ export async function signIn(
   const client = await authClient();
   const result =
     mode === "register"
-      ? await client.auth.signUp({ email, password })
+      ? await client.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: await signupRedirectUrl() },
+        })
       : await client.auth.signInWithPassword({ email, password });
   if (result.error) return { error: result.error.message };
   return { confirm: !result.data.session };
