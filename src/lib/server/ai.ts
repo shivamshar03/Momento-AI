@@ -2,6 +2,9 @@ import "server-only";
 import { z } from "zod";
 import { closest, listMemories } from "./repository";
 import { searchMemories } from "../memory";
+import { db } from "./db";
+import { providerBase } from "./providers";
+import { unseal } from "./secrets";
 import { HttpError } from "./auth";
 
 export const embeddingsEnabled = () =>
@@ -40,26 +43,47 @@ export async function retrieve(owner: string, q: string) {
     ).values(),
   );
 }
-export async function recall(owner: string, question: string) {
-  const sources = (await retrieve(owner, question)).slice(0, 4);
-  if (!sources.length || !process.env.GROQ_API_KEY)
+export async function recall(
+  owner: string,
+  question: string,
+  mode: "recall" | "brief" = "recall",
+) {
+  const sources =
+    mode === "brief"
+      ? (await listMemories(owner)).filter((m) => !m.done).slice(0, 8)
+      : (await retrieve(owner, question)).slice(0, 4);
+  const [account] =
+    await db()`select provider,model,api_secret from memento_jobs.accounts where owner=${owner} and active and ai`;
+  if (!account) throw new HttpError(403, "AI access is disabled.");
+  const provider = account.provider || "groq";
+  const key = account.api_secret
+    ? unseal(account.api_secret, owner + ":ai:" + provider)
+    : process.env.GROQ_API_KEY;
+  if (mode === "brief" && !key)
+    throw new HttpError(
+      409,
+      "Connect an AI provider in Settings to generate a briefing.",
+    );
+  if (!sources.length || !key)
     return {
       answer: sources.length
         ? "Here’s what I found in your workspace."
         : "I couldn’t find a matching memory. Try another detail.",
       sources,
     };
-  const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+  const res = await fetch(providerBase(provider) + "/chat/completions", {
+    redirect: "error",
+    cache: "no-store",
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: "Bearer " + process.env.GROQ_API_KEY,
+      Authorization: "Bearer " + key,
     },
     signal: AbortSignal.timeout(20000),
     body: JSON.stringify({
-      model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
-      temperature: 0.2,
-      max_tokens: 450,
+      model:
+        account.model || process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+
       messages: [
         {
           role: "system",
@@ -69,7 +93,10 @@ export async function recall(owner: string, question: string) {
         {
           role: "user",
           content: JSON.stringify({
-            question,
+            question:
+              mode === "brief"
+                ? "Give a short briefing of these recent memories. Highlight open reminders and their due dates."
+                : question,
             memories: sources.map(({ title, content, url, due }) => ({
               title,
               content: content.slice(0, 3000),
@@ -84,7 +111,7 @@ export async function recall(owner: string, question: string) {
   if (!res.ok)
     throw new HttpError(
       502,
-      "The assistant is unavailable. Try again shortly.",
+      "The AI provider could not complete this request. Check the model, API key and provider quota.",
     );
   const answer = z
     .string()

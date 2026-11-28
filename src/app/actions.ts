@@ -26,3 +26,31 @@ export async function signOut() {
   const { error } = await (await authClient()).auth.signOut();
   if (error) throw new Error("Sign out failed. Try again.");
 }
+
+export async function requestPasswordReset(email: string) {
+  if (!z.email().max(254).safeParse(email).success)
+    return { error: "Enter a valid email address." };
+  const { error } = await (
+    await authClient()
+  ).auth.resetPasswordForEmail(email);
+  return error
+    ? { error: "Unable to request a reset. Try again shortly." }
+    : {};
+}
+export async function updatePassword(password: string) {
+  if (password.length < 8 || password.length > 256)
+    return { error: "Use 8–256 characters." };
+  const client = await authClient();
+  const { data } = await client.auth.getUser();
+  if (!data.user)
+    return {
+      error: "Request a fresh password reset link and open it in this browser.",
+    };
+  const { error } = await client.auth.updateUser({ password });
+  return error
+    ? {
+        error:
+          "Password update failed. Try a different password or request a fresh link.",
+      }
+    : {};
+}

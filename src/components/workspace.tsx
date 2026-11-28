@@ -5,11 +5,9 @@ import {
   Bell,
   CalendarDays,
   ChevronDown,
-  Database,
-  HardDrive,
+  Shield,
   Layers3,
   LayoutGrid,
-  LogOut,
   Menu,
   PanelLeft,
   Pin,
@@ -28,10 +26,12 @@ import {
   type Memory,
 } from "@/lib/memory";
 import { useWorkspace, ask, json } from "@/lib/client/workspace";
-import { signIn, signOut } from "@/app/actions";
+import { signIn, signOut, requestPasswordReset } from "@/app/actions";
 import { Brand, color } from "./visuals";
 import Overview, { Empty, MemoryRows, ReminderRows } from "./overview";
 import { Detail, Dialog, Editor, message, SearchDialog } from "./dialogs";
+import { AccountSettings, useInstall } from "./account-settings";
+import { AdminPanel } from "./admin-panel";
 import { Button } from "./ui/button";
 
 const navigation: [string, LucideIcon][] = [
@@ -52,20 +52,22 @@ const descriptions: Record<string, string> = {
 type Overlay =
   | { type: "editor"; kind: Kind; item?: Memory }
   | { type: "detail"; id: string }
-  | { type: "search" | "notifications" | "settings" }
+  | { type: "search" | "notifications" | "settings" | "admin" }
   | null;
 const sortDue = (a: Memory, b: Memory) =>
   (a.due || "").localeCompare(b.due || "");
-function initialView() {
+function initialView(home: string = "Overview") {
   try {
     const s = decodeURIComponent(window.location.hash.slice(1));
-    return views.includes(s) ? s : "Overview";
+    return views.includes(s) ? s : home;
   } catch {
     return "Overview";
   }
 }
 export default function Workspace({ managed }: { managed: boolean }) {
-  const { items, load, save, name, ready, login } = useWorkspace();
+  const { items, load, save, name, ready, login, preferences, access } =
+    useWorkspace();
+  const install = useInstall();
   const [view, setView] = useState("Overview"),
     [overlay, setOverlay] = useState<Overlay>(null),
     [mobile, setMobile] = useState(false),
@@ -90,9 +92,8 @@ export default function Workspace({ managed }: { managed: boolean }) {
   useEffect(() => {
     reload();
     setNow(new Date());
-    setView(initialView());
     const nav = () => {
-      setView(initialView());
+      setView(initialView(useWorkspace.getState().preferences.home));
       setFilter("All");
       setMobile(false);
       setOverlay(null);
@@ -118,6 +119,12 @@ export default function Workspace({ managed }: { managed: boolean }) {
       clearInterval(tick);
     };
   }, [managed, load]);
+  useEffect(() => {
+    if (ready) setView(initialView(useWorkspace.getState().preferences.home));
+  }, [ready, login]);
+  useEffect(() => {
+    if (view === "Ask Memento" && !access.ai) setView("Overview");
+  }, [access.ai, view]);
   useEffect(() => {
     if (!managed || !ready || login) return;
     let active = true;
@@ -158,7 +165,10 @@ export default function Workspace({ managed }: { managed: boolean }) {
       report(message(e));
     }
   };
-  const askQuestion = async (q: string) => {
+  const askQuestion = async (
+    q: string,
+    mode: "recall" | "brief" = "recall",
+  ) => {
     go("Ask Memento");
     if (!q || pending.current) return;
     pending.current = true;
@@ -167,7 +177,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
     setPrompt("");
     setAnswer(null);
     try {
-      setAnswer(await ask(q));
+      setAnswer(await ask(q, mode));
     } catch (e) {
       setAnswer({ answer: message(e), sources: [] });
     } finally {
@@ -203,16 +213,25 @@ export default function Workspace({ managed }: { managed: boolean }) {
         <Brand />
         {loadError ? (
           <div role="alert" className="error">
-            {loadError} <button onClick={reload}>Retry</button>
+            {loadError} <button onClick={reload}>Retry</button>{" "}
+            <button
+              onClick={async () => {
+                await signOut();
+                window.location.reload();
+              }}
+            >
+              Sign out
+            </button>
           </div>
         ) : (
           <p role="status">Opening your workspace…</p>
         )}
       </main>
     );
-  if (managed && login) return <Account onSuccess={reload} />;
+  if (managed && login)
+    return <Account onSuccess={() => window.location.reload()} />;
   return (
-    <div className="app-shell">
+    <div className={"app-shell" + (preferences.compact ? " compact" : "")}>
       {mobile && (
         <button
           className="scrim"
@@ -225,21 +244,23 @@ export default function Workspace({ managed }: { managed: boolean }) {
         <div className="side-main">
           <div className="side-label">Workspace</div>
           <nav>
-            {navigation.map(([label, Icon]) => (
-              <button
-                key={label}
-                className={"nav-item " + (view === label ? "selected" : "")}
-                onClick={() => go(label)}
-                aria-current={view === label ? "page" : undefined}
-              >
-                <Icon size={18} />
-                <span>{label}</span>
-                {label === "All memories" && <small>{all.length}</small>}
-                {label === "Reminders" && openReminders.length > 0 && (
-                  <small>{openReminders.length}</small>
-                )}
-              </button>
-            ))}
+            {navigation
+              .filter(([label]) => label !== "Ask Memento" || access.ai)
+              .map(([label, Icon]) => (
+                <button
+                  key={label}
+                  className={"nav-item " + (view === label ? "selected" : "")}
+                  onClick={() => go(label)}
+                  aria-current={view === label ? "page" : undefined}
+                >
+                  <Icon size={18} />
+                  <span>{label}</span>
+                  {label === "All memories" && <small>{all.length}</small>}
+                  {label === "Reminders" && openReminders.length > 0 && (
+                    <small>{openReminders.length}</small>
+                  )}
+                </button>
+              ))}
           </nav>
           <div className="side-label collections-label">Collections</div>
           <nav>
@@ -258,6 +279,15 @@ export default function Workspace({ managed }: { managed: boolean }) {
           </nav>
         </div>
         <div className="sidebar-foot">
+          {access.admin && (
+            <button
+              className="nav-item"
+              onClick={() => setOverlay({ type: "admin" })}
+            >
+              <Shield size={18} />
+              Administration
+            </button>
+          )}
           <button
             className="nav-item"
             onClick={() => setOverlay({ type: "settings" })}
@@ -334,12 +364,16 @@ export default function Workspace({ managed }: { managed: boolean }) {
                   "Memories in your " + view.toLowerCase() + " collection."}
               </p>
             </div>
-            <Button
-              onClick={() => create(view === "Reminders" ? "Reminder" : "Note")}
-            >
-              <Plus size={17} />
-              New {view === "Reminders" ? "reminder" : "memory"}
-            </Button>
+            {access.writable && (
+              <Button
+                onClick={() =>
+                  create(view === "Reminders" ? "Reminder" : "Note")
+                }
+              >
+                <Plus size={17} />
+                New {view === "Reminders" ? "reminder" : "memory"}
+              </Button>
+            )}
           </div>
           {loadError ? (
             <div role="alert" className="error">
@@ -431,6 +465,20 @@ export default function Workspace({ managed }: { managed: boolean }) {
                   <ArrowUp size={17} />
                 </Button>
               </form>
+              {managed && (
+                <Button
+                  variant="outline"
+                  disabled={asking}
+                  onClick={() =>
+                    askQuestion(
+                      "Brief me on my recent workspace activity",
+                      "brief",
+                    )
+                  }
+                >
+                  Generate workspace briefing
+                </Button>
+              )}
               {!question && (
                 <div className="suggestions">
                   {(managed
@@ -502,14 +550,14 @@ export default function Workspace({ managed }: { managed: boolean }) {
       {overlay?.type === "search" && (
         <SearchDialog close={() => setOverlay(null)} select={show} />
       )}
-      {overlay?.type === "editor" && (
+      {overlay?.type === "editor" && access.writable && (
         <Editor
           item={overlay.item}
           initialKind={overlay.kind}
           collection={
             collections.includes(view as Collection)
               ? (view as Collection)
-              : "Personal"
+              : preferences.collection
           }
           close={() => setOverlay(null)}
           saved={() => {
@@ -535,49 +583,21 @@ export default function Workspace({ managed }: { managed: boolean }) {
           )}
         </Dialog>
       )}
+      {overlay?.type === "admin" && access.admin && (
+        <Dialog title="Administration" close={() => setOverlay(null)}>
+          <AdminPanel />
+        </Dialog>
+      )}
       {overlay?.type === "settings" && (
         <Dialog title="Workspace settings" close={() => setOverlay(null)}>
-          <div className="settings-content">
-            <span className="settings-icon">
-              {managed ? <Database /> : <HardDrive />}
-            </span>
-            <h3>{managed ? "Connected workspace" : "Local workspace"}</h3>
-            <p>
-              {managed
-                ? "Your memories and attachments are saved to your signed-in account."
-                : "Your memories and files are stored in this browser on this device. Clearing site data removes this workspace."}
-            </p>
-            <div className="settings-row">
-              <span>Memories</span>
-              <strong>{all.length}</strong>
-            </div>
-            <div className="settings-row">
-              <span>Open reminders</span>
-              <strong>{openReminders.length}</strong>
-            </div>
-            {managed && (
-              <Button
-                variant="outline"
-                onClick={async () => {
-                  try {
-                    await signOut();
-                    window.location.reload();
-                  } catch (e) {
-                    report(message(e));
-                  }
-                }}
-              >
-                <LogOut size={16} />
-                Sign out
-              </Button>
-            )}
-          </div>
+          <AccountSettings install={install} />
         </Dialog>
       )}
     </div>
   );
 }
 function Account({ onSuccess }: { onSuccess: () => void }) {
+  const [reset, setReset] = useState(false);
   const [register, setRegister] = useState(false),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
@@ -585,7 +605,13 @@ function Account({ onSuccess }: { onSuccess: () => void }) {
     <main className="account">
       <Brand />
       <section className="list-panel">
-        <h1>{register ? "Create your workspace" : "Welcome back"}</h1>
+        <h1>
+          {reset
+            ? "Reset your password"
+            : register
+              ? "Create your workspace"
+              : "Welcome back"}
+        </h1>
         <form
           className="editor"
           onSubmit={async (e) => {
@@ -594,6 +620,16 @@ function Account({ onSuccess }: { onSuccess: () => void }) {
             setBusy(true);
             setError("");
             try {
+              if (reset) {
+                const result = await requestPasswordReset(
+                  String(f.get("email")),
+                );
+                setError(
+                  result.error ||
+                    "If this account exists, check your inbox for a reset link.",
+                );
+                return;
+              }
               const r = await signIn(
                 register ? "register" : "login",
                 String(f.get("email")),
@@ -614,31 +650,53 @@ function Account({ onSuccess }: { onSuccess: () => void }) {
             Email
             <input name="email" type="email" autoComplete="email" required />
           </label>
-          <label>
-            Password
-            <input
-              name="password"
-              type="password"
-              minLength={8}
-              maxLength={256}
-              autoComplete={register ? "new-password" : "current-password"}
-              required
-            />
-          </label>
+          {!reset && (
+            <label>
+              Password
+              <input
+                name="password"
+                type="password"
+                minLength={8}
+                maxLength={256}
+                autoComplete={register ? "new-password" : "current-password"}
+                required
+              />
+            </label>
+          )}
           {error && <p role="status">{error}</p>}
           <Button disabled={busy}>
-            {busy ? "Please wait…" : register ? "Create account" : "Sign in"}
+            {busy
+              ? "Please wait…"
+              : reset
+                ? "Send reset link"
+                : register
+                  ? "Create account"
+                  : "Sign in"}
           </Button>
         </form>
         <button
           className="text-link"
           onClick={() => {
-            setRegister(!register);
+            setRegister(reset ? false : !register);
+            setReset(false);
             setError("");
           }}
         >
-          {register ? "Sign in to an existing account" : "Create an account"}
+          {register || reset
+            ? "Sign in to an existing account"
+            : "Create an account"}
         </button>
+        {!register && !reset && (
+          <button
+            className="text-link recovery-link"
+            onClick={() => {
+              setReset(true);
+              setError("");
+            }}
+          >
+            Forgot password?
+          </button>
+        )}
       </section>
     </main>
   );

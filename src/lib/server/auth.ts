@@ -1,9 +1,18 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
+import { db } from "./db";
+import { accessSchema, type Access } from "../account";
 import { cookies } from "next/headers";
 
-export const isManaged = () => process.env.MEMENTO_MODE === "managed";
+export const isManaged = () =>
+  process.env.MEMENTO_MODE
+    ? process.env.MEMENTO_MODE === "managed"
+    : Boolean(
+        process.env.SUPABASE_URL ||
+        process.env.SUPABASE_PUBLISHABLE_KEY ||
+        process.env.DATABASE_URL,
+      );
 export class HttpError extends Error {
   constructor(
     public status: number,
@@ -41,7 +50,7 @@ export async function authClient(token?: string) {
     },
   });
 }
-export async function identity(request?: Request) {
+export async function identity(request?: Request, feature?: keyof Access) {
   const token = request?.headers
     .get("authorization")
     ?.match(/^Bearer (.+)$/i)?.[1];
@@ -49,5 +58,15 @@ export async function identity(request?: Request) {
   const { data, error } = await client.auth.getUser(token);
   if (error || !data.user)
     throw new HttpError(401, "Sign in to open your workspace.");
-  return { client, user: data.user };
+  const [row] =
+    await db()`select admin,active,writable,ai,gmail,push from memento_jobs.accounts where owner=${data.user.id}`;
+  if (!row?.active)
+    throw new HttpError(
+      403,
+      "Workspace access is suspended. Contact your administrator.",
+    );
+  const access = accessSchema.parse(row);
+  if (feature && !access[feature])
+    throw new HttpError(403, "Your administrator has disabled this feature.");
+  return { client, user: data.user, access };
 }

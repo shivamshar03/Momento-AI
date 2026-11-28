@@ -8,7 +8,7 @@ export function GET(req: Request) {
 export function POST(req: Request) {
   return handle(async () => {
     protectMutation(req);
-    const { user, client } = await identity(req);
+    const { user, client } = await identity(req, "writable");
     const form = req.headers
       .get("content-type")
       ?.includes("multipart/form-data")

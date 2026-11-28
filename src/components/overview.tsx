@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { collections, type Memory } from "@/lib/memory";
+import { useWorkspace } from "@/lib/client/workspace";
 import { age, color, dueLabel, FolderArt, MemoryIcon, Tag } from "./visuals";
 
 export function AssistantBanner({ onAsk }: { onAsk: (q: string) => void }) {
@@ -89,6 +90,7 @@ export function ReminderRows({
   toggle: (m: Memory) => void;
   open: (id: string) => void;
 }) {
+  const writable = useWorkspace((s) => s.access.writable);
   return (
     <div className="reminder-rows">
       {items.map((m) => (
@@ -97,6 +99,7 @@ export function ReminderRows({
           key={m.id}
         >
           <button
+            disabled={!writable}
             className="check-box"
             aria-label={(m.done ? "Reopen " : "Complete ") + m.title}
             onClick={() => toggle(m)}
@@ -138,13 +141,14 @@ export default function Overview({
   toggle: (m: Memory) => void;
   addReminder: () => void;
 }) {
+  const access = useWorkspace((s) => s.access);
   const records = items.filter((m) => m.kind !== "Reminder");
   const reminders = items
     .filter((m) => m.kind === "Reminder" && !m.done)
     .sort((a, b) => (a.due || "").localeCompare(b.due || ""));
   return (
     <>
-      <AssistantBanner onAsk={onAsk} />
+      {access.ai && <AssistantBanner onAsk={onAsk} />}
       <section className="collection-section">
         <div className="section-heading">
           <h2>Collections</h2>
@@ -212,10 +216,12 @@ export default function Overview({
           ) : (
             <Empty text="You’re all caught up." />
           )}
-          <button className="inline-add" onClick={addReminder}>
-            <Plus size={15} />
-            Add reminder
-          </button>
+          {access.writable && (
+            <button className="inline-add" onClick={addReminder}>
+              <Plus size={15} />
+              Add reminder
+            </button>
+          )}
         </section>
       </div>
     </>

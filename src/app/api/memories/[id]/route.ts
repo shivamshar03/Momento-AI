@@ -20,7 +20,7 @@ export function GET(req: Request, ctx: Context) {
 export function PATCH(req: Request, ctx: Context) {
   return handle(async () => {
     protectMutation(req);
-    const { user } = await identity(req);
+    const { user } = await identity(req, "writable");
     return saveMemory(
       user.id,
       inputSchema.parse(await req.json()),
@@ -34,7 +34,7 @@ export function PATCH(req: Request, ctx: Context) {
 export function DELETE(req: Request, ctx: Context) {
   return handle(async () => {
     protectMutation(req);
-    const { user } = await identity(req);
+    const { user } = await identity(req, "writable");
     await removeMemory(
       user.id,
       z

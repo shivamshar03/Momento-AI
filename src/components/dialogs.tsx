@@ -272,7 +272,7 @@ export function Detail({
   edit: (m: Memory) => void;
   report: (s: string) => void;
 }) {
-  const { items, save, remove, managed } = useWorkspace();
+  const { items, save, remove, managed, access } = useWorkspace();
   const item = items.find((m) => m.id === id);
   const [confirm, setConfirm] = useState(false),
     [busy, setBusy] = useState(false),
@@ -337,54 +337,55 @@ export function Detail({
             {error}
           </p>
         )}
-        {confirm ? (
-          <div className="delete-confirm">
-            <p>
-              Delete this memory{item.filename ? " and its attachment" : ""}?
-            </p>
-            <Button variant="outline" onClick={() => setConfirm(false)}>
-              Cancel
-            </Button>
-            <Button
-              disabled={busy}
-              onClick={() =>
-                run(async () => {
-                  await remove(id);
-                  close();
-                  report("Memory deleted");
-                })
-              }
-            >
-              Delete
-            </Button>
-          </div>
-        ) : (
-          <footer>
-            <Button
-              disabled={busy}
-              variant="ghost"
-              size="icon"
-              aria-label="Delete memory"
-              onClick={() => setConfirm(true)}
-            >
-              <Trash2 size={17} />
-            </Button>
-            <Button
-              disabled={busy}
-              variant="outline"
-              onClick={() =>
-                run(() => save({ ...item, pinned: !item.pinned }, id))
-              }
-            >
-              <Pin size={15} />
-              {item.pinned ? "Unpin" : "Pin"}
-            </Button>
-            <Button onClick={() => edit(item)}>
-              <Pencil size={15} />
-              Edit
-            </Button>
-          </footer>
-        )}
+        {access.writable &&
+          (confirm ? (
+            <div className="delete-confirm">
+              <p>
+                Delete this memory{item.filename ? " and its attachment" : ""}?
+              </p>
+              <Button variant="outline" onClick={() => setConfirm(false)}>
+                Cancel
+              </Button>
+              <Button
+                disabled={busy}
+                onClick={() =>
+                  run(async () => {
+                    await remove(id);
+                    close();
+                    report("Memory deleted");
+                  })
+                }
+              >
+                Delete
+              </Button>
+            </div>
+          ) : (
+            <footer>
+              <Button
+                disabled={busy}
+                variant="ghost"
+                size="icon"
+                aria-label="Delete memory"
+                onClick={() => setConfirm(true)}
+              >
+                <Trash2 size={17} />
+              </Button>
+              <Button
+                disabled={busy}
+                variant="outline"
+                onClick={() =>
+                  run(() => save({ ...item, pinned: !item.pinned }, id))
+                }
+              >
+                <Pin size={15} />
+                {item.pinned ? "Unpin" : "Pin"}
+              </Button>
+              <Button onClick={() => edit(item)}>
+                <Pencil size={15} />
+                Edit
+              </Button>
+            </footer>
+          ))}
       </div>
     </Dialog>
   );

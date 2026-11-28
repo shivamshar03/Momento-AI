@@ -1,3 +1,10 @@
+import {
+  defaults,
+  deviceAccess,
+  preferencesSchema,
+  type Account,
+  type Preferences,
+} from "../account";
 import { create } from "zustand";
 import { deviceList, deviceSave, deviceRemove, deviceFile } from "./device";
 import { type Input, type Memory, searchMemories } from "../memory";
@@ -11,6 +18,9 @@ export async function json<T>(path: string, options?: RequestInit): Promise<T> {
   return body;
 }
 type State = {
+  account: Account | null;
+  preferences: Preferences;
+  access: Account["access"];
   items: Memory[];
   managed: boolean;
   name: string;
@@ -21,6 +31,9 @@ type State = {
   remove: (id: string) => Promise<void>;
 };
 export const useWorkspace = create<State>((set, get) => ({
+  account: null,
+  preferences: defaults,
+  access: deviceAccess,
   items: [],
   managed: false,
   name: "My workspace",
@@ -30,21 +43,37 @@ export const useWorkspace = create<State>((set, get) => ({
     set({ managed });
     try {
       if (managed) {
-        const user = await json<{ name: string }>("/api/session");
+        const user = await json<Account>("/api/session");
         const items = await json<Memory[]>("/api/memories");
-        set({ items, name: user.name, login: false, ready: true });
-      } else
+        set({
+          items,
+          name: user.name,
+          account: user,
+          preferences: user.preferences,
+          access: user.access,
+          login: false,
+          ready: true,
+        });
+      } else {
+        const parsed = preferencesSchema.safeParse(
+          JSON.parse(localStorage.getItem("memento.preferences") || "{}"),
+        );
+        const preferences = parsed.success ? parsed.data : defaults;
         set({
           items: await deviceList(),
           ready: true,
-          name: "My workspace",
+          name: preferences.name || "My workspace",
+          preferences,
           login: false,
         });
+      }
     } catch (e) {
       if ((e as { status?: number }).status === 401) {
         set({ login: true, ready: true, items: [] });
         return;
       }
+      if (managed)
+        set({ items: [], account: null, ready: false, login: false });
       throw e;
     }
   },
@@ -88,13 +117,16 @@ export async function download(item: Memory, managed: boolean) {
   anchor.download = item.filename || "attachment";
   anchor.click();
 }
-export async function ask(question: string) {
+export async function ask(
+  question: string,
+  mode: "recall" | "brief" = "recall",
+) {
   const { items, managed } = useWorkspace.getState();
   if (managed)
     return json<{ answer: string; sources: Memory[] }>("/api/assistant", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question }),
+      body: JSON.stringify({ question, mode }),
     });
   const sources = searchMemories(items, question).slice(0, 4);
   return {
