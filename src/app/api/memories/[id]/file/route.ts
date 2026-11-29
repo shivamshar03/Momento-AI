@@ -20,5 +20,5 @@ export function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
       });
     if (error) throw new HttpError(502, "File download unavailable.");
     return { url: data.signedUrl };
-  });
+  }, req);
 }

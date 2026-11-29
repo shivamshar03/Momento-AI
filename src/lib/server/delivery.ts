@@ -1,5 +1,5 @@
 import "server-only";
-import webpush from "web-push";
+import { sendNotification } from "web-push";
 import { mailbox } from "./gmail";
 import { db } from "./db";
 import { unseal } from "./secrets";
@@ -56,7 +56,7 @@ export async function deliver(job: Delivery) {
     join memento_jobs.accounts a on a.owner=d.owner where d.id=${job.device} and d.owner=${job.owner} and a.active and a.push`;
   if (!device) return;
   try {
-    await webpush.sendNotification(
+    await sendNotification(
       {
         endpoint: device.endpoint,
         keys: { p256dh: device.p256dh, auth: device.auth_key },

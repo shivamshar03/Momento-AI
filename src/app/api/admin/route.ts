@@ -16,16 +16,14 @@ export function GET(req: Request) {
       await db()`select a.owner,u.email,a.admin,a.active,a.writable,a.ai,a.gmail,a.push,a.preferences
       from memento_jobs.accounts a join auth.users u on u.id=a.owner order by u.created_at,a.owner limit 26 offset ${page * 25}`;
     return {
-      users: rows
-        .slice(0, 25)
-        .map((r) => ({
-          ...r,
-          preferences: preferencesSchema.parse(r.preferences),
-        })),
+      users: rows.slice(0, 25).map((r) => ({
+        ...r,
+        preferences: preferencesSchema.parse(r.preferences),
+      })),
       next: rows.length > 25,
       self: user.id,
     };
-  });
+  }, req);
 }
 export function PATCH(req: Request) {
   return handle(async () => {
@@ -73,5 +71,5 @@ export function PATCH(req: Request) {
       }
     });
     return { saved: true };
-  });
+  }, req);
 }

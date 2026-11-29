@@ -11,5 +11,5 @@ export function POST(req: Request) {
       .extend({ mode: z.enum(["recall", "brief"]).default("recall") })
       .parse(await req.json());
     return recall(user.id, input.question, input.mode);
-  });
+  }, req);
 }

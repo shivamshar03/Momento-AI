@@ -82,5 +82,5 @@ export function PATCH(req: Request) {
         break;
     }
     return { saved: true };
-  });
+  }, req);
 }

@@ -65,14 +65,24 @@ function initialView(home: string = "Overview") {
   }
 }
 export default function Workspace({ managed }: { managed: boolean }) {
-  const { items, load, save, name, ready, login, preferences, access } =
-    useWorkspace();
+  const {
+    items,
+    load,
+    save,
+    name,
+    ready,
+    login,
+    loading,
+    preferences,
+    access,
+  } = useWorkspace();
   const install = useInstall();
   const [view, setView] = useState("Overview"),
     [overlay, setOverlay] = useState<Overlay>(null),
     [mobile, setMobile] = useState(false),
     [toast, setToast] = useState(""),
-    [loadError, setLoadError] = useState("");
+    [loadError, setLoadError] = useState(""),
+    [requestId, setRequestId] = useState("");
   const [filter, setFilter] = useState("All"),
     [question, setQuestion] = useState(""),
     [prompt, setPrompt] = useState(""),
@@ -87,7 +97,11 @@ export default function Workspace({ managed }: { managed: boolean }) {
   const report = (s: string) => setToast(s);
   const reload = () => {
     setLoadError("");
-    load(managed).catch((e) => setLoadError(message(e)));
+    setRequestId("");
+    load(managed).catch((e) => {
+      setLoadError(message(e));
+      setRequestId(e.requestId || "");
+    });
   };
   useEffect(() => {
     reload();
@@ -108,7 +122,15 @@ export default function Workspace({ managed }: { managed: boolean }) {
     window.addEventListener("hashchange", nav);
     window.addEventListener("keydown", shortcut);
     const focus = () => {
-      load(managed).catch((e) => setLoadError(message(e)));
+      load(managed)
+        .then(() => {
+          setLoadError("");
+          setRequestId("");
+        })
+        .catch((e) => {
+          setLoadError(message(e));
+          setRequestId(e.requestId || "");
+        });
     };
     window.addEventListener("focus", focus);
     const tick = setInterval(() => setNow(new Date()), 30000);
@@ -213,11 +235,20 @@ export default function Workspace({ managed }: { managed: boolean }) {
         <Brand />
         {loadError ? (
           <div role="alert" className="error">
-            {loadError} <button onClick={reload}>Retry</button>{" "}
+            {loadError} {requestId && <p>Reference {requestId}</p>}
+            <button onClick={reload} disabled={loading}>
+              Retry
+            </button>{" "}
             <button
               onClick={async () => {
-                await signOut();
-                window.location.reload();
+                try {
+                  await signOut();
+                  window.location.reload();
+                } catch {
+                  setLoadError(
+                    "Sign-out could not be completed. Please retry.",
+                  );
+                }
               }}
             >
               Sign out

@@ -13,10 +13,13 @@ export function createPool() {
     throw new HttpError(
       503,
       "Workspace database is not configured. Set DATABASE_URL, SUPABASE_POSTGRES_URL, or POSTGRES_URL in the deployment.",
+      "configuration",
     );
   return postgres(url, {
     prepare: false,
     max: 2,
+    connect_timeout: 10,
+    idle_timeout: 20,
   });
 }
 

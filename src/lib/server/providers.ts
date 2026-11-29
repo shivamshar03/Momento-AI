@@ -1,5 +1,5 @@
 import "server-only";
-import { HttpError } from "./auth";
+import { HttpError } from "./http";
 const builtIn: Record<string, string> = {
   groq: "https://api.groq.com/openai/v1",
   openai: "https://api.openai.com/v1",
@@ -11,24 +11,37 @@ const builtIn: Record<string, string> = {
 export function providers(): Map<string, string> {
   const entries = new Map(Object.entries(builtIn));
   // Only operators configure destinations. Users select a provider and model.
-  for (const [name, base] of Object.entries(
-    JSON.parse(process.env.MEMENTO_LLM_PROVIDERS || "{}"),
-  )) {
+  try {
+    const configured: unknown = JSON.parse(
+      process.env.MEMENTO_LLM_PROVIDERS?.trim() || "{}",
+    );
     if (
-      typeof base !== "string" ||
-      !/^[\w -]{1,50}$/.test(name) ||
-      entries.has(name)
+      !configured ||
+      typeof configured !== "object" ||
+      Array.isArray(configured)
     )
-      continue;
-    const url = new URL(base);
-    if (
-      url.protocol === "https:" &&
-      !url.username &&
-      !url.password &&
-      !url.hash &&
-      !url.search
-    )
+      throw new Error();
+    for (const [name, base] of Object.entries(configured)) {
+      if (entries.has(name)) continue;
+      if (typeof base !== "string" || !/^[\w -]{1,50}$/.test(name))
+        throw new Error();
+      const url = new URL(base);
+      if (
+        url.protocol !== "https:" ||
+        url.username ||
+        url.password ||
+        url.hash ||
+        url.search
+      )
+        throw new Error();
       entries.set(name, base.replace(/\/+$/, ""));
+    }
+  } catch {
+    throw new HttpError(
+      503,
+      "AI provider configuration is invalid. Contact your administrator.",
+      "configuration",
+    );
   }
   return entries;
 }

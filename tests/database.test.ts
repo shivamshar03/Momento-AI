@@ -48,9 +48,7 @@ async function verify() {
     assert.throws(db, (error) => error instanceof HttpError && error.status === 503);
     const response = await handle(() => listMemories("00000000-0000-4000-8000-000000000001"));
     assert.equal(response.status, 503);
-    assert.deepEqual(await response.json(), {
-      error: "Workspace database is not configured. Set DATABASE_URL, SUPABASE_POSTGRES_URL, or POSTGRES_URL in the deployment.",
-    });
+    assert.equal((await response.json()).error, "Workspace database is not configured. Set DATABASE_URL, SUPABASE_POSTGRES_URL, or POSTGRES_URL in the deployment.");
   }
 
   process.env.SUPABASE_POSTGRES_URL = integration;
@@ -67,6 +65,8 @@ async function verify() {
     assert.equal(pool.options.ssl, "require");
     assert.equal(pool.options.prepare, false);
     assert.equal(pool.options.max, 2);
+    assert.equal(pool.options.connect_timeout, 10);
+    assert.equal(pool.options.idle_timeout, 20);
     assert.equal(pool.options.connection.supa, "base-pooler.x");
     assert.equal(cached.options.prepare, false);
     assert.equal(cached.options.max, 2);
@@ -81,7 +81,7 @@ async function verify() {
   process.env.DATABASE_URL = "invalid URL containing example-password";
   const response = await handle(async () => createPool());
   assert.equal(response.status, 500);
-  assert.deepEqual(await response.json(), { error: "The request could not be completed." });
+  assert.equal((await response.json()).error, "The request could not be completed.");
 }
 
 verify().catch((error) => {

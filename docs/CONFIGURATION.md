@@ -2,9 +2,9 @@
 
 Configure an account workspace with Supabase, deploy it on Vercel, and enable administrator controls, AI connections, Gmail updates, and mobile reminders. Complete the verification steps before opening registration to users.
 
-The examples use `https://momentoai-topaz.vercel.app`, the production origin recorded in this project's README. Substitute your actual application origin wherever it appears. An origin includes the scheme and hostname, with an optional port. Use HTTPS in production and omit a trailing slash in the origin settings below.
+The examples use `https://momento-io.vercel.app`, the production origin recorded in this project's README. Substitute your actual application origin wherever it appears. An origin includes the scheme and hostname, with an optional port. Use HTTPS in production and omit a trailing slash in the origin settings below.
 
-Application-specific behavior follows the files linked in this guide. Platform instructions were checked against official documentation on 28 November 2026.
+Application-specific behavior follows the files linked in this guide. Authentication and database platform instructions were checked against official documentation on 29 November 2026.
 
 ## Contents
 
@@ -54,8 +54,10 @@ Use the variable names in this guide exactly. This app reads its Supabase and in
 
 ### Account and database settings
 
+For the core account workspace, configure `MEMENTO_MODE=managed`, `MEMENTO_SITE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and one supported database URL. The official Vercel integration supplies the Supabase values. Additional credentials below are required when enabling their corresponding AI, Gmail, cleanup, scheduling, or push features.
+
 - **`MEMENTO_MODE`** — Set to `managed` for authentication and account workspaces. The exact value `device` selects browser storage. Set this explicitly for every deployment. When it is omitted, the current workspace code detects a managed configuration from the Supabase or database settings.
-- **`MEMENTO_SITE_URL`** — Set to the full public origin, such as `https://momentoai-topaz.vercel.app`. This determines the signup email callback origin. For a stable preview use its HTTPS origin. For local development use `http://localhost:3000`. Password-reset email links use the Supabase Site URL configured later.
+- **`MEMENTO_SITE_URL`** — Set to the full public origin, such as `https://momento-io.vercel.app`. This determines the signup and password-recovery email callback origin. For a stable preview use its HTTPS origin. For local development use `http://localhost:3000`. Dashboard invitation links use the Supabase Site URL configured later. Set that value separately in Supabase Authentication.
 - **`SUPABASE_URL`** — Required in managed mode. Copy the project's API URL, normally `https://PROJECT_REF.supabase.co`, from Supabase's Connect dialog or API settings.
 - **`SUPABASE_PUBLISHABLE_KEY`** — Required in managed mode. Copy the publishable key from the same project. A legacy `anon` key is also supported by the Supabase client. This credential identifies the project, while a signed-in user's session establishes their identity. [Supabase API keys](https://supabase.com/docs/guides/api/api-keys)
 - **`DATABASE_URL`** — Optional explicit database connection override with the highest priority. For manual setup, set this to the complete PostgreSQL transaction pooler URI for the same Supabase project, with the database password and TLS enabled.
@@ -67,7 +69,7 @@ Configure one database URL variable. The app trims surrounding whitespace and se
 
 The SQL connection needs access to `auth.users`, `public.memories`, and `memento_jobs`, and the ability to `SET LOCAL ROLE authenticated`. For the documented setup, use the Supabase `postgres` connection supplied by the Connect dialog. A custom database role needs equivalent app privileges. User-facing memory queries switch to `authenticated` within a transaction and set the verified user UUID, allowing row-level security to enforce ownership.
 
-URL resolution and pool creation are implemented in [db.ts](../src/lib/server/db.ts). Both the raw SQL connection and the Drizzle repository use this server-only configuration. Session validation and managed-mode detection use the same URL resolution through [auth.ts](../src/lib/server/auth.ts).
+URL resolution and pool creation are implemented in [db.ts](../src/lib/server/db.ts). The raw SQL connection and Drizzle repository share one lazily initialized server-only pool with at most two connections per application process, prepared statements disabled, a 10-second connection timeout, and a 20-second idle timeout. TLS follows the selected connection URL. Multiple Vercel instances each have their own bounded pool. Session validation and managed-mode detection use the same URL resolution through [auth.ts](../src/lib/server/auth.ts).
 
 ### Encryption and provider settings
 
@@ -131,7 +133,7 @@ This example uses `SUPABASE_POSTGRES_URL`, matching the Vercel Supabase integrat
 
 ```dotenv
 MEMENTO_MODE=managed
-MEMENTO_SITE_URL=https://momentoai-topaz.vercel.app
+MEMENTO_SITE_URL=https://momento-io.vercel.app
 SUPABASE_URL=https://REPLACE_PROJECT_REF.supabase.co
 SUPABASE_PUBLISHABLE_KEY=REPLACE_PROJECT_PUBLISHABLE_KEY
 SUPABASE_POSTGRES_URL=postgresql://postgres.REPLACE_PROJECT_REF:REPLACE_ENCODED_DATABASE_PASSWORD@REPLACE_POOLER_HOST:6543/postgres?sslmode=require
@@ -236,7 +238,7 @@ Keep `memento_jobs` private and use the application server for account settings,
 
 In **Authentication → Sign In / Providers**, enable the Email provider and **Confirm email**. Enable new-user signup if users should register themselves. Configure a password minimum of at least eight characters. The app accepts passwords from 8 through 256 characters, and Supabase can impose a stronger policy.
 
-The supported account flow is registration with email/password, confirmation, sign-in, sign-out, and password recovery. A new Auth user receives a matching `memento_jobs.accounts` row from the migration 003 trigger.
+The supported account flow is registration with email/password, confirmation, dashboard invitations with password setup, sign-in, sign-out, and password recovery. A new Auth user receives a matching `memento_jobs.accounts` row from the migration 003 trigger.
 
 ### Set the site and redirect URLs
 
@@ -245,26 +247,28 @@ In **Authentication → URL Configuration**, set the following for Production.
 **Site URL**
 
 ```text
-https://momentoai-topaz.vercel.app
+https://momento-io.vercel.app
 ```
 
 **Redirect URLs**
 
 ```text
-https://momentoai-topaz.vercel.app/auth/confirm
-https://momentoai-topaz.vercel.app/auth/confirm?type=recovery
-https://momentoai-topaz.vercel.app/account/password
+https://momento-io.vercel.app/auth/confirm
+https://momento-io.vercel.app/auth/confirm?type=recovery
+https://momento-io.vercel.app/auth/confirm?type=invite
+https://momento-io.vercel.app/account/password
 ```
 
-The app supplies `/auth/confirm` as the signup redirect. Use an exact callback entry for each origin you use. The recovery page is the destination after the app verifies a recovery token. Keep the corresponding local entries in the development project.
+The app supplies `/auth/confirm` as the signup redirect. Use an exact callback entry for each origin you use. The password page is the destination after the app verifies a recovery or invitation token. Keep the corresponding local entries in the development project.
 
 ```text
 http://localhost:3000/auth/confirm
 http://localhost:3000/auth/confirm?type=recovery
+http://localhost:3000/auth/confirm?type=invite
 http://localhost:3000/account/password
 ```
 
-Set that development project's Site URL to `http://localhost:3000` when testing password recovery locally. For preview testing, use a stable preview origin and matching Site URL in the preview Supabase project. A narrowly scoped Vercel preview wildcard can support ephemeral signup callbacks. Password recovery in the current implementation still returns to that project's configured Site URL. [Supabase redirect configuration](https://supabase.com/docs/guides/auth/redirect-urls)
+Set that development project's Site URL to `http://localhost:3000` for dashboard invitations. Set local `MEMENTO_SITE_URL` to `http://localhost:3000` for app signup and recovery. For preview testing, use a stable preview origin and matching Site URL in the preview Supabase project. A narrowly scoped Vercel preview wildcard can support ephemeral app signup and recovery callbacks. [Supabase redirect configuration](https://supabase.com/docs/guides/auth/redirect-urls)
 
 ### Configure the confirmation email template
 
@@ -290,14 +294,36 @@ In **Authentication → Email Templates → Reset password**, use the following 
 <h2>Reset your Memento password</h2>
 <p>Use this link to choose a new password.</p>
 <p>
-  <a
-    href="{{ .SiteURL }}/auth/confirm?type=recovery&amp;token_hash={{ .TokenHash }}"
+  <a href="{{ .RedirectTo }}?type=recovery&amp;token_hash={{ .TokenHash }}"
     >Reset password</a
   >
 </p>
 ```
 
-The `type=recovery` parameter tells the callback to verify a recovery token and redirect to `/account/password`. Preserve both query parameters. The current reset action calls `resetPasswordForEmail(email)` without a redirect override, so this template intentionally uses the project's Site URL. `.RedirectTo` controls signup in the previous template. [Auth actions](../src/app/actions.ts), [password page](../src/app/account/password/page.tsx)
+The `type=recovery` parameter tells the callback to verify a recovery token and redirect to `/account/password`. Preserve both query parameters. The reset action supplies the complete `/auth/confirm` callback selected from `MEMENTO_SITE_URL`, the Vercel domain, or the development request origin. This template appends the recovery type and token to `.RedirectTo`. A previously configured `.SiteURL` recovery template will follow the Supabase Site URL until you update it. [Auth actions](../src/app/actions.ts), [password page](../src/app/account/password/page.tsx)
+
+### Configure invitations from the Supabase dashboard
+
+Supabase uses its configured Site URL as the default email destination. For the production project, set **Authentication → URL Configuration → Site URL** to `https://momento-io.vercel.app`, or your chosen production origin. Save the setting and add the invitation callback entry shown above to Redirect URLs. Set Vercel's `MEMENTO_SITE_URL` to the same origin for application-generated signup links. Supabase dashboard invitations obtain their destination from the Supabase project's Auth configuration. [Supabase redirect configuration](https://supabase.com/docs/guides/auth/redirect-urls)
+
+In **Authentication → Email Templates → Invite user**, use the subject `You are invited to Memento` and this HTML body.
+
+```html
+<h2>You are invited to Memento</h2>
+<p>Accept your invitation and choose a password for your workspace.</p>
+<p>
+  <a
+    href="{{ .SiteURL }}/auth/confirm?type=invite&amp;token_hash={{ .TokenHash }}"
+    >Accept invitation</a
+  >
+</p>
+```
+
+The link sends the invitation token hash to the application's server callback. The callback verifies it with Supabase using `type=invite`, writes the session cookies, and opens `/account/password`. The user can then save a password and enter the workspace. The default Supabase invitation link can return session tokens in a URL fragment such as `#access_token=...`. URL fragments are available only in the browser, while this app establishes its session through its server callback. [Supabase server-side email links](https://supabase.com/docs/guides/auth/auth-email-templates)
+
+Deploy the callback changes before testing this template. Send a fresh invitation after saving the Supabase settings and open the newest email. Verify that its link begins with your production origin and `/auth/confirm?type=invite&token_hash=`, then complete password setup and test signing in after signing out.
+
+If the previous invitation already confirmed the account before redirecting to localhost, use **Forgot password?** on the production app after configuring the Site URL and recovery template. Supabase can then send a fresh recovery link for that existing account. An invitation provisions a regular account with the migration's default permissions. Grant administrator status separately using the verified UUID as described below.
 
 ### Configure delivery of authentication emails
 
@@ -349,7 +375,7 @@ After changing environment values, redeploy the correct environment and repeat t
 
 ### Preview and local behavior
 
-Use the preview Supabase project for preview accounts and the development project for local accounts. With a shared test project, choose one stable origin for its Site URL and expect recovery emails to return there.
+Use the preview Supabase project for preview accounts and the development project for local accounts. With a shared test project, choose one stable Site URL for dashboard invitations and set each app deployment's `MEMENTO_SITE_URL` for signup and recovery.
 
 Use `npm run dev` for normal local HTTP development. For a production-runtime session check, use the deployed HTTPS origin. The app marks production session cookies Secure.
 
@@ -409,7 +435,7 @@ left join memento_jobs.accounts as a on a.owner = u.id
 where u.id = 'REPLACE_WITH_VERIFIED_USER_UUID'::uuid;
 ```
 
-A missing account row can produce the same API message as a suspended account. Confirm that `memento_account_created` exists and that migration 003 completed. For a known confirmed Auth user whose account row is missing, this targeted repair creates the row with the migration's default permissions.
+After Supabase validates a user, the server loads their account once. If its row is missing, the server inserts that verified UUID from the same database's `auth.users` with `ON CONFLICT DO NOTHING`, then reads the account again. Existing permissions take precedence, including suspension and administrator status. An Auth/database project mismatch produces a `503 account_provisioning` error. Confirm that `memento_account_created` exists and migration 003 completed. For an operator-led repair of a known confirmed Auth user, this targeted query creates only the missing row with the migration's default permissions.
 
 ```sql
 insert into memento_jobs.accounts (owner)
@@ -428,7 +454,7 @@ For a verified administrator who was suspended or lost their role, rerun the fir
 
 1. Enable **Supabase Cron** through Integrations. This enables `pg_cron`.
 2. Enable `pg_net` in Database Extensions.
-3. Open Supabase Vault and create a secret named `memento_origin` with the HTTPS application origin, such as `https://momentoai-topaz.vercel.app`.
+3. Open Supabase Vault and create a secret named `memento_origin` with the HTTPS application origin, such as `https://momento-io.vercel.app`.
 4. Create `memento_job_secret` with the exact value of Vercel's `MEMENTO_JOB_SECRET`.
 5. Deploy the matching Vercel environment before enabling the schedule.
 
@@ -598,6 +624,7 @@ Run these checks against the actual target deployment with accounts you control.
 - [ ] A new account receives its confirmation email, confirms successfully, and loads an empty account workspace.
 - [ ] A confirmed user can sign out, sign in, reload, and remain authenticated.
 - [ ] Password recovery opens the password page and the new password works after sign-out.
+- [ ] A dashboard invitation links to the production `/auth/confirm` callback, opens password setup, and permits sign-in with the saved password.
 - [ ] Two different users can save records. Each sees only their own records and attachments. An attempt to fetch the other user's record ID through the app API returns `404`.
 - [ ] A regular member receives `403` from `/api/admin`. The promoted administrator sees Administration.
 - [ ] Turning off create/edit permission makes the target account read-only. API mutation attempts return `403`.
@@ -621,13 +648,38 @@ Check `MEMENTO_MODE` in the deployed environment. Set it to `managed` and redepl
 
 Inspect `/api/session` in the browser Network panel. A successful Supabase registration creates an Auth identity. The workspace also needs a working SQL connection, the migration 003 tables, a provisioned account row, and `active=true`.
 
-Use the admin provisioning query to distinguish a missing row from suspension. Check that the API key and database URL refer to the same project. A missing SQL connection produces a database-configuration error in versions with the current `db.ts` validation.
+Check the response's error code and request ID, then use the runtime diagnostics below. Check that the API key and selected database URL refer to the same project. A missing SQL connection produces `503 configuration`. A missing table produces `503 database_schema`. An existing suspended account produces `403`. Missing rows are provisioned only for a user validated by Supabase, using the database's regular-account defaults.
+
+### Find the failing stage in Vercel Runtime Logs
+
+Every API response includes an `X-Request-ID` header. Error JSON includes `requestId` and a safe `code`, and the workspace error screen displays the reference. In the Vercel project's Runtime Logs, filter by the deployment and search for that request ID or `memento.server_error`. The server emits structured JSON through `console.error`. [Vercel Function Logs](https://vercel.com/docs/functions/logs)
+
+Each error event contains the request ID, endpoint template, operation, category, sanitized message, PostgreSQL code when available, and sanitized stack locations when recognized. Dynamic record IDs are replaced with route placeholders. Log messages are selected from fixed diagnostic descriptions, and stack entries contain recognized application paths and numeric locations.
+
+- `auth.client` indicates Supabase client or cookie initialization.
+- `auth.validate` indicates validation or refresh through Supabase Auth.
+- `account.load` indicates database connection or account lookup. PostgreSQL `42P01` means a required table is missing. Run the schema inspection above, then apply missing migrations in the documented order.
+- `account.provision` indicates safe insertion of a missing regular account.
+- `account.validate` or `session.preferences` indicates incompatible stored account data.
+- `session.providers` indicates optional provider configuration. Set `MEMENTO_LLM_PROVIDERS` to `{}` or a valid provider mapping.
+- `request.execute` identifies an unexpected failure elsewhere in that endpoint. Use the error category, PostgreSQL code, and available stack locations to narrow it down.
+- `job.process` indicates a worker operation that was queued for retry, with the worker request's correlation ID.
+
+The sign-in action verifies credentials with Supabase before the workspace fetches `/api/session`. That endpoint validates the session, loads the account, parses preferences, and loads provider configuration. `/api/memories` runs after a successful session response. Successful authentication can therefore be followed by a database or configuration error. The frontend completes initialization after both requests succeed, shares concurrent reload requests, and offers retry after failures.
+
+If all four application tables are absent, execute `001_workspace.sql`, then `003_accounts.sql`. The Vercel integration configures the connection, and these SQL files create the application's tables, policies, triggers, and private Storage bucket. A Vercel build does not execute them. For a partially initialized database, inspect existing objects before applying the missing migration. The targeted account repair query above preserves existing account flags.
 
 ### Confirmation opens localhost the wrong domain or an expired page
 
 Check `MEMENTO_SITE_URL`, Supabase Site URL, the exact Redirect URLs entry, and the actual link in a newly generated email. The confirmation template must use the complete `.RedirectTo` callback plus `token_hash`. The recovery template must preserve `type=recovery`.
 
 A URL ending in `/?auth=expired` means token verification or code exchange failed. Request a fresh email and open its newest link once. For a `code` callback, use the browser that started the PKCE flow. If a mail service scans links before the user clicks them, inspect its link-scanning behavior and Supabase Auth logs. [Supabase email-link behavior](https://supabase.com/docs/guides/auth/auth-email-templates)
+
+### A dashboard invitation redirects to localhost with access tokens
+
+Check the production Supabase project's **Authentication → URL Configuration → Site URL**. Set it to the deployed HTTPS origin and save it. Then apply the **Invite user** template above so the email targets `/auth/confirm?type=invite&token_hash=...`. The application verifies that token and establishes the cookie session needed for password setup. [Supabase redirect configuration](https://supabase.com/docs/guides/auth/redirect-urls), [Supabase server-side email links](https://supabase.com/docs/guides/auth/auth-email-templates)
+
+Send a fresh invitation after both settings are saved. If the previous link already confirmed the account, request a fresh password-reset email from the production app. Treat access and refresh tokens in a copied callback URL as account credentials and keep them out of source files, logs, and screenshots.
 
 ### Email address is unauthorized or confirmation email never arrives
 

@@ -26,7 +26,7 @@ export function POST(req: Request) {
         "This device is linked to another account. Reset its browser notification subscription.",
       );
     return { subscribed: true };
-  });
+  }, req);
 }
 export function DELETE(req: Request) {
   return handle(async () => {
@@ -35,5 +35,5 @@ export function DELETE(req: Request) {
     const endpoint = endpointSchema.parse((await req.json()).endpoint);
     await db()`delete from memento_jobs.devices where owner=${user.id} and endpoint=${endpoint}`;
     return { subscribed: false };
-  });
+  }, req);
 }

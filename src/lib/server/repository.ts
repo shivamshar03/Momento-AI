@@ -1,5 +1,5 @@
 import "server-only";
-import { createPool } from "./db";
+import { db } from "./db";
 import { drizzle } from "drizzle-orm/postgres-js";
 import {
   and,
@@ -16,7 +16,7 @@ import type { Input } from "../memory";
 
 let connection: ReturnType<typeof drizzle> | undefined;
 function database() {
-  return (connection ??= drizzle(createPool()));
+  return (connection ??= drizzle(db()));
 }
 type Tx = Parameters<
   Parameters<ReturnType<typeof drizzle>["transaction"]>[0]

@@ -15,7 +15,7 @@ export function GET(req: Request, ctx: Context) {
         .parse((await ctx.params).id),
     );
     return record;
-  });
+  }, req);
 }
 export function PATCH(req: Request, ctx: Context) {
   return handle(async () => {
@@ -29,7 +29,7 @@ export function PATCH(req: Request, ctx: Context) {
         .uuid()
         .parse((await ctx.params).id),
     );
-  });
+  }, req);
 }
 export function DELETE(req: Request, ctx: Context) {
   return handle(async () => {
@@ -43,5 +43,5 @@ export function DELETE(req: Request, ctx: Context) {
         .parse((await ctx.params).id),
     );
     return { deleted: true };
-  });
+  }, req);
 }

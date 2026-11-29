@@ -9,12 +9,23 @@ import { create } from "zustand";
 import { deviceList, deviceSave, deviceRemove, deviceFile } from "./device";
 import { type Input, type Memory, searchMemories } from "../memory";
 export async function json<T>(path: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(path, { ...options, cache: "no-store" });
-  const body = await res.json();
+  const res = await fetch(path, {
+    ...options,
+    cache: "no-store",
+  });
+  const body = await res.json().catch(() => null);
   if (!res.ok)
-    throw Object.assign(new Error(body.error || "Request failed."), {
-      status: res.status,
-    });
+    throw Object.assign(
+      new Error(
+        body?.error || "The server is temporarily unavailable. Please retry.",
+      ),
+      {
+        status: res.status,
+        requestId: res.headers.get("x-request-id"),
+      },
+    );
+  if (!body)
+    throw new Error("The server returned an invalid response. Please retry.");
   return body;
 }
 type State = {
@@ -26,10 +37,12 @@ type State = {
   name: string;
   ready: boolean;
   login: boolean;
+  loading: boolean;
   load: (managed: boolean) => Promise<void>;
   save: (input: Input, id?: string, file?: File) => Promise<void>;
   remove: (id: string) => Promise<void>;
 };
+let pendingLoad: Promise<void> | undefined;
 export const useWorkspace = create<State>((set, get) => ({
   account: null,
   preferences: defaults,
@@ -39,43 +52,71 @@ export const useWorkspace = create<State>((set, get) => ({
   name: "My workspace",
   ready: false,
   login: false,
-  async load(managed) {
-    set({ managed });
-    try {
-      if (managed) {
-        const user = await json<Account>("/api/session");
-        const items = await json<Memory[]>("/api/memories");
-        set({
-          items,
-          name: user.name,
-          account: user,
-          preferences: user.preferences,
-          access: user.access,
-          login: false,
-          ready: true,
-        });
-      } else {
-        const parsed = preferencesSchema.safeParse(
-          JSON.parse(localStorage.getItem("memento.preferences") || "{}"),
-        );
-        const preferences = parsed.success ? parsed.data : defaults;
-        set({
-          items: await deviceList(),
-          ready: true,
-          name: preferences.name || "My workspace",
-          preferences,
-          login: false,
-        });
+  loading: false,
+  load(managed) {
+    if (pendingLoad) return pendingLoad;
+    set({ managed, loading: true });
+    pendingLoad = (async () => {
+      try {
+        if (managed) {
+          const user = await json<Account>("/api/session", {
+            signal: AbortSignal.timeout(30_000),
+          });
+          const items = await json<Memory[]>("/api/memories", {
+            signal: AbortSignal.timeout(30_000),
+          });
+          set({
+            items,
+            name: user.name,
+            account: user,
+            preferences: user.preferences,
+            access: user.access,
+            login: false,
+            ready: true,
+          });
+        } else {
+          const parsed = preferencesSchema.safeParse(
+            JSON.parse(localStorage.getItem("memento.preferences") || "{}"),
+          );
+          const preferences = parsed.success ? parsed.data : defaults;
+          set({
+            items: await deviceList(),
+            ready: true,
+            name: preferences.name || "My workspace",
+            preferences,
+            login: false,
+          });
+        }
+      } catch (e) {
+        if ((e as { status?: number }).status === 401) {
+          set({
+            login: true,
+            ready: true,
+            items: [],
+            account: null,
+            access: deviceAccess,
+            preferences: defaults,
+            name: "My workspace",
+          });
+          return;
+        }
+        if (managed)
+          set({
+            items: [],
+            account: null,
+            ready: false,
+            login: false,
+            access: deviceAccess,
+            preferences: defaults,
+            name: "My workspace",
+          });
+        throw e;
       }
-    } catch (e) {
-      if ((e as { status?: number }).status === 401) {
-        set({ login: true, ready: true, items: [] });
-        return;
-      }
-      if (managed)
-        set({ items: [], account: null, ready: false, login: false });
-      throw e;
-    }
+    })().finally(() => {
+      pendingLoad = undefined;
+      set({ loading: false });
+    });
+    return pendingLoad;
   },
   async save(input, id, file) {
     let item: Memory;

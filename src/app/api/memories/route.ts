@@ -3,7 +3,7 @@ import { handle, protectMutation } from "@/lib/server/http";
 import { listMemories, saveMemory } from "@/lib/server/repository";
 import { inputSchema, fileLimit } from "@/lib/memory";
 export function GET(req: Request) {
-  return handle(async () => listMemories((await identity(req)).user.id));
+  return handle(async () => listMemories((await identity(req)).user.id), req);
 }
 export function POST(req: Request) {
   return handle(async () => {
@@ -40,5 +40,5 @@ export function POST(req: Request) {
       await bucket.remove([objectKey]);
       throw e;
     }
-  });
+  }, req);
 }

@@ -1,8 +1,9 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
-import { databaseUrl, db } from "./db";
-import { HttpError } from "./http";
+import { databaseUrl } from "./db";
+import { HttpError, inStage } from "./http";
+import { loadAccount } from "./accounts";
 import { accessSchema, type Access } from "../account";
 import { cookies } from "next/headers";
 
@@ -21,7 +22,11 @@ export async function authClient(token?: string) {
   const url = process.env.SUPABASE_URL,
     key = process.env.SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key)
-    throw new HttpError(503, "Configure Supabase for this environment.");
+    throw new HttpError(
+      503,
+      "Configure Supabase for this environment.",
+      "configuration",
+    );
   if (token)
     return createClient(url, key, {
       global: { headers: { Authorization: "Bearer " + token } },
@@ -48,19 +53,29 @@ export async function identity(request?: Request, feature?: keyof Access) {
   const token = request?.headers
     .get("authorization")
     ?.match(/^Bearer (.+)$/i)?.[1];
-  const client = await authClient(token);
-  const { data, error } = await client.auth.getUser(token);
-  if (error || !data.user)
-    throw new HttpError(401, "Sign in to open your workspace.");
-  const [row] =
-    await db()`select admin,active,writable,ai,gmail,push from memento_jobs.accounts where owner=${data.user.id}`;
-  if (!row?.active)
+  const client = await inStage("auth.client", () => authClient(token));
+  const user = await inStage("auth.validate", async () => {
+    const { data, error } = await client.auth.getUser(token);
+    if (error && (!error.status || error.status === 429 || error.status >= 500))
+      throw new HttpError(
+        503,
+        "Authentication is temporarily unavailable. Please retry.",
+        "auth_service",
+      );
+    if (error || !data.user)
+      throw new HttpError(401, "Sign in to open your workspace.");
+    return data.user;
+  });
+  const account = await loadAccount(user.id);
+  if (!account.active)
     throw new HttpError(
       403,
       "Workspace access is suspended. Contact your administrator.",
     );
-  const access = accessSchema.parse(row);
+  const access = await inStage("account.validate", () =>
+    accessSchema.parse(account),
+  );
   if (feature && !access[feature])
     throw new HttpError(403, "Your administrator has disabled this feature.");
-  return { client, user: data.user, access };
+  return { client, user, access, account };
 }

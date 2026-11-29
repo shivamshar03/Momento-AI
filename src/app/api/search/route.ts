@@ -9,5 +9,5 @@ export function GET(req: Request) {
       question: new URL(req.url).searchParams.get("q"),
     });
     return retrieve(user.id, question);
-  });
+  }, req);
 }

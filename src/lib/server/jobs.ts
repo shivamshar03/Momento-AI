@@ -3,8 +3,9 @@ import { db } from "./db";
 import { deliver, type Delivery } from "./delivery";
 import { createClient } from "@supabase/supabase-js";
 import { embed, embeddingsEnabled } from "./ai";
+import { logFailure } from "./http";
 
-export async function processJobs() {
+export async function processJobs(requestId = crypto.randomUUID()) {
   const sql = db();
   const lease = crypto.randomUUID();
   const jobs =
@@ -40,7 +41,12 @@ export async function processJobs() {
         }
         await sql`delete from memento_jobs.queue where key=${job.key} and lease=${lease}`;
         finished++;
-      } catch {
+      } catch (error) {
+        logFailure(error, {
+          requestId,
+          endpoint: "/api/jobs/index",
+          operation: "job.process",
+        });
         await sql`update memento_jobs.queue set available=now()+least(attempts,60)*interval '1 minute',lease=null where key=${job.key} and lease=${lease}`;
       }
     }),
