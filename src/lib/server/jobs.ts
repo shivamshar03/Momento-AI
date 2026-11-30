@@ -10,7 +10,7 @@ export async function processJobs(requestId = crypto.randomUUID()) {
   const lease = crypto.randomUUID();
   const jobs =
     await sql`update memento_jobs.queue set lease=${lease},available=now()+interval '2 minutes',attempts=attempts+1
-    where key in (select key from memento_jobs.queue where available<=now() and (task<>'index' or ${embeddingsEnabled()}) order by available limit 3 for update skip locked) returning *`;
+    where key in (select key from memento_jobs.queue where available<=now() and (task<>'index' or ${embeddingsEnabled()}) order by case when task='push' then 0 when task='email' and event='Due' then 1 else 2 end, available limit 10 for update skip locked) returning *`;
   let finished = 0;
   await Promise.all(
     jobs.map(async (job) => {

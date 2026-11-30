@@ -14,6 +14,16 @@ test("scheduled SQL delivers due reminders and sends the authorized worker reque
         kind text, done boolean, due timestamptz, delivered timestamptz
       );
       create table memento_jobs.queue (available timestamptz);
+      create function memento_jobs.enqueue_due() returns trigger language plpgsql as $$
+      begin
+        if old.delivered is null and new.delivered is not null then
+          insert into memento_jobs.queue values(now());
+        end if;
+        return new;
+      end;
+      $$;
+      create trigger enqueue_due after update on public.memories
+        for each row execute function memento_jobs.enqueue_due();
       create table vault.decrypted_secrets (name text, decrypted_secret text);
       create table net.requests (
         url text, headers jsonb, body jsonb, timeout_milliseconds int
@@ -40,16 +50,13 @@ test("scheduled SQL delivers due reminders and sends the authorized worker reque
       (match) => match[1],
     );
     assert.equal(statements.length, 2);
-    await db.exec(statements[0]);
+    // The worker job alone must mark reminders and invoke delivery in the same tick.
+    await db.exec(statements[1]);
     const delivered = await db.query<{ count: number }>(
       "select count(*)::int as count from public.memories where delivered is not null",
     );
     assert.equal(delivered.rows[0].count, 1);
 
-    await db.exec(statements[1]);
-    assert.equal((await db.query("select * from net.requests")).rows.length, 0);
-    await db.exec("insert into memento_jobs.queue values(now())");
-    await db.exec(statements[1]);
     assert.deepEqual((await db.query("select * from net.requests")).rows, [
       {
         url: "https://app.example.test/api/jobs/index",
@@ -58,6 +65,10 @@ test("scheduled SQL delivers due reminders and sends the authorized worker reque
         timeout_milliseconds: 50000,
       },
     ]);
+    await db.exec("delete from memento_jobs.queue; delete from net.requests");
+    await db.exec(statements[0]);
+    await db.exec(statements[1]);
+    assert.equal((await db.query("select * from net.requests")).rows.length, 0);
   } finally {
     await db.close();
   }

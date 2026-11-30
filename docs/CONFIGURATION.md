@@ -482,7 +482,7 @@ Expect all three extensions and one entry for each Vault name. Update an existin
 Run [002_schedule.sql](../database/002_schedule.sql) in SQL Editor. It schedules two named jobs every minute. For an existing installation, rerun the corrected file to update these job definitions under the same database user. Reapply the protected-deployment override below if that environment uses it.
 
 - `memento-deliver-reminders` marks incomplete reminders as delivered once their due time arrives. The database trigger queues the applicable email and push work.
-- `memento-index-and-clean` calls `POST /api/jobs/index` when queued work becomes available. The handler processes up to three jobs per invocation, including email, push, indexing, and deleted-file cleanup.
+- `memento-index-and-clean` also marks due reminders before calling `POST /api/jobs/index` when queued work becomes available. The handler processes up to ten jobs per invocation, prioritizing push and due email before other work.
 
 Verify both jobs are active.
 

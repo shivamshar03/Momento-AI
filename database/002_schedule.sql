@@ -8,6 +8,11 @@ select cron.schedule('memento-deliver-reminders','* * * * *',$job$
 $job$);
 
 select cron.schedule('memento-index-and-clean','* * * * *',$job$
+  -- Mark reminders due before checking the queue, regardless of which cron job
+  -- starts first in this minute. The separate job remains for compatibility.
+  update public.memories set delivered=now()
+  where kind='Reminder' and not done and due<=now() and delivered is null;
+
   select net.http_post(
     url => (select decrypted_secret from vault.decrypted_secrets where name='memento_origin')||'/api/jobs/index',
     headers => jsonb_build_object('Authorization','Bearer '||(select decrypted_secret from vault.decrypted_secrets where name='memento_job_secret')),
