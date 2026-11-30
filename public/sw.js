@@ -1,8 +1,9 @@
 self.addEventListener("push", (event) => {
-  const payload = event.data?.json() || {};
+  let payload = {};
+  try { payload = event.data?.json() || {}; } catch { /* Show a notification even for malformed payloads. */ }
   event.waitUntil(
-    self.registration.showNotification("Memento reminder", {
-      body: "A reminder is due. Open your workspace to see it.",
+    self.registration.showNotification(payload.test ? "Memento test notification" : "Memento reminder", {
+      body: payload.test ? "Notifications are working on this device." : "A reminder is due. Open your workspace to see it.",
       tag: payload.tag,
       icon: "/app-192.png",
     }),

@@ -4,7 +4,8 @@ import { PreferenceFields, readPreferences } from "./preference-fields";
 import { providerNames } from "@/lib/account";
 import { useWorkspace, json } from "@/lib/client/workspace";
 import {
-  currentSubscription,
+  syncPush,
+  testPush,
   enablePush,
   disablePush,
   pushSupported,
@@ -55,10 +56,11 @@ export function AccountSettings({
     [status, setStatus] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   useEffect(() => {
-    currentSubscription()
-      .then((sub) => setSubscribed(!!sub))
-      .catch(() => {});
-  }, []);
+    if (!managed || !access.push || !account?.pushKey) return;
+    syncPush(account.pushKey)
+      .then(setSubscribed)
+      .catch((error) => setStatus(message(error)));
+  }, [managed, access.push, account?.pushKey]);
   async function run(fn: () => Promise<void>, notice: string) {
     setBusy(true);
     setStatus("");
@@ -409,6 +411,11 @@ export function AccountSettings({
                       ? "Turn off notifications"
                       : "Enable notifications"}
                   </Button>
+                  {subscribed && (
+                    <Button variant="outline" onClick={() => run(testPush, "Test sent. Check this device’s notification panel.")}>
+                      Send test notification
+                    </Button>
+                  )}
                 </>
               )}
             </section>

@@ -170,7 +170,7 @@ function endpoint(req?: Request) {
   if (path === "/auth/confirm") return path;
   if (
     path &&
-    /^\/api\/(session|admin|settings|push|assistant|search|notifications|jobs\/index|memories)$/.test(
+    /^\/api\/(session|admin|settings|push(?:\/test)?|assistant|search|notifications|jobs\/index|memories)$/.test(
       path,
     )
   )
