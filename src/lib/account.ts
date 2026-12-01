@@ -8,6 +8,7 @@ export const preferencesSchema = z.object({
     .enum(["Overview", "All memories", "Reminders", "Pinned"])
     .default("Overview"),
   compact: z.boolean().default(false),
+  notificationDetails: z.boolean().default(true),
 });
 export type Preferences = z.infer<typeof preferencesSchema>;
 export const defaults = preferencesSchema.parse({});

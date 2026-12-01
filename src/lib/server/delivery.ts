@@ -52,7 +52,7 @@ export async function deliver(job: Delivery) {
     return;
   }
   const [device] =
-    await sql`select d.endpoint,d.p256dh,d.auth_key from memento_jobs.devices d
+    await sql`select d.endpoint,d.p256dh,d.auth_key,a.preferences from memento_jobs.devices d
     join memento_jobs.accounts a on a.owner=d.owner where d.id=${job.device} and d.owner=${job.owner} and a.active and a.push`;
   if (!device) return;
   try {
@@ -61,7 +61,7 @@ export async function deliver(job: Delivery) {
         endpoint: device.endpoint,
         keys: { p256dh: device.p256dh, auth: device.auth_key },
       },
-      JSON.stringify({ tag: job.key }),
+      JSON.stringify({ tag: `reminder:${job.memory_id}`, id: job.memory_id, due: job.due, title: device.preferences?.notificationDetails === false ? undefined : job.title }),
       {
         TTL: 3600,
         timeout: 9000,

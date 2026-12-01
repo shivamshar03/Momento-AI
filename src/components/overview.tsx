@@ -13,7 +13,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { collections, type Memory } from "@/lib/memory";
-import { useWorkspace } from "@/lib/client/workspace";
+import { useWorkspace, json } from "@/lib/client/workspace";
 import { age, color, dueLabel, FolderArt, MemoryIcon, Tag } from "./visuals";
 
 export function AssistantBanner({ onAsk }: { onAsk: (q: string) => void }) {
@@ -90,9 +90,25 @@ export function ReminderRows({
   toggle: (m: Memory) => void;
   open: (id: string) => void;
 }) {
-  const writable = useWorkspace((s) => s.access.writable);
+  const { access, managed, save, load } = useWorkspace();
+  const writable = access.writable;
+  const [snoozing, setSnoozing] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  async function snooze(m: Memory, minutes: 10 | 20) {
+    if (!m.due) return;
+    setSnoozing(m.id);
+    setError("");
+    try {
+      if (managed) {
+        await json(`/api/memories/${m.id}/snooze`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ minutes, due: m.due }) });
+        await load(true);
+      } else await save({ ...m, due: new Date(Date.now() + minutes * 60_000).toISOString() }, m.id);
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not snooze reminder."); }
+    finally { setSnoozing(null); }
+  }
   return (
     <div className="reminder-rows">
+      {error && <p role="alert">{error}</p>}
       {items.map((m) => (
         <div
           className={"reminder-row " + (m.done ? "finished" : "")}
@@ -113,6 +129,10 @@ export function ReminderRows({
               {dueLabel(m.due)}
             </small>
           </button>
+          {writable && !m.done && <div className="snooze-actions" aria-label={`Snooze ${m.title}`}>
+            <button disabled={snoozing === m.id} onClick={() => snooze(m, 10)}>10 min</button>
+            <button disabled={snoozing === m.id} onClick={() => snooze(m, 20)}>20 min</button>
+          </div>}
         </div>
       ))}
     </div>

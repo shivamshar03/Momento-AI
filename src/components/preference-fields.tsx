@@ -4,6 +4,7 @@ export function readPreferences(data: FormData) {
   return preferencesSchema.parse({
     ...Object.fromEntries(data),
     compact: data.has("compact"),
+    notificationDetails: data.has("notificationDetails"),
   });
 }
 export function PreferenceFields({
@@ -38,6 +39,10 @@ export function PreferenceFields({
             <option key={v}>{v}</option>
           ))}
         </select>
+      </label>
+      <label className="check-option">
+        <input type="checkbox" name="notificationDetails" defaultChecked={preferences.notificationDetails} />
+        Show reminder titles in device notifications
       </label>
       <label className="check-option">
         <input

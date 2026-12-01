@@ -145,6 +145,18 @@ export default function Workspace({ managed }: { managed: boolean }) {
     if (ready) setView(initialView(useWorkspace.getState().preferences.home));
   }, [ready, login]);
   useEffect(() => {
+    if (!ready || login) return;
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("reminder");
+    if (!id) return;
+    const item = items.find((m) => m.id === id && m.kind === "Reminder");
+    if (item) setOverlay({ type: "detail", id });
+    if (params.has("snoozeFailed")) setToast("Could not snooze. Please try again in the app.");
+    params.delete("reminder"); params.delete("snoozeFailed");
+    const query = params.toString();
+    window.history.replaceState(null, "", window.location.pathname + (query ? `?${query}` : "") + window.location.hash);
+  }, [ready, login, items]);
+  useEffect(() => {
     if (view === "Ask Memento" && !access.ai) setView("Overview");
   }, [access.ai, view]);
   useEffect(() => {
@@ -208,7 +220,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
     }
   };
   const due = managed
-    ? notifications
+    ? notifications.filter((n) => items.some((m) => m.id === n.id && !m.done && m.due === n.due))
     : items
         .filter(
           (m) =>
@@ -629,6 +641,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
 }
 function Account({ onSuccess }: { onSuccess: () => void }) {
   const [reset, setReset] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [register, setRegister] = useState(false),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
@@ -684,14 +697,14 @@ function Account({ onSuccess }: { onSuccess: () => void }) {
           {!reset && (
             <label>
               Password
-              <input
+              <span className="password-field"><input
                 name="password"
-                type="password"
+                type={showPassword ? "text" : "password"}
                 minLength={8}
                 maxLength={256}
                 autoComplete={register ? "new-password" : "current-password"}
                 required
-              />
+              /><button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>{showPassword ? "Hide" : "Show"}</button></span>
             </label>
           )}
           {error && <p role="status">{error}</p>}

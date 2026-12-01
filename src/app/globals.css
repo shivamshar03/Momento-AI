@@ -1703,3 +1703,10 @@ p {
   flex-direction: column;
   align-items: stretch;
 }
+
+.snooze-actions { display: flex; gap: 4px; margin-left: auto; flex-shrink: 0; }
+.snooze-actions button { color: #684cb2; background: #f3effc; border-radius: 6px; padding: 4px 6px; font-size: 11px; }
+.snooze-actions button:hover { background: #e6def8; }
+.password-field { display: flex; align-items: center; border: 1px solid #dcd8e3; border-radius: 7px; background: white; }
+.editor .password-field input { flex: 1; border: 0; background: transparent; }
+.password-field button { padding: 8px 10px; color: #684cb2; font-size: 12px; }

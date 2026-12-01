@@ -30,9 +30,8 @@ export function Brand() {
     <div className="brand">
       <span className="logo-mark">
         <svg viewBox="0 0 36 36" aria-hidden="true">
-          <g fill="none" stroke="currentColor" strokeWidth="2.6">
-            <path d="M18 18C5 22 3 12 9 9c5-3 9 2 9 9Zm0 0C14 5 24 3 27 9c3 5-2 9-9 9Zm0 0c13-4 15 6 9 9-5 3-9-2-9-9Zm0 0c4 13-6 15-9 9-3-5 2-9 9-9Z" />
-          </g>
+          <path d="M9 26V10l9 10 9-10v16" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="18" cy="25.5" r="2" fill="currentColor" />
         </svg>
       </span>
       <strong>Memento</strong>
