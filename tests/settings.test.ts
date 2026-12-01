@@ -7,6 +7,9 @@ test("empty preferences preserve the original workspace and capture defaults", (
   assert.deepEqual(preferencesSchema.parse({}), defaults);
   assert.equal(defaults.home, "Overview");
   assert.equal(defaults.collection, "Personal");
+  assert.equal(defaults.snoozeMinutes, 10);
+  assert.equal(preferencesSchema.parse({ snoozeMinutes: 45 }).snoozeMinutes, 45);
+  for (const value of [0, 1441, 1.5]) assert.equal(preferencesSchema.safeParse({ snoozeMinutes: value }).success, false);
   assert.equal(
     preferencesSchema.safeParse({ home: "Administration" }).success,
     false,

@@ -123,10 +123,21 @@ export async function removeMemory(owner: string, id: string) {
 }
 
 // Match the displayed occurrence so an old notification cannot snooze a newer one.
-export async function snoozeReminder(owner: string, id: string, minutes: 10 | 20, due: string) {
+export async function snoozeReminder(owner: string, id: string, minutes: number, due: string) {
   return scoped(owner, async (tx) => {
     const [row] = await tx.update(m)
       .set({ due: new Date(Date.now() + minutes * 60_000).toISOString(), updated: new Date().toISOString() })
+      .where(and(eq(m.owner, owner), eq(m.id, id), eq(m.kind, "Reminder"), eq(m.done, false), eq(m.due, due)))
+      .returning(fields);
+    if (!row) throw new HttpError(409, "This reminder has changed or is no longer active.");
+    return row;
+  });
+}
+
+export async function completeReminder(owner: string, id: string, due: string) {
+  return scoped(owner, async (tx) => {
+    const [row] = await tx.update(m)
+      .set({ done: true, updated: new Date().toISOString() })
       .where(and(eq(m.owner, owner), eq(m.id, id), eq(m.kind, "Reminder"), eq(m.done, false), eq(m.due, due)))
       .returning(fields);
     if (!row) throw new HttpError(409, "This reminder has changed or is no longer active.");

@@ -90,11 +90,11 @@ export function ReminderRows({
   toggle: (m: Memory) => void;
   open: (id: string) => void;
 }) {
-  const { access, managed, save, load } = useWorkspace();
+  const { access, managed, save, load, preferences } = useWorkspace();
   const writable = access.writable;
   const [snoozing, setSnoozing] = useState<string | null>(null);
   const [error, setError] = useState("");
-  async function snooze(m: Memory, minutes: 10 | 20) {
+  async function snooze(m: Memory, minutes: number) {
     if (!m.due) return;
     setSnoozing(m.id);
     setError("");
@@ -130,8 +130,7 @@ export function ReminderRows({
             </small>
           </button>
           {writable && !m.done && <div className="snooze-actions" aria-label={`Snooze ${m.title}`}>
-            <button disabled={snoozing === m.id} onClick={() => snooze(m, 10)}>10 min</button>
-            <button disabled={snoozing === m.id} onClick={() => snooze(m, 20)}>20 min</button>
+            <button disabled={snoozing === m.id} onClick={() => snooze(m, preferences.snoozeMinutes)}>Snooze {preferences.snoozeMinutes} min</button>
           </div>}
         </div>
       ))}

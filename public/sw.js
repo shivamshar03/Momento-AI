@@ -2,30 +2,34 @@ self.addEventListener("push", (event) => {
   let payload = {};
   try { payload = event.data?.json() || {}; } catch { /* Fall back to a generic notification. */ }
   const reminder = typeof payload.id === "string" && typeof payload.due === "string";
+  const minutes = Number.isInteger(payload.snoozeMinutes) && payload.snoozeMinutes >= 1 && payload.snoozeMinutes <= 1440 ? payload.snoozeMinutes : 10;
   event.waitUntil(self.registration.showNotification(payload.test ? "Memento test notification" : "Memento reminder", {
     body: payload.test ? "Notifications are working on this device." : payload.title || "A reminder is due. Open your workspace to see it.",
     tag: payload.tag,
     icon: "/app-192.png",
-    data: reminder ? { id: payload.id, due: payload.due } : {},
-    actions: reminder ? [{ action: "snooze-10", title: "Snooze 10 min" }, { action: "snooze-20", title: "Snooze 20 min" }] : [],
+    data: reminder ? { id: payload.id, due: payload.due, minutes } : {},
+    actions: reminder ? [{ action: "complete", title: "Mark as completed" }, { action: "snooze", title: `Snooze ${minutes} min` }] : [],
   }));
 });
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   event.waitUntil((async () => {
-    const { id, due } = event.notification.data || {};
-    if (id && due && ["snooze-10", "snooze-20"].includes(event.action)) {
+    const { id, due, minutes } = event.notification.data || {};
+    // Keep actions from notifications already displayed by an older worker functional.
+    const legacy = event.action === "snooze-10" ? 10 : event.action === "snooze-20" ? 20 : null;
+    const action = event.action === "complete" ? "complete" : event.action === "snooze" || legacy ? "snooze" : null;
+    if (id && due && action) {
       try {
-        const response = await fetch(`/api/memories/${encodeURIComponent(id)}/snooze`, {
+        const response = await fetch(`/api/memories/${encodeURIComponent(id)}/${action}`, {
           method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ minutes: event.action === "snooze-10" ? 10 : 20, due }),
+          body: JSON.stringify(action === "complete" ? { due } : { minutes: legacy || minutes || 10, due }),
         });
         if (response.ok) return;
       } catch { /* Open the app if the request cannot be completed. */ }
     }
     const url = new URL("/", self.location.origin);
     if (id) url.searchParams.set("reminder", id);
-    if (event.action && id) url.searchParams.set("snoozeFailed", "1");
+    if (action && id) url.searchParams.set("actionFailed", "1");
     url.hash = "Reminders";
     const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     const app = windows.find((client) => new URL(client.url).pathname === "/");

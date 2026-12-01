@@ -151,8 +151,8 @@ export default function Workspace({ managed }: { managed: boolean }) {
     if (!id) return;
     const item = items.find((m) => m.id === id && m.kind === "Reminder");
     if (item) setOverlay({ type: "detail", id });
-    if (params.has("snoozeFailed")) setToast("Could not snooze. Please try again in the app.");
-    params.delete("reminder"); params.delete("snoozeFailed");
+    if (params.has("snoozeFailed") || params.has("actionFailed")) setToast("Could not complete the notification action. Please try again in the app.");
+    params.delete("reminder"); params.delete("snoozeFailed"); params.delete("actionFailed");
     const query = params.toString();
     window.history.replaceState(null, "", window.location.pathname + (query ? `?${query}` : "") + window.location.hash);
   }, [ready, login, items]);
@@ -435,7 +435,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
           ) : view === "Reminders" ? (
             <section className="list-panel full-list">
               <div className="filter-bar">
-                {["All", "Upcoming", "Completed"].map((f) => (
+                {["All", "Upcoming", "Due now", "Completed"].map((f) => (
                   <button
                     key={f}
                     className={f === filter ? "chosen" : ""}
@@ -449,7 +449,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
                 (m) =>
                   m.kind === "Reminder" &&
                   (filter === "All" ||
-                    (filter === "Completed" ? m.done : !m.done)),
+                    (filter === "Completed" ? m.done : filter === "Due now" ? !m.done && !!m.due && !!now && new Date(m.due) <= now : !m.done)),
               ) ? (
                 <ReminderRows
                   items={items
@@ -457,7 +457,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
                       (m) =>
                         m.kind === "Reminder" &&
                         (filter === "All" ||
-                          (filter === "Completed" ? m.done : !m.done)),
+                          (filter === "Completed" ? m.done : filter === "Due now" ? !m.done && !!m.due && !!now && new Date(m.due) <= now : !m.done)),
                     )
                     .sort(
                       (a, b) =>

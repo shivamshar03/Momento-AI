@@ -9,6 +9,7 @@ export const preferencesSchema = z.object({
     .default("Overview"),
   compact: z.boolean().default(false),
   notificationDetails: z.boolean().default(true),
+  snoozeMinutes: z.number().int().min(1).max(1440).default(10),
 });
 export type Preferences = z.infer<typeof preferencesSchema>;
 export const defaults = preferencesSchema.parse({});

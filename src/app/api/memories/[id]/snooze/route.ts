@@ -9,7 +9,7 @@ export function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
     const { user } = await identity(req, "writable");
     const id = z.string().uuid().parse((await ctx.params).id);
     const { minutes, due } = z.object({
-      minutes: z.union([z.literal(10), z.literal(20)]),
+      minutes: z.number().int().min(1).max(1440),
       due: z.string().datetime(),
     }).parse(await req.json());
     return snoozeReminder(user.id, id, minutes, due);

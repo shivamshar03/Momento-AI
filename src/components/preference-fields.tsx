@@ -5,6 +5,7 @@ export function readPreferences(data: FormData) {
     ...Object.fromEntries(data),
     compact: data.has("compact"),
     notificationDetails: data.has("notificationDetails"),
+    snoozeMinutes: Number(data.get("snoozeMinutes")),
   });
 }
 export function PreferenceFields({
@@ -39,6 +40,11 @@ export function PreferenceFields({
             <option key={v}>{v}</option>
           ))}
         </select>
+      </label>
+      <label>
+        Snooze duration (minutes)
+        <input type="number" name="snoozeMinutes" min={1} max={1440} required defaultValue={preferences.snoozeMinutes} />
+        <small>Choose 1 to 1,440 minutes. Applies to new notifications and in-app snooze.</small>
       </label>
       <label className="check-option">
         <input type="checkbox" name="notificationDetails" defaultChecked={preferences.notificationDetails} />
