@@ -89,17 +89,13 @@ button svg,
 .logo-mark {
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #9275ea, #6744c7);
   width: 34px;
   height: 34px;
-  border: 1px solid #7c5bd9;
   border-radius: 10px;
-  color: white;
-  box-shadow: inset 0 1px 1px #ffffff59;
 }
-.logo-mark svg {
-  width: 29px;
-  height: 29px;
+.logo-mark img {
+  width: 34px;
+  height: 34px;
 }
 .ai-label {
   color: #7859bb;

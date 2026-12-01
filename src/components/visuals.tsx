@@ -29,10 +29,7 @@ export function Brand() {
   return (
     <div className="brand">
       <span className="logo-mark">
-        <svg viewBox="0 0 36 36" aria-hidden="true">
-          <path d="M9 26V10l9 10 9-10v16" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="18" cy="25.5" r="2" fill="currentColor" />
-        </svg>
+        <img src="/brand-icon.svg" alt="" />
       </span>
       <strong>Memento</strong>
       <span className="ai-label">AI</span>
