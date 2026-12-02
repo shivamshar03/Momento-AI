@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_1_intelligent_foundation",
-  "current_feature": "device_ai_memory_management",
+  "current_feature": "device_ai_memory_local_recall",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -26,7 +26,8 @@
     "opt_in_unsaved_conversation_memory_suggestions",
     "managed_ai_memory_management_pagination",
     "owner_scoped_ai_update_review_with_stale_write_guard",
-    "device_ai_memory_management_and_history"
+    "device_ai_memory_management_and_history",
+    "consented_device_ai_memory_keyword_recall"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -43,7 +44,7 @@
     "ai_actions_reminder_and_deletion_review_only",
     "automatic_memory_extraction_single_ephemeral_suggestion",
     "ai_update_proposals_transient_millisecond_stale_guard",
-    "device_ai_memories_not_used_by_local_assistant"
+    "device_ai_memory_recall_keyword_only_no_model"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -58,10 +59,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "device AI-memory management: focused IndexedDB test, typecheck and lint passed; no browser end-to-end test",
-  "latest_commit_sha": "b41727c0be111baca65d2abc5ea10291d2049db3",
-  "latest_confirmed_pushed_commit_sha": "b41727c0be111baca65d2abc5ea10291d2049db3",
-  "checkpoint_note": "Last verified pushed SHA before pending device AI-memory feature commit.",
+  "test_status": "device recall: focused IndexedDB tests for global and per-record consent, conversation sources, typecheck and lint passed",
+  "latest_commit_sha": "2d18946ad0be19be08d64c2e81cb1de8eb9e3fae",
+  "latest_confirmed_pushed_commit_sha": "2d18946ad0be19be08d64c2e81cb1de8eb9e3fae",
+  "checkpoint_note": "Last verified pushed SHA before pending device AI-memory recall commit.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: not applied to production",
@@ -77,5 +78,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push device AI-memory management; implement explicit local assistant recall for opted-in device memories and continue remaining roadmap."
+  "next_executable_step": "Commit and push device AI-memory recall; continue Phase 1 live integration, full semantic indexing and remaining roadmap."
 }

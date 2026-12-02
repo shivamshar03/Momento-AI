@@ -1,7 +1,10 @@
-import { conversationQuestion, conversationSearch, conversationTitle, type Conversation, type ConversationTurn } from "../conversations";
+import { conversationQuestion, conversationSearch, conversationTitle, resolveAiSourceTitles, type Conversation, type ConversationTurn } from "../conversations";
 import { searchMemories, type Memory } from "../memory";
+import { selectRelevantAiMemories, type AiMemory } from "../ai-memory";
+import { deviceAiMemoryTitles } from "./device-ai-memories";
 
-type StoredConversation = Conversation & { turns: ConversationTurn[] };
+type StoredTurn = ConversationTurn & { ai_source_ids?: string[] };
+type StoredConversation = Conversation & { turns: StoredTurn[] };
 let opening: Promise<IDBDatabase> | undefined;
 function database() {
   if (!opening) opening = new Promise((resolve, reject) => {
@@ -32,7 +35,9 @@ export async function deviceCreateConversation(title: string): Promise<Conversat
 export async function deviceConversationTurns(id: string): Promise<ConversationTurn[]> {
   const db = await database(), row = await read<StoredConversation | undefined>(db.transaction("conversations").objectStore("conversations").get(id));
   if (!row) throw new Error("Conversation not found.");
-  return row.turns.slice(-200);
+  const turns = row.turns.slice(-200);
+  const titles = await deviceAiMemoryTitles([...new Set(turns.flatMap((turn) => turn.ai_source_ids || []))]);
+  return turns.map(({ ai_source_ids, ...turn }) => ({ ...turn, ai_sources: resolveAiSourceTitles(ai_source_ids || [], titles) }));
 }
 export async function deviceRenameConversation(id: string, title: string): Promise<Conversation> {
   const valid = conversationTitle.parse(title), db = await database(), tx = db.transaction("conversations", "readwrite"), complete = done(tx), store = tx.objectStore("conversations");
@@ -43,15 +48,25 @@ export async function deviceRenameConversation(id: string, title: string): Promi
 export async function deviceDeleteConversation(id: string): Promise<void> {
   const db = await database(), tx = db.transaction("conversations", "readwrite"), complete = done(tx); tx.objectStore("conversations").delete(id); await complete;
 }
-export async function deviceAddTurn(id: string, value: string, memories: Memory[]): Promise<ConversationTurn> {
+export async function deviceAddTurn(id: string, value: string, memories: Memory[], approvedAiMemories: AiMemory[] = []): Promise<ConversationTurn> {
   const question = conversationQuestion.parse(value), db = await database(), tx = db.transaction("conversations", "readwrite"), complete = done(tx), store = tx.objectStore("conversations");
   const row = await read<StoredConversation | undefined>(store.get(id));
   if (!row) { await complete; throw new Error("Conversation not found."); }
   let sources = searchMemories(memories, question).slice(0, 4);
-  // Device mode has no language model. Only fall back to the previous question when
-  // the new query has no keyword matches; do not claim semantic understanding.
-  if (!sources.length && row.turns.length) sources = searchMemories(memories, row.turns[row.turns.length - 1].question).slice(0, 4);
-  const answer = sources.length === 1 ? sources[0].content || sources[0].title : sources.length ? "Here are the closest matches in your workspace." : "I couldn’t find that in your memories. Try a name, place, or phrase you saved.";
-  const turn = { id: crypto.randomUUID(), question, answer, source_ids: sources.map((source) => source.id), created: new Date().toISOString() };
-  row.turns.push(turn); row.updated = turn.created; store.put(row); await complete; return turn;
+  const permitted = approvedAiMemories.filter((item) => item.include_in_ai);
+  let aiMemories = selectRelevantAiMemories(permitted, question);
+  // Only fall back to the previous question when the new one has no matches.
+  if (!sources.length && !aiMemories.length && row.turns.length) {
+    const previous = row.turns[row.turns.length - 1].question;
+    sources = searchMemories(memories, previous).slice(0, 4);
+    aiMemories = selectRelevantAiMemories(permitted, previous);
+  }
+  const answer = sources.length === 1 && !aiMemories.length ? sources[0].content || sources[0].title
+    : !sources.length && aiMemories.length === 1 ? aiMemories[0].content
+    : sources.length || aiMemories.length ? "Here are the closest matches in your workspace."
+    : "I couldn’t find that in your memories. Try a name, place, or phrase you saved.";
+  const turn: StoredTurn = { id: crypto.randomUUID(), question, answer, source_ids: sources.map((source) => source.id), ai_source_ids: aiMemories.map((source) => source.id), created: new Date().toISOString() };
+  row.turns.push(turn); row.updated = turn.created; store.put(row); await complete;
+  const { ai_source_ids: _ids, ...visible } = turn; void _ids;
+  return { ...visible, ai_sources: aiMemories.map(({ id, title }) => ({ id, title })) };
 }

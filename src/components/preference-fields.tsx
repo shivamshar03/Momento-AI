@@ -15,9 +15,11 @@ export function readPreferences(data: FormData) {
 export function PreferenceFields({
   preferences,
   showAiMemoryConsent = true,
+  managed = true,
 }: {
   preferences: Preferences;
   showAiMemoryConsent?: boolean;
+  managed?: boolean;
 }) {
   return (
     <>
@@ -52,21 +54,21 @@ export function PreferenceFields({
         <input type="number" name="snoozeMinutes" min={1} max={1440} required defaultValue={preferences.snoozeMinutes} />
         <small>Choose 1 to 1,440 minutes. Applies to new notifications and in-app snooze.</small>
       </label>
-      {showAiMemoryConsent && <label className="check-option">
+      {showAiMemoryConsent && managed && <label className="check-option">
         <input type="checkbox" name="aiMemoryAutoSuggest" defaultChecked={preferences.aiMemoryAutoSuggest} />
         Automatically request an unsaved AI-memory suggestion after each managed conversation turn. This sends the exchange to your AI provider and may incur additional costs; saving still requires your review.
       </label>}
-      {showAiMemoryConsent && <label className="check-option">
+      {showAiMemoryConsent && managed && <label className="check-option">
         <input type="checkbox" name="aiToolsEnabled" defaultChecked={preferences.aiToolsEnabled} />
         Allow AI search, due-reminder tools and unsaved create, update and deletion suggestions. Returned records may be sent to your provider; changes or deletion require your explicit review and confirmation.
       </label>}
-      {showAiMemoryConsent && <label className="check-option">
+      {showAiMemoryConsent && managed && <label className="check-option">
         <input type="checkbox" name="aiMemorySemanticEnabled" defaultChecked={preferences.aiMemorySemanticEnabled} />
         Allow semantic AI-memory search: approved AI memories and questions may be sent to the administrator-configured embedding service. This can make up to 11 additional embedding requests per question and falls back to keyword matching if the service is unavailable.
       </label>}
       {showAiMemoryConsent && <label className="check-option">
         <input type="checkbox" name="aiMemoryEnabled" defaultChecked={preferences.aiMemoryEnabled} />
-        Allow explicitly approved AI memories in provider requests
+        {managed ? "Allow explicitly approved AI memories in provider requests" : "Allow the local assistant to search individually approved AI memories"}
       </label>}
       <label className="check-option">
         <input type="checkbox" name="notificationDetails" defaultChecked={preferences.notificationDetails} />

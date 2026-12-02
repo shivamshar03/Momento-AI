@@ -22,4 +22,4 @@ AI-memory semantic matching is separately opt-in and computes bounded ephemeral 
 
 When separately enabled, managed conversations can request one AI-memory suggestion after a new answer. The suggestion is held in the browser session and uses the existing explicit review/save and approval flow; provider failures do not roll back the saved conversation turn.
 
-Device-mode AI-memory management stores manual records and edit history in a separate IndexedDB database. These records are not currently included in local assistant retrieval, synchronized, or transmitted to AI providers. Clearing site data removes them.
+Device-mode AI-memory management stores manual records and edit history in a separate IndexedDB database. With separate global and per-record approval, these records can be included in local keyword recall. They are not synchronized or transmitted to AI providers. Clearing site data removes them.

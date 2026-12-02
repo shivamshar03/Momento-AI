@@ -1,4 +1,4 @@
-import { aiMemoryInput, type AiMemory, type AiMemoryInput, type AiMemoryVersion } from "../ai-memory";
+import { aiMemoryRequest, selectRelevantAiMemories, type AiMemory, type AiMemoryInput, type AiMemoryVersion } from "../ai-memory";
 
 type StoredAiMemory = AiMemory & { versions: AiMemoryVersion[] };
 let connection: Promise<IDBDatabase> | undefined;
@@ -20,9 +20,10 @@ export async function deviceAiMemoryPage(query: string, page: number) {
   const matches = rows.filter((item) => [item.title, item.content, item.category, item.provenance].some((value) => value.toLocaleLowerCase().includes(term))).sort((a, b) => b.updated.localeCompare(a.updated));
   return { items: matches.slice(page * 20, page * 20 + 20).map(publicMemory), nextPage: matches.length > (page + 1) * 20 ? page + 1 : null };
 }
-export async function deviceSaveAiMemory(input: AiMemoryInput, id?: string): Promise<AiMemory> {
-  // Device memory has no external provider connection or provider-sharing approval.
-  const value = aiMemoryInput.parse({ ...input, include_in_ai: false });
+export async function deviceSaveAiMemory(input: AiMemoryInput & { sensitive_acknowledged?: boolean }, id?: string): Promise<AiMemory> {
+  // On a device, this approval only permits local search; no provider is contacted.
+  const { sensitive_acknowledged: _acknowledged, ...value } = aiMemoryRequest.parse(input);
+  void _acknowledged;
   const db = await database(), tx = db.transaction("memories", "readwrite"), done = complete(tx), store = tx.objectStore("memories");
   const previous = id ? await read<StoredAiMemory | undefined>(store.get(id)) : undefined;
   if (id && !previous) { await done; throw new Error("AI memory not found."); }
@@ -42,4 +43,21 @@ export async function deviceAiMemoryVersions(id: string): Promise<AiMemoryVersio
 }
 export async function deviceRemoveAiMemory(id: string): Promise<void> {
   const db = await database(), tx = db.transaction("memories", "readwrite"), done = complete(tx); tx.objectStore("memories").delete(id); await done;
+}
+
+/** Return only records explicitly approved for local recall. */
+export async function deviceApprovedAiMemories(): Promise<AiMemory[]> {
+  const db = await database();
+  const rows = await read<StoredAiMemory[]>(db.transaction("memories").objectStore("memories").getAll());
+  return rows.filter((item) => item.include_in_ai).map(publicMemory);
+}
+export async function deviceRecallAiMemories(question: string): Promise<AiMemory[]> {
+  return selectRelevantAiMemories(await deviceApprovedAiMemories(), question);
+}
+export async function deviceAiMemoryTitles(ids: string[]): Promise<{ id: string; title: string }[]> {
+  if (!ids.length) return [];
+  const db = await database();
+  const rows = await read<StoredAiMemory[]>(db.transaction("memories").objectStore("memories").getAll());
+  const wanted = new Set(ids);
+  return rows.filter((item) => wanted.has(item.id)).map(({ id, title }) => ({ id, title }));
 }

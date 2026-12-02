@@ -6,6 +6,7 @@ import {
   type Preferences,
 } from "../account";
 import { create } from "zustand";
+import { deviceRecallAiMemories } from "./device-ai-memories";
 import { deviceList, deviceSave, deviceRemove, deviceFile } from "./device";
 import { type Input, type Memory, searchMemories } from "../memory";
 export async function json<T>(path: string, options?: RequestInit): Promise<T> {
@@ -170,13 +171,13 @@ export async function ask(
       body: JSON.stringify({ question, mode }),
     });
   const sources = searchMemories(items, question).slice(0, 4);
+  const aiMemories = useWorkspace.getState().preferences.aiMemoryEnabled ? await deviceRecallAiMemories(question) : [];
   return {
-    answer:
-      sources.length === 1
-        ? sources[0].content || sources[0].title
-        : sources.length
-          ? "Here are the closest matches in your workspace."
-          : "I couldn’t find that in your memories. Try a name, place, or phrase you saved.",
+    answer: sources.length === 1 && !aiMemories.length ? sources[0].content || sources[0].title
+      : !sources.length && aiMemories.length === 1 ? aiMemories[0].content
+      : sources.length || aiMemories.length ? "Here are the closest matches in your workspace."
+      : "I couldn’t find that in your memories. Try a name, place, or phrase you saved.",
     sources,
+    aiSources: aiMemories.map(({ id, title }) => ({ id, title })),
   };
 }

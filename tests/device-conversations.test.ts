@@ -2,6 +2,7 @@ import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { deviceConversations, deviceCreateConversation, deviceConversationTurns, deviceRenameConversation, deviceDeleteConversation, deviceAddTurn } from "../src/lib/client/device-conversations";
+import { deviceSaveAiMemory, deviceRemoveAiMemory } from "../src/lib/client/device-ai-memories";
 import type { Memory } from "../src/lib/memory";
 
 test("device conversations persist turns, search, rename and delete", async () => {
@@ -19,4 +20,21 @@ test("device conversations persist turns, search, rename and delete", async () =
   await deviceDeleteConversation(conversation.id);
   await assert.rejects(deviceConversationTurns(conversation.id));
   await assert.rejects(deviceAddTurn(conversation.id, "Question", [memory]));
+});
+
+
+test("device conversations use only explicitly approved AI memories and resolve live titles", async () => {
+  const record = await deviceSaveAiMemory({ title: "Favorite drink", content: "Green tea", category: "Preference", provenance: "Me", confidence: "verified", importance: 3, include_in_ai: true });
+  const hidden = await deviceSaveAiMemory({ title: "Favorite drink", content: "Private coffee", category: "Preference", provenance: "Me", confidence: "verified", importance: 3, include_in_ai: false });
+  const conversation = await deviceCreateConversation("Preferences");
+  const withoutConsent = await deviceAddTurn(conversation.id, "favorite drink", [], []);
+  assert.equal(withoutConsent.ai_sources?.length, 0);
+  const answer = await deviceAddTurn(conversation.id, "favorite drink", [], [record, hidden]);
+  assert.equal(answer.answer, "Green tea");
+  assert.deepEqual(answer.ai_sources, [{ id: record.id, title: "Favorite drink" }]);
+  assert.deepEqual((await deviceConversationTurns(conversation.id))[1].ai_sources, answer.ai_sources);
+  await deviceRemoveAiMemory(record.id);
+  assert.deepEqual((await deviceConversationTurns(conversation.id))[1].ai_sources, []);
+  await deviceRemoveAiMemory(hidden.id);
+  await deviceDeleteConversation(conversation.id);
 });

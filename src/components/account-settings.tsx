@@ -144,7 +144,7 @@ export function AccountSettings({
                 )
               }
             >
-              <PreferenceFields preferences={preferences} showAiMemoryConsent={managed && access.ai} />
+              <PreferenceFields preferences={preferences} showAiMemoryConsent={access.ai} managed={managed} />
               <Button>Save preferences</Button>
             </form>
             {managed ? (
