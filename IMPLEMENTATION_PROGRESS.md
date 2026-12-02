@@ -81,3 +81,7 @@ No migration or new environment variable is required. AI preview needs a configu
 ### Workspace search server pagination — Phase 1 increment
 
 Managed workspace search now requests pages of ranked PostgreSQL text matches, with up to five semantic matches reserved at the beginning and excluded from lexical pages. Type and collection filters apply before paging. The original array API remains available when no page parameter is supplied. Device-mode filtering and paging remain in-browser; conversation search remains bounded and is not paginated. Embeddings are requested again for each page, and changing data or an embedding-service outage between pages can change results; offsets are not a stable snapshot. No migration or new credentials are required. Focused page-window tests, typecheck and lint passed; live Supabase and provider behavior were not tested.
+
+### Conversation search database pagination — Phase 1 increment
+
+Managed conversation title and message search now uses a SECURITY INVOKER PostgreSQL function that applies owner RLS before paging. The UI requests 20 conversations at a time, with an additional row to detect a next page; matching treats wildcard characters literally. The legacy array API remains available. Device-mode conversation search remains bounded and local. Offset pages are not a stable snapshot if records change while browsing. `008_conversation_search.sql` depends on 006 and requires production application; PGlite tests cover multiple pages, literal matching and cross-user isolation. Live Supabase verification is pending.

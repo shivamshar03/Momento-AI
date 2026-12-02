@@ -7,3 +7,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `006_conversations.sql` adds owner-scoped conversations and turns, a composite owner/conversation foreign key, restrictive write policies and cascade deletion. It depends on 001 and 003, has local PGlite isolation tests, and has not been applied or verified in production.
 
 `007_ai_memories.sql` adds owner-scoped user-entered AI memories and per-record provider approval, with account access restrictions and RLS. It depends on 001 and 003; PGlite isolation tests were run. Production application has not been verified.
+
+`008_conversation_search.sql` adds an invoker-security paginated conversation search function; it depends on 006 and enforces existing RLS. Local PGlite tests passed. It has not been applied or verified in production.

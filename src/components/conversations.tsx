@@ -9,26 +9,27 @@ import { Button } from "./ui/button";
 import { MemoryRows } from "./overview";
 
 export function Conversations({ managed, writable, items, openMemory }: { managed: boolean; writable: boolean; items: Memory[]; openMemory: (id: string) => void }) {
-  const [list, setList] = useState<Conversation[]>([]), [selected, setSelected] = useState<string | null>(null), [turns, setTurns] = useState<ConversationTurn[]>([]), [query, setQuery] = useState(""), [question, setQuestion] = useState(""), [title, setTitle] = useState(""), [rename, setRename] = useState(false), [confirm, setConfirm] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState("");
+  const [list, setList] = useState<Conversation[]>([]), [selected, setSelected] = useState<string | null>(null), [turns, setTurns] = useState<ConversationTurn[]>([]), [query, setQuery] = useState(""), [question, setQuestion] = useState(""), [title, setTitle] = useState(""), [rename, setRename] = useState(false), [confirm, setConfirm] = useState(false), [page, setPage] = useState(0), [nextPage, setNextPage] = useState<number | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState("");
   useEffect(() => {
     const controller = new AbortController();
     const timer = setTimeout(() => {
-      const params = new URLSearchParams({ q: query });
-      (managed ? json<Conversation[]>(`/api/conversations?${params}`, { signal: controller.signal }) : deviceConversations(query))
-        .then((v) => { if (!controller.signal.aborted) setList(v); })
+      const params = new URLSearchParams({ q: query, page: String(page) });
+      (managed ? json<{ items: Conversation[]; nextPage: number | null }>(`/api/conversations?${params}`, { signal: controller.signal }) : deviceConversations(query).then((items) => ({ items, nextPage: null })))
+        .then((v) => { if (!controller.signal.aborted) { setList((current) => page === 0 ? v.items : [...current, ...v.items]); setNextPage(v.nextPage); } })
         .catch((e) => { if (!controller.signal.aborted) setError(message(e)); });
     }, 250);
     return () => { controller.abort(); clearTimeout(timer); };
-  }, [query, managed]);
+  }, [query, managed, page]);
   async function run(fn: () => Promise<void>) { setBusy(true); setError(""); try { await fn(); } catch (e) { setError(message(e)); } finally { setBusy(false); } }
   const chosen = list.find((item) => item.id === selected);
   const matches = list;
   return <section className="list-panel" style={{ marginTop: 24, padding: 16 }}>
     <h3>Conversations</h3><p>{managed ? "Conversation messages are saved to your account. Up to eight previous exchanges are sent to your configured AI provider when you ask a follow-up." : "Conversations stay in this browser. Answers use local keyword matching; no AI model is used."}</p>
     {writable && <Button variant="outline" disabled={busy} onClick={() => run(async () => { const item = managed ? await json<Conversation>("/api/conversations", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: "New conversation" }) }) : await deviceCreateConversation("New conversation"); setList([item, ...list]); setSelected(item.id); setTurns([]); setRename(false); setConfirm(false); })}>New conversation</Button>}
-    <label className="editor" style={{ marginTop: 12 }}>Search conversation titles and messages<input maxLength={120} value={query} onChange={(event) => setQuery(event.target.value)} /></label>
+    <label className="editor" style={{ marginTop: 12 }}>Search conversation titles and messages<input maxLength={120} value={query} onChange={(event) => { setQuery(event.target.value); setPage(0); setNextPage(null); }} /></label>
     {error && <p role="alert">{error}</p>}
     {matches.map((item) => <div className="reminder-row" key={item.id}><button className="reminder-copy" disabled={busy} onClick={() => run(async () => { const data = managed ? await json<ConversationTurn[]>(`/api/conversations/${item.id}/turns`) : await deviceConversationTurns(item.id); setSelected(item.id); setTurns(data); setRename(false); setConfirm(false); })}><strong>{item.title}</strong><small>{new Date(item.updated).toLocaleDateString()}</small></button></div>)}
+    {managed && nextPage !== null && <Button type="button" variant="outline" disabled={busy} onClick={() => setPage(nextPage)}>Show more conversations</Button>}
     {chosen && <div>
       <h4>{chosen.title}</h4>
       {writable && (rename ? <form className="editor" onSubmit={(event) => { event.preventDefault(); void run(async () => { const item = managed ? await json<Conversation>(`/api/conversations/${chosen.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title }) }) : await deviceRenameConversation(chosen.id, title); setList(list.map((v) => v.id === item.id ? item : v)); setRename(false); }); }}><label>Title<input required maxLength={150} value={title} onChange={(event) => setTitle(event.target.value)} /></label><Button disabled={busy}>Save title</Button><Button type="button" variant="outline" onClick={() => setRename(false)}>Cancel</Button></form> : <Button variant="outline" disabled={busy} onClick={() => { setTitle(chosen.title); setRename(true); }}>Rename</Button>)}

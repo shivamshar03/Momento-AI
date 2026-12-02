@@ -6,6 +6,14 @@ export function GET(req: Request) {
   return handle(async () => {
     const { client, user } = await identity(req, "ai");
     const query = conversationSearch.parse(new URL(req.url).searchParams.get("q") || "");
+    // Keep the original array API for clients that do not request a page.
+    const params = new URL(req.url).searchParams;
+    if (params.has("page")) {
+      const page = z.coerce.number().int().min(0).max(10000).parse(params.get("page"));
+      const { data, error } = await client.rpc("memento_search_conversations", { p_query: query, p_offset: page * 20, p_limit: 21 });
+      if (error) throw new HttpError(503, "Conversation search is unavailable. Check workspace setup.");
+      return { items: data.slice(0, 20), nextPage: data.length > 20 ? page + 1 : null };
+    }
     if (!query) {
       const { data, error } = await client.from("ai_conversations").select("id,title,created,updated").eq("owner", user.id).order("updated", { ascending: false }).limit(100);
       if (error) throw new HttpError(503, "Conversations could not be loaded. Check workspace setup.");
