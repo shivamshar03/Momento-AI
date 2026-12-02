@@ -7,3 +7,5 @@ The assistant retrieves user-owned records and sends selected text as untrusted 
 Quick Capture prepares one editable note or link in the browser and saves only after confirmation through the existing workspace adapter. It does not call AI or create multiple records.
 
 Users may explicitly save individual assistant answers. Managed history uses a Supabase authenticated client and owner-scoped RLS; device history is stored in the browser profile. This does not provide multi-turn conversational context or automated memory extraction.
+
+Managed multi-turn conversations are stored in RLS-protected PostgreSQL tables. The server loads at most eight recent exchanges, truncates each question/answer, and passes that context along with retrieved memories to the configured provider. Conversations are not available in device mode. No automated extraction into long-term AI memory occurs.

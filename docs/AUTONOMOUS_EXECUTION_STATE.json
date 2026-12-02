@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_1_intelligent_foundation",
-  "current_feature": "multi_turn_conversation_history_and_context",
+  "current_feature": "managed_multi_turn_conversations",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -10,7 +10,8 @@
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
     "smart_capture_local_notes_and_links_only",
-    "search_client_incremental_display_bounded_candidates"
+    "search_client_incremental_display_bounded_candidates",
+    "managed_multi_turn_conversations_titles_only_search_device_mode_unavailable"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -25,18 +26,19 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "saved answers: typecheck, lint, 39 tests and build passed; search filters: focused search tests, typecheck and lint passed",
-  "latest_commit_sha": "6df4a19095328f208ddf6198a8b418e9abc9f8ef",
-  "latest_confirmed_pushed_commit_sha": "6df4a19095328f208ddf6198a8b418e9abc9f8ef",
-  "checkpoint_note": "Local checkpoint updated after verifying GitHub main; the checkpoint update itself is not yet committed.",
+  "test_status": "managed conversations: typecheck, lint, 42 tests including owner isolation and context bounds, and production build passed locally",
+  "latest_commit_sha": "03f2dda40e1ab50c18224dae982bcbdadc93aa15",
+  "latest_confirmed_pushed_commit_sha": "03f2dda40e1ab50c18224dae982bcbdadc93aa15",
+  "checkpoint_note": "Last verified pushed SHA before the current feature commit.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
-    "database/005_assistant_history.sql: not applied to production"
+    "database/005_assistant_history.sql: not applied to production",
+    "database/006_conversations.sql: not applied to production"
   ],
   "external_dependencies": [
     "Supabase Auth, PostgreSQL and Storage for managed mode",
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Implement authenticated owner-scoped multi-turn conversations and bounded model context; validate isolated users, migrate and push. Continue all remaining phases in IMPLEMENTATION_PROGRESS.md."
+  "next_executable_step": "Validate, commit, and push managed conversations; implement conversation content search and device-mode support, then AI memory consent and provenance."
 }

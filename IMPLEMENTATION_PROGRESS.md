@@ -47,3 +47,9 @@ Users can explicitly save a single assistant question and answer, search the lat
 ### Search metadata filters — Phase 1 increment
 
 Workspace search now supports type and collection filters applied to managed full-text and vector retrieval before candidate limits, with matching local filtering, update dates and incremental result display. Managed results remain bounded to 50 lexical and 5 semantic candidates, so Show more is not server-side pagination. No new migration or configuration is required.
+
+### Managed multi-turn conversations — Phase 1 increment
+
+Connected writable accounts can create, list, search titles, rename and delete conversations and ask follow-up questions. Answers and source record IDs persist under owner-scoped RLS. The server retrieves the latest eight exchanges, truncates each answer to 2,000 characters, and sends that context and retrieved memories to the configured AI provider. The user is informed of this transmission. Conversation deletion cascades to turns. Existing single saved answers remain independent. When no provider key is configured, the existing non-generative fallback still applies.
+
+Migration `006_conversations.sql` depends on 001 and 003; PGlite tests validate owner isolation, read-only restrictions and cascade behavior. It has not been applied or verified in production. No new environment variables or Vercel configuration are required. Limitations: managed mode only; list is limited to 100 and history to the latest 200 turns; search covers titles only; simultaneous messages may use the same prior context; no streaming, automated memory extraction, or explicit AI-memory consent. Live provider and browser end-to-end behavior require verification. This does not complete Phase 1.

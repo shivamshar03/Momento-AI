@@ -1,0 +1,9 @@
+import { z } from "zod";
+export const conversationTitle = z.string().trim().min(1).max(150);
+export const conversationQuestion = z.string().trim().min(1).max(600);
+export type Conversation = { id: string; title: string; created: string; updated: string };
+export type ConversationTurn = { id: string; question: string; answer: string; source_ids: string[]; created: string };
+/** Keep context bounded and preserve complete question/answer pairs. */
+export function boundedContext<T extends { question: string; answer: string }>(turns: T[]) {
+  return turns.slice(-8).map(({ question, answer }) => ({ question: question.slice(0, 600), answer: answer.slice(0, 2000) }));
+}
