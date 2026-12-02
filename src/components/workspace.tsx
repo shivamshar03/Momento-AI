@@ -322,7 +322,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
           <div className="side-label">Workspace</div>
           <nav>
             {navigation
-              .filter(([label]) => (label !== "Ask Memento" && label !== "AI memories") || (access.ai && (label !== "AI memories" || managed)))
+              .filter(([label]) => (label !== "Ask Memento" && label !== "AI memories") || access.ai)
               .map(([label, Icon]) => (
                 <button
                   key={label}
@@ -505,8 +505,8 @@ export default function Workspace({ managed }: { managed: boolean }) {
                 <Empty text="No reminders here yet." />
               )}
             </section>
-          ) : view === "AI memories" && managed && access.ai ? (
-            <AiMemories writable={access.writable} initialSuggestion={memorySuggestion} initialDraft={memoryDraft} />
+          ) : view === "AI memories" && access.ai ? (
+            <AiMemories managed={managed} writable={access.writable} initialSuggestion={memorySuggestion} initialDraft={memoryDraft} />
           ) : view === "Ask Memento" ? (
             <section className="assistant-view">
               <div className="ask-heading">

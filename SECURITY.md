@@ -29,3 +29,5 @@ The assistant may propose a workspace record for deletion review when AI tools a
 An optional automatic suggestion setting sends each new managed conversation exchange to the AI provider in an additional request. It defaults off and may incur additional cost. The resulting inferred draft remains in browser memory until the user reviews and saves it; no suggestion is automatically stored or approved for future AI use. Sensitive-data warnings are heuristic and users must review the exchange and suggestion.
 
 AI update suggestions are drafts only. The server accepts only allowed fields for a record already in the owner-scoped sources, then the user must review and save the existing editor. The save uses an updated-time precondition with millisecond precision; this reduces stale overwrites but is not a globally unique version number. Type changes and automatic provider writes are not permitted.
+
+Device-mode AI memories and their edit history reside unencrypted in the browser profile; anyone with access to that profile can read them. They are not sent to an AI provider by this feature and are deleted when browser site data is cleared.
