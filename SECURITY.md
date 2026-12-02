@@ -33,3 +33,5 @@ AI update suggestions are drafts only. The server accepts only allowed fields fo
 Device-mode AI memories and their edit history reside unencrypted in the browser profile; anyone with access to that profile can read them. They are not sent to an AI provider by this feature and are deleted when browser site data is cleared.
 
 Device AI-memory recall requires both the device preference and per-record approval. It performs local keyword search only and does not contact an external provider. Existing conversation answers may retain previously retrieved text after a memory is deleted; delete those conversations separately if desired.
+
+People records can contain personal contact information. Managed records are owner-scoped by RLS and account write restrictions. Device records are unencrypted in the browser profile and are not synchronized. People records are not currently sent to an AI provider or indexed for AI search.

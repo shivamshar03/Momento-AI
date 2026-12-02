@@ -8,6 +8,7 @@ import {
   Shield,
   Layers3,
   Brain,
+  Users,
   LayoutGrid,
   Menu,
   PanelLeft,
@@ -38,6 +39,7 @@ import { AdminPanel } from "./admin-panel";
 import { AssistantHistory } from "./assistant-history";
 import { Conversations } from "./conversations";
 import { AiMemories } from "./ai-memories";
+import { People } from "./people";
 import type { AiMemoryInput } from "@/lib/ai-memory";
 import { Button } from "./ui/button";
 
@@ -46,6 +48,7 @@ const navigation: [string, LucideIcon][] = [
   ["All memories", Layers3],
   ["Pinned", Pin],
   ["Reminders", Bell],
+  ["People", Users],
   ["Ask Memento", Sparkles],
   ["AI memories", Brain],
 ];
@@ -55,6 +58,7 @@ const descriptions: Record<string, string> = {
   "All memories": "Browse everything you’ve saved in your workspace.",
   Pinned: "The memories you want to keep close.",
   Reminders: "Keep track of what’s coming up.",
+  People: "Keep important contact details in one place.",
   "Ask Memento": "Find answers across your saved memories.",
   "AI memories": "Manage what the assistant may remember.",
 };
@@ -442,7 +446,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
                   "Memories in your " + view.toLowerCase() + " collection."}
               </p>
             </div>
-            {access.writable && (
+            {access.writable && view !== "People" && view !== "AI memories" && (
               <Button
                 onClick={() =>
                   create(view === "Reminders" ? "Reminder" : "Note")
@@ -505,6 +509,8 @@ export default function Workspace({ managed }: { managed: boolean }) {
                 <Empty text="No reminders here yet." />
               )}
             </section>
+          ) : view === "People" ? (
+            <People managed={managed} writable={access.writable} />
           ) : view === "AI memories" && access.ai ? (
             <AiMemories managed={managed} writable={access.writable} initialSuggestion={memorySuggestion} initialDraft={memoryDraft} />
           ) : view === "Ask Memento" ? (

@@ -1,6 +1,6 @@
 {
-  "current_phase": "phase_1_intelligent_foundation",
-  "current_feature": "device_ai_memory_local_recall",
+  "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
+  "current_feature": "people_core_records",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -27,7 +27,8 @@
     "managed_ai_memory_management_pagination",
     "owner_scoped_ai_update_review_with_stale_write_guard",
     "device_ai_memory_management_and_history",
-    "consented_device_ai_memory_keyword_recall"
+    "consented_device_ai_memory_keyword_recall",
+    "people_core_crud_managed_and_device"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -44,7 +45,8 @@
     "ai_actions_reminder_and_deletion_review_only",
     "automatic_memory_extraction_single_ephemeral_suggestion",
     "ai_update_proposals_transient_millisecond_stale_guard",
-    "device_ai_memory_recall_keyword_only_no_model"
+    "device_ai_memory_recall_keyword_only_no_model",
+    "people_missing_reminders_interactions_attachments_ai_integration"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -59,10 +61,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "device recall: focused IndexedDB tests for global and per-record consent, conversation sources, typecheck and lint passed",
-  "latest_commit_sha": "2d18946ad0be19be08d64c2e81cb1de8eb9e3fae",
-  "latest_confirmed_pushed_commit_sha": "2d18946ad0be19be08d64c2e81cb1de8eb9e3fae",
-  "checkpoint_note": "Last verified pushed SHA before pending device AI-memory recall commit.",
+  "test_status": "People core: focused validation, IndexedDB and PGlite isolation tests, typecheck and lint passed; browser and live Supabase unverified",
+  "latest_commit_sha": "485c4c30f2c6ff995cfe302745b0059fa608064f",
+  "latest_confirmed_pushed_commit_sha": "485c4c30f2c6ff995cfe302745b0059fa608064f",
+  "checkpoint_note": "Last verified pushed SHA before pending People core feature commit; Phase 1 is not complete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: not applied to production",
@@ -71,12 +73,13 @@
     "database/008_conversation_search.sql: not applied to production",
     "database/009_conversation_ai_sources.sql: not applied to production",
     "database/010_ai_memory_versions.sql: not applied to production",
-    "database/011_ai_memory_search.sql: not applied to production"
+    "database/011_ai_memory_search.sql: not applied to production",
+    "database/012_people.sql: not applied to production"
   ],
   "external_dependencies": [
     "Supabase Auth, PostgreSQL and Storage for managed mode",
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push device AI-memory recall; continue Phase 1 live integration, full semantic indexing and remaining roadmap."
+  "next_executable_step": "Commit and push People core; add explicitly reviewed birthday reminders and continue remaining Phase 1 and Phase 2 work."
 }

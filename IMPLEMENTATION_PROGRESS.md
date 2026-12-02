@@ -151,3 +151,9 @@ Device workspaces can manually create, search, edit and delete AI-memory records
 ### Consented device AI-memory recall — Phase 1 increment
 
 Device users can enable local AI-memory search in Preferences and individually approve records for local recall. Both controls default off. The local assistant and device conversations then match approved AI memories by keywords without contacting a provider. Conversation turns persist source IDs, resolve current titles on load, and no longer display titles for deleted records. Historical conversation answers may still contain previously retrieved memory text after the original memory is deleted; users can delete the conversation separately. Device data remains unencrypted in the browser profile. There is no semantic matching, model inference or managed-account synchronization. Focused IndexedDB tests, global and per-record consent checks, typecheck and lint passed. No migration or external configuration is required.
+
+## Phase 2 — independent work begun; Phase 1 remains incomplete
+
+### People records
+
+Managed and device workspaces can create, search by name, edit and delete people with relationship, email, phone, birthday and notes. Managed data uses owner-scoped RLS and server pagination; device records remain in a separate local IndexedDB database. Deletion requires confirmation. People are not yet included in AI retrieval, reminders, the timeline or other modules. Profile pictures, interaction history, custom fields, automatic birthday/follow-up reminders and the rest of the People Manager roadmap remain incomplete. `012_people.sql` depends on 003, has local migration-chain and two-user/read-only isolation tests, and is not applied in production. No new environment variables or services are required. Focused validation and IndexedDB tests, typecheck and lint passed; production and browser end-to-end behavior remain unverified.

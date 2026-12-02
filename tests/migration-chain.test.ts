@@ -19,7 +19,7 @@ test("non-destructive migration chain preserves records and isolates two users",
     await db.exec(await readFile("database/001_workspace.sql", "utf8"));
     await db.query("insert into auth.users(id,email) values ($1,'alice@example.test'),($2,'bob@example.test')", [alice,bob]);
     await db.query("insert into public.memories(owner,title,kind,collection,content) values ($1,'Existing record','Note','Personal','Kept safe')", [alice]);
-    for (const file of ["003_accounts", "004_search", "005_assistant_history", "006_conversations", "007_ai_memories", "008_conversation_search", "009_conversation_ai_sources", "010_ai_memory_versions", "011_ai_memory_search"])
+    for (const file of ["003_accounts", "004_search", "005_assistant_history", "006_conversations", "007_ai_memories", "008_conversation_search", "009_conversation_ai_sources", "010_ai_memory_versions", "011_ai_memory_search", "012_people"])
       await db.exec(await readFile(`database/${file}.sql`, "utf8"));
     await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({ sub: alice })]);
     await db.exec("set role authenticated");
@@ -32,6 +32,8 @@ test("non-destructive migration chain preserves records and isolates two users",
     // A failing row in a multi-record INSERT cannot leave an earlier row behind.
     await assert.rejects(db.query("insert into public.memories(owner,title,kind,collection,due) values ($1,'Valid','Note','Personal',null),($1,'Invalid','Reminder','Personal',null)", [alice]));
     assert.equal((await db.query("select id from public.memories where title='Valid'")).rows.length, 0);
+    await db.query("insert into public.people(owner,name,relationship) values ($1,'Asha','Friend')", [alice]);
+    await assert.rejects(db.query("insert into public.people(owner,name) values ($1,'Forbidden')", [bob]));
     await db.query("insert into public.assistant_history(owner,title,question,answer) values ($1,'Saved','Question','Answer')", [alice]);
     const conversation = (await db.query<{ id: string }>("insert into public.ai_conversations(owner,title) values ($1,'Private conversation') returning id", [alice])).rows[0];
     await db.query("insert into public.ai_conversation_turns(owner,conversation_id,question,answer) values ($1,$2,'Private question','Private answer')", [alice, conversation.id]);
@@ -43,9 +45,16 @@ test("non-destructive migration chain preserves records and isolates two users",
     assert.equal((await db.query("select * from public.memento_search_ai_memories('50%',20,20)")).rows.length, 4);
     assert.equal((await db.query("select * from public.memento_search_ai_memories('50_',0,20)")).rows.length, 0);
     await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({ sub: bob })]);
-    for (const table of ["memories", "assistant_history", "ai_conversations", "ai_conversation_turns", "ai_memories", "ai_memory_versions"])
+    for (const table of ["memories", "assistant_history", "ai_conversations", "ai_conversation_turns", "ai_memories", "ai_memory_versions", "people"])
       assert.equal((await db.query(`select * from public.${table}`)).rows.length, 0, table);
     assert.equal((await db.query("select * from public.memento_search_conversations('',0,20)")).rows.length, 0);
     assert.equal((await db.query("select * from public.memento_search_ai_memories('',0,20)")).rows.length, 0);
+    await db.exec("reset role");
+    await db.query("update memento_jobs.accounts set writable=false where owner=$1", [alice]);
+    await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({ sub: alice })]);
+    await db.exec("set role authenticated");
+    assert.equal((await db.query("select * from public.people")).rows.length, 1);
+    await assert.rejects(db.query("insert into public.people(owner,name) values ($1,'Blocked')", [alice]));
+    assert.equal((await db.query("delete from public.people returning id")).rows.length, 0);
   } finally { await db.close(); }
 });

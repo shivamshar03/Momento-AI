@@ -17,3 +17,5 @@ Apply `database/010_ai_memory_versions.sql` after 007 to enable AI-memory edit h
 If code is deployed before migration 008, conversation search uses a bounded legacy fallback and displays a notice. If migration 009 is missing, conversation turns remain available but AI-memory source IDs are not retained; new responses display a warning. Apply 008 and 009 and refresh the Supabase schema cache where needed. The fallback handles only specifically identified missing-object errors; it does not replace target-project migration and permission checks.
 
 Apply `database/011_ai_memory_search.sql` after 007 for full AI-memory pagination. Until then, the app falls back to a bounded 200-record search and displays a limitation notice. Production application and schema cache refresh remain unverified.
+
+Apply `database/012_people.sql` after 003 to enable managed People records. This migration has not been applied or verified in production. Device-mode people use local IndexedDB and need no database migration.

@@ -15,3 +15,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `010_ai_memory_versions.sql` depends on 007 and captures prior AI-memory values through a hardened trigger. History is owner-scoped, read-only to authenticated users and cascades on memory deletion. PGlite tests passed; it has not been applied or verified in production.
 
 `011_ai_memory_search.sql` adds owner-RLS-preserving, invoker-security pagination over AI memories. It depends on 007, was tested in the local migration chain, and is not verified in production.
+
+`012_people.sql` creates an owner-scoped contact table with account access policies and a paginated-list index. It depends on 003, has local PGlite two-user and read-only isolation tests, and is not applied in production.
