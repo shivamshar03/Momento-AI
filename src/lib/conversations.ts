@@ -7,3 +7,8 @@ export type ConversationTurn = { id: string; question: string; answer: string; s
 export function boundedContext<T extends { question: string; answer: string }>(turns: T[]) {
   return turns.slice(-8).map(({ question, answer }) => ({ question: question.slice(0, 600), answer: answer.slice(0, 2000) }));
 }
+/** Escape PostgreSQL LIKE wildcards so search input is treated as literal text. */
+export function conversationSearchPattern(query: string) {
+  return "%" + query.replace(/[\\%_]/g, "\\$&") + "%";
+}
+export const conversationSearch = z.string().trim().max(120);

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
 import { readFile } from "node:fs/promises";
-import { boundedContext, conversationTitle, conversationQuestion } from "../src/lib/conversations";
+import { boundedContext, conversationTitle, conversationQuestion, conversationSearchPattern, conversationSearch } from "../src/lib/conversations";
 
 test("conversation context retains only eight bounded complete turns", () => {
   const turns = Array.from({length: 10}, (_, i) => ({ question: `${i}`.repeat(700), answer: "a".repeat(3000) }));
@@ -44,4 +44,10 @@ test("conversation tables enforce owner, write access and cascading deletion", a
     await db.query("delete from public.ai_conversations where id=$1", [conversation.id]);
     assert.equal((await db.query("select * from public.ai_conversation_turns")).rows.length, 0);
   } finally { await db.close(); }
+});
+
+
+test("conversation search treats wildcard characters as literal text", () => {
+  assert.equal(conversationSearchPattern("50%_done"), "%50\\%\\_done%");
+  assert.equal(conversationSearch.safeParse("x".repeat(121)).success, false);
 });
