@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { closest, listMemories, searchLexical, type SearchFilter } from "./repository";
-import { mergeSearchResults } from "../search";
+import { mergeSearchResults, searchPageWindow } from "../search";
 import { db } from "./db";
 import { providerBase } from "./providers";
 import { unseal } from "./secrets";
@@ -42,6 +42,18 @@ export async function retrieve(owner: string, q: string, filter: SearchFilter = 
   let vector: number[];
   try { vector = await embed(q); } catch { return lexical; }
   return mergeSearchResults(lexical, await closest(owner, vector, filter));
+}
+/** Stable database pages for lexical matches, with top semantic matches on the first page. */
+export async function retrievePage(owner: string, q: string, filter: SearchFilter, page: number) {
+  let semantic: Awaited<ReturnType<typeof closest>> = [];
+  if (embeddingsEnabled()) {
+    let vector: number[] | undefined;
+    try { vector = await embed(q); } catch { /* Fall back to text search. */ }
+    if (vector) semantic = await closest(owner, vector, filter);
+  }
+  const window = searchPageWindow(page, semantic.length);
+  const lexical = await searchLexical(owner, q, filter, { offset: window.offset, limit: window.limit + 1, exclude: semantic.map((row) => row.id) });
+  return { items: [...(page === 0 ? semantic : []), ...lexical.slice(0, window.limit)], nextPage: lexical.length > window.limit ? page + 1 : null };
 }
 export async function recall(
   owner: string,

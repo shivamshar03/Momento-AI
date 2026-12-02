@@ -9,6 +9,7 @@ import {
   cosineDistance,
   isNotNull,
   asc,
+  notInArray,
 } from "drizzle-orm";
 import { memories as m } from "./schema";
 import { HttpError } from "./auth";
@@ -58,7 +59,7 @@ export const listMemories = (owner: string) =>
   );
 // Bound the lexical candidate set in PostgreSQL; RLS and the explicit owner
 // predicate both apply. The expression matches database/004_search.sql.
-export const searchLexical = (owner: string, query: string, filter: SearchFilter = {}) =>
+export const searchLexical = (owner: string, query: string, filter: SearchFilter = {}, page?: { offset: number; limit: number; exclude: string[] }) =>
   scoped(owner, (tx) => {
     const document = sql`to_tsvector('simple', coalesce(${m.title}, '') || ' ' || coalesce(${m.content}, '') || ' ' || coalesce(${m.collection}, '') || ' ' || coalesce(${m.url}, '') || ' ' || coalesce(${m.filename}, ''))`;
     // OR terms preserve useful matches for natural-language questions.
@@ -66,9 +67,9 @@ export const searchLexical = (owner: string, query: string, filter: SearchFilter
     const search = words.join(" OR ");
     const terms = sql`websearch_to_tsquery('simple', ${search})`;
     return tx.select(fields).from(m)
-      .where(and(eq(m.owner, owner), filter.kind ? eq(m.kind, filter.kind) : undefined, filter.collection ? eq(m.collection, filter.collection) : undefined, sql`${document} @@ ${terms}`))
-      .orderBy(desc(sql`ts_rank_cd(${document}, ${terms})`), desc(m.updated))
-      .limit(50);
+      .where(and(eq(m.owner, owner), filter.kind ? eq(m.kind, filter.kind) : undefined, filter.collection ? eq(m.collection, filter.collection) : undefined, page?.exclude.length ? notInArray(m.id, page.exclude) : undefined, sql`${document} @@ ${terms}`))
+      .orderBy(desc(sql`ts_rank_cd(${document}, ${terms})`), desc(m.updated), asc(m.id))
+      .limit(page?.limit ?? 50).offset(page?.offset ?? 0);
   });
 export const inbox = (owner: string) =>
   scoped(owner, (tx) =>
@@ -92,7 +93,7 @@ export const closest = (owner: string, vector: number[], filter: SearchFilter = 
           sql`${cosineDistance(m.embedding, vector)} < 0.7`,
         ),
       )
-      .orderBy(asc(cosineDistance(m.embedding, vector)))
+      .orderBy(asc(cosineDistance(m.embedding, vector)), asc(m.id))
       .limit(5),
   );
 export async function getMemory(owner: string, id: string) {

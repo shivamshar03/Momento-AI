@@ -461,7 +461,9 @@ export function SearchDialog({
     [loading, setLoading] = useState(false),
     [kindFilter, setKindFilter] = useState(""),
     [collectionFilter, setCollectionFilter] = useState(""),
-    [visible, setVisible] = useState(20);
+    [visible, setVisible] = useState(20),
+    [page, setPage] = useState(0),
+    [nextPage, setNextPage] = useState<number | null>(null);
   useEffect(() => {
     if (!q.trim() || !managed) return;
     const controller = new AbortController();
@@ -469,11 +471,11 @@ export function SearchDialog({
     setError("");
     const timer = setTimeout(async () => {
       try {
-        const params = new URLSearchParams({ q });
+        const params = new URLSearchParams({ q, page: String(page) });
         if (kindFilter) params.set("kind", kindFilter);
         if (collectionFilter) params.set("collection", collectionFilter);
-        const results = await json<Memory[]>("/api/search?" + params, { signal: controller.signal });
-        if (!controller.signal.aborted) setRemote(results);
+        const results = await json<{ items: Memory[]; nextPage: number | null }>("/api/search?" + params, { signal: controller.signal });
+        if (!controller.signal.aborted) { setRemote((current) => page === 0 ? results.items : [...current, ...results.items]); setNextPage(results.nextPage); }
       } catch (e) {
         if (!controller.signal.aborted) setError(message(e));
       } finally {
@@ -484,7 +486,7 @@ export function SearchDialog({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [q, managed, kindFilter, collectionFilter]);
+  }, [q, managed, kindFilter, collectionFilter, page]);
   const found =
     managed && q.trim()
       ? remote
@@ -504,6 +506,7 @@ export function SearchDialog({
           onChange={(e) => {
             setQ(e.target.value);
             setVisible(20);
+            setPage(0); setNextPage(null);
             setRemote([]);
             setError("");
             setLoading(managed && Boolean(e.target.value.trim()));
@@ -512,15 +515,15 @@ export function SearchDialog({
         />
       </div>
       <div className="editor field-pair">
-        <label>Type<select value={kindFilter} onChange={(event) => { setKindFilter(event.target.value); setRemote([]); setVisible(20); if (managed && q.trim()) setLoading(true); }}><option value="">All types</option>{kinds.map((kind) => <option key={kind} value={kind}>{kind}</option>)}</select></label>
-        <label>Collection<select value={collectionFilter} onChange={(event) => { setCollectionFilter(event.target.value); setRemote([]); setVisible(20); if (managed && q.trim()) setLoading(true); }}><option value="">All collections</option>{collections.map((collection) => <option key={collection} value={collection}>{collection}</option>)}</select></label>
+        <label>Type<select value={kindFilter} onChange={(event) => { setKindFilter(event.target.value); setRemote([]); setVisible(20); setPage(0); setNextPage(null); if (managed && q.trim()) setLoading(true); }}><option value="">All types</option>{kinds.map((kind) => <option key={kind} value={kind}>{kind}</option>)}</select></label>
+        <label>Collection<select value={collectionFilter} onChange={(event) => { setCollectionFilter(event.target.value); setRemote([]); setVisible(20); setPage(0); setNextPage(null); if (managed && q.trim()) setLoading(true); }}><option value="">All collections</option>{collections.map((collection) => <option key={collection} value={collection}>{collection}</option>)}</select></label>
       </div>
       <div className="search-results">
         {error && <p className="error">{error}</p>}
         {loading && q ? (
           <p>Searching…</p>
         ) : filtered.length ? (
-          filtered.slice(0, visible).map((m) => (
+          filtered.slice(0, managed && q.trim() ? undefined : visible).map((m) => (
             <button key={m.id} onClick={() => select(m.id)}>
               <MemoryIcon kind={m.kind} />
               <span>
@@ -535,8 +538,8 @@ export function SearchDialog({
           <p>No memories match your search.</p>
         )}
       </div>
-      {filtered.length > visible && <Button variant="outline" onClick={() => setVisible(visible + 20)}>Show more results</Button>}
-      {managed && q.trim() && <small>Results are limited to the highest-ranked matches.</small>}
+      {managed && q.trim() ? nextPage !== null && <Button variant="outline" disabled={loading} onClick={() => setPage(nextPage)}>Show more results</Button> : filtered.length > visible && <Button variant="outline" onClick={() => setVisible(visible + 20)}>Show more results</Button>}
+      {managed && q.trim() && <small>Semantic matches appear first when available, followed by ranked text matches.</small>}
     </Dialog>
   );
 }

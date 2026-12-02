@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { searchRequestSchema } from "../src/lib/memory";
-import { mergeSearchResults } from "../src/lib/search";
+import { mergeSearchResults, searchPageWindow } from "../src/lib/search";
 import { PGlite } from "@electric-sql/pglite";
 import { readFile } from "node:fs/promises";
 
@@ -29,4 +29,12 @@ test("search metadata filters reject unsupported kinds and collections", () => {
   assert.equal(searchRequestSchema.safeParse({ question: "passport", kind: "File", collection: "Personal" }).success, true);
   assert.equal(searchRequestSchema.safeParse({ question: "passport", kind: "Private" }).success, false);
   assert.equal(searchRequestSchema.safeParse({ question: "passport", collection: "Unknown" }).success, false);
+});
+
+
+test("search page windows account for semantic matches without repeating text offsets", () => {
+  assert.deepEqual(searchPageWindow(0, 5), { offset: 0, limit: 15 });
+  assert.deepEqual(searchPageWindow(1, 5), { offset: 15, limit: 20 });
+  assert.deepEqual(searchPageWindow(2, 5), { offset: 35, limit: 20 });
+  assert.deepEqual(searchPageWindow(1, 0), { offset: 20, limit: 20 });
 });

@@ -10,3 +10,9 @@ export function mergeSearchResults<T extends { id: string }>(lexical: T[], seman
   }
   return [...scores.values()].sort((a, b) => b.score - a.score || a.order - b.order).map(({ item }) => item);
 }
+
+/** Reserve the first five slots for semantic results and page lexical results after them. */
+export function searchPageWindow(page: number, semanticCount: number, size = 20) {
+  const firstCount = page === 0 ? semanticCount : 0;
+  return { offset: Math.max(0, page * size - semanticCount), limit: size - firstCount };
+}
