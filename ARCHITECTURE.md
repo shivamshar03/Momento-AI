@@ -19,3 +19,5 @@ An optional assistant tool round allows at most two read-only, schema-validated 
 The assistant tool round may also return a validated unsaved reminder proposal when the account is writable. The existing editor performs the eventual user-approved save; the model never executes a write.
 
 AI-memory semantic matching is separately opt-in and computes bounded ephemeral vectors through the configured embedding service at request time; it is not an indexed or cached AI-memory vector store. Failures fall back to keyword matching.
+
+When separately enabled, managed conversations can request one AI-memory suggestion after a new answer. The suggestion is held in the browser session and uses the existing explicit review/save and approval flow; provider failures do not roll back the saved conversation turn.

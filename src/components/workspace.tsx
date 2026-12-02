@@ -37,6 +37,7 @@ import { AdminPanel } from "./admin-panel";
 import { AssistantHistory } from "./assistant-history";
 import { Conversations } from "./conversations";
 import { AiMemories } from "./ai-memories";
+import type { AiMemoryInput } from "@/lib/ai-memory";
 import { Button } from "./ui/button";
 
 const navigation: [string, LucideIcon][] = [
@@ -85,6 +86,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
   } = useWorkspace();
   const install = useInstall();
   const [memorySuggestion, setMemorySuggestion] = useState<string | undefined>();
+  const [memoryDraft, setMemoryDraft] = useState<AiMemoryInput | undefined>();
   const [view, setView] = useState("Overview"),
     [overlay, setOverlay] = useState<Overlay>(null),
     [mobile, setMobile] = useState(false),
@@ -173,7 +175,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
     window.history.replaceState(null, "", window.location.pathname + (query ? `?${query}` : "") + window.location.hash);
   }, [ready, login, items]);
   useEffect(() => {
-    if (view === "AI memories") setMemorySuggestion(undefined);
+    if (view === "AI memories") { setMemorySuggestion(undefined); setMemoryDraft(undefined); }
   }, [view]);
   useEffect(() => {
     if (view === "Ask Memento" && !access.ai) setView("Overview");
@@ -493,7 +495,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
               )}
             </section>
           ) : view === "AI memories" && managed && access.ai ? (
-            <AiMemories writable={access.writable} initialSuggestion={memorySuggestion} />
+            <AiMemories writable={access.writable} initialSuggestion={memorySuggestion} initialDraft={memoryDraft} />
           ) : view === "Ask Memento" ? (
             <section className="assistant-view">
               <div className="ask-heading">
@@ -577,7 +579,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
                   )}
                 </div>
               )}
-              <Conversations managed={managed} writable={access.writable} items={items} openMemory={show} reviewReminder={(draft) => setOverlay({ type: "editor", kind: "Reminder", draft })} openAiMemories={() => go("AI memories")} reviewDeletion={show} suggestMemory={(text) => { setMemorySuggestion(text); go("AI memories"); }} />
+              <Conversations managed={managed} writable={access.writable} autoSuggest={preferences.aiMemoryAutoSuggest} items={items} openMemory={show} reviewReminder={(draft) => setOverlay({ type: "editor", kind: "Reminder", draft })} openAiMemories={() => go("AI memories")} reviewDeletion={show} suggestMemory={(text) => { setMemorySuggestion(text); go("AI memories"); }} reviewMemory={(draft) => { setMemoryDraft(draft); go("AI memories"); }} />
               <AssistantHistory managed={managed} writable={access.writable} current={answerSucceeded && answer && !asking && question && answer.answer ? { title: question.slice(0, 150), question, answer: answer.answer, source_ids: answer.sources.map((source) => source.id) } : null} open={(entry) => { setAnswerSucceeded(false); setQuestion(entry.question); setAnswer({ answer: entry.answer, sources: items.filter((item) => entry.source_ids.includes(item.id)) }); }} />
             </section>
           ) : (

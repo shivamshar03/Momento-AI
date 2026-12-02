@@ -13,6 +13,7 @@ export const preferencesSchema = z.object({
   aiMemoryEnabled: z.boolean().default(false),
   aiMemorySemanticEnabled: z.boolean().default(false),
   aiToolsEnabled: z.boolean().default(false),
+  aiMemoryAutoSuggest: z.boolean().default(false),
 });
 export type Preferences = z.infer<typeof preferencesSchema>;
 export const defaults = preferencesSchema.parse({});

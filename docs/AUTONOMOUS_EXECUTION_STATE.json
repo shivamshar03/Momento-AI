@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_1_intelligent_foundation",
-  "current_feature": "assistant_deletion_review_proposals",
+  "current_feature": "opt_in_automatic_memory_suggestions",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -22,7 +22,8 @@
     "conversation_008_009_migration_compatibility_fallback",
     "pglite_migration_chain_and_two_user_isolation_regression",
     "opt_in_bounded_semantic_ai_memory_recall",
-    "owner_scoped_ai_deletion_review_proposal"
+    "owner_scoped_ai_deletion_review_proposal",
+    "opt_in_unsaved_conversation_memory_suggestions"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -36,7 +37,8 @@
     "conversation_memory_extraction_requires_explicit_review_and_single_suggestion",
     "ai_memory_history_read_only_no_restore",
     "ai_memory_semantic_recall_ephemeral_bounded_not_indexed",
-    "ai_actions_reminder_and_deletion_review_only"
+    "ai_actions_reminder_and_deletion_review_only",
+    "automatic_memory_extraction_single_ephemeral_suggestion"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -51,10 +53,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "AI deletion proposal: focused validation, typecheck and lint passed; live provider and browser approval flow unverified",
-  "latest_commit_sha": "11a7f3f0ef9e68b951f1547885dceb1b60c4f4e2",
-  "latest_confirmed_pushed_commit_sha": "11a7f3f0ef9e68b951f1547885dceb1b60c4f4e2",
-  "checkpoint_note": "Last verified pushed SHA before pending deletion-review proposal commit.",
+  "test_status": "automatic suggestions: default-off preference test, typecheck and lint passed; provider and browser end-to-end unverified",
+  "latest_commit_sha": "5a92ecbae4fa13f6ca40f6a82cf9135db70844c8",
+  "latest_confirmed_pushed_commit_sha": "5a92ecbae4fa13f6ca40f6a82cf9135db70844c8",
+  "checkpoint_note": "Last verified pushed SHA before pending automatic-suggestions feature commit.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: not applied to production",
@@ -69,5 +71,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push deletion-review proposals; continue Phase 1 tool coverage, memory retrieval and live integration verification."
+  "next_executable_step": "Commit and push automatic suggestions; continue Phase 1 full integration tests, memory pagination and remaining roadmap."
 }

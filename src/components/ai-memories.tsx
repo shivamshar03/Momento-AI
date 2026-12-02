@@ -5,11 +5,11 @@ import { aiMemoryRequest, sensitiveMemoryWarnings, findMemoryConflicts, type AiM
 import { Button } from "./ui/button";
 import { message } from "./dialogs";
 
-export function AiMemories({ writable, initialSuggestion }: { writable: boolean; initialSuggestion?: string }) {
+export function AiMemories({ writable, initialSuggestion, initialDraft }: { writable: boolean; initialSuggestion?: string; initialDraft?: AiMemoryInput }) {
   const [historyId, setHistoryId] = useState<string | null>(null), [history, setHistory] = useState<AiMemoryVersion[]>([]);
-  const [suggesting, setSuggesting] = useState(Boolean(initialSuggestion)), [suggestionText, setSuggestionText] = useState(initialSuggestion || ""), [draft, setDraft] = useState<AiMemoryInput | null>(null);
-  const [preview, setPreview] = useState({ title: "", content: "", category: "", provenance: "" }), [approved, setApproved] = useState(false);
-  const [items, setItems] = useState<AiMemory[]>([]), [query, setQuery] = useState(""), [editing, setEditing] = useState<AiMemory | null>(null), [creating, setCreating] = useState(false), [confirm, setConfirm] = useState<string | null>(null), [status, setStatus] = useState(""), [busy, setBusy] = useState(false);
+  const [suggesting, setSuggesting] = useState(Boolean(initialSuggestion)), [suggestionText, setSuggestionText] = useState(initialSuggestion || ""), [draft, setDraft] = useState<AiMemoryInput | null>(initialDraft || null);
+  const [preview, setPreview] = useState({ title: initialDraft?.title || "", content: initialDraft?.content || "", category: initialDraft?.category || "", provenance: initialDraft?.provenance || "" }), [approved, setApproved] = useState(false);
+  const [items, setItems] = useState<AiMemory[]>([]), [query, setQuery] = useState(""), [editing, setEditing] = useState<AiMemory | null>(null), [creating, setCreating] = useState(Boolean(initialDraft)), [confirm, setConfirm] = useState<string | null>(null), [status, setStatus] = useState(""), [busy, setBusy] = useState(false);
   useEffect(() => { let active = true; json<AiMemory[]>("/api/ai-memories").then((data) => { if (active) setItems(data); }).catch((error) => { if (active) setStatus(message(error)); }); return () => { active = false; }; }, []);
   async function run(fn: () => Promise<void>) { setBusy(true); setStatus(""); try { await fn(); } catch (error) { setStatus(message(error)); } finally { setBusy(false); } }
   function submit(event: FormEvent<HTMLFormElement>) {
