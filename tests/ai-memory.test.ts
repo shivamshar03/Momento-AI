@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
 import { readFile } from "node:fs/promises";
-import { aiMemoryInput, selectRelevantAiMemories } from "../src/lib/ai-memory";
+import { aiMemoryInput, aiMemoryRequest, sensitiveMemoryWarnings, selectRelevantAiMemories } from "../src/lib/ai-memory";
 import { preferencesSchema } from "../src/lib/account";
 
 test("AI memory consent defaults off and input requires provenance and explicit approval state", () => {
@@ -40,4 +40,14 @@ test("AI memory RLS isolates users and denies read-only writes", async () => {
     assert.equal((await db.query("update public.ai_memories set include_in_ai=true returning id")).rows.length, 0);
     await assert.rejects(db.query(insert, [alice]));
   } finally { await db.close(); }
+});
+
+
+test("sensitive pattern warnings require explicit review before AI approval", () => {
+  const memory = { title: "Login", content: "Password: example", category: "Account", provenance: "Entered by me", confidence: "verified", importance: 3, include_in_ai: true };
+  assert.ok(sensitiveMemoryWarnings(memory).includes("credential"));
+  assert.equal(aiMemoryRequest.safeParse(memory).success, false);
+  assert.equal(aiMemoryRequest.safeParse({ ...memory, sensitive_acknowledged: true }).success, true);
+  assert.equal(aiMemoryRequest.safeParse({ ...memory, include_in_ai: false }).success, true);
+  assert.deepEqual(sensitiveMemoryWarnings({ ...memory, content: "Favorite color is blue" }), []);
 });

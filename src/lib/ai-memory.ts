@@ -18,3 +18,18 @@ export function selectRelevantAiMemories<T extends { title: string; content: str
   const words = (question.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).filter((word) => word.length >= 3 && !common.has(word));
   return items.filter((item) => { const text = `${item.title} ${item.content} ${item.category}`.toLowerCase(); return words.some((word) => text.includes(word)); }).slice(0, 10);
 }
+
+/** Heuristic warnings are not a substitute for reviewing the complete memory. */
+export function sensitiveMemoryWarnings(value: Pick<AiMemoryInput, "title" | "content" | "category" | "provenance">): string[] {
+  const text = [value.title, value.content, value.category, value.provenance].join(" ");
+  const checks: [string, RegExp][] = [
+    ["credential", /\b(password|passcode|api[ _-]?key|secret[ _-]?key|access[ _-]?token|recovery phrase)\b/i],
+    ["financial or identity information", /\b(credit card|debit card|bank account|aadhaar|aadhar|social security|passport number|pan number)\b/i],
+    ["health information", /\b(diagnosis|medical record|prescription|medical condition)\b/i],
+  ];
+  return checks.filter(([, pattern]) => pattern.test(text)).map(([label]) => label);
+}
+export const aiMemoryRequest = aiMemoryInput.extend({ sensitive_acknowledged: z.boolean().default(false) }).superRefine((value, context) => {
+  if (value.include_in_ai && sensitiveMemoryWarnings(value).length && !value.sensitive_acknowledged)
+    context.addIssue({ code: "custom", path: ["sensitive_acknowledged"], message: "Review the sensitive-information warning before approving this memory for AI." });
+});

@@ -1,20 +1,21 @@
 {
   "current_phase": "phase_1_intelligent_foundation",
-  "current_feature": "manual_ai_memories_with_explicit_consent",
+  "current_feature": "sensitive_memory_review",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
     "explicit_saved_assistant_answers",
     "search_type_and_collection_filters",
     "managed_conversation_title_and_message_search",
-    "device_conversations_indexeddb_keyword_recall"
+    "device_conversations_indexeddb_keyword_recall",
+    "sensitive_memory_heuristic_and_acknowledgment"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
     "smart_capture_local_notes_and_links_only",
     "search_client_incremental_display_bounded_candidates",
     "multi_turn_conversations_managed_bounded_device_keyword_only",
-    "manual_managed_ai_memories_consent_provenance_no_auto_extraction_or_sensitive_detection"
+    "manual_managed_ai_memories_consent_provenance_heuristic_sensitive_review_no_auto_extraction"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -29,9 +30,9 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "manual AI memories: typecheck, lint, all 46 tests including PGlite isolation, and production build passed locally",
-  "latest_commit_sha": "f3be0677b5328896a266710fe03d95e494916b28",
-  "latest_confirmed_pushed_commit_sha": "f3be0677b5328896a266710fe03d95e494916b28",
+  "test_status": "manual AI memories: 46 tests and production build passed; sensitive review: focused tests, typecheck and lint passed",
+  "latest_commit_sha": "aa3106b988c1a4852bb27b74131e4813386dcbed",
+  "latest_confirmed_pushed_commit_sha": "aa3106b988c1a4852bb27b74131e4813386dcbed",
   "checkpoint_note": "Last verified pushed SHA before the current feature commit.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
@@ -44,5 +45,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push manual AI memories; implement sensitive-data review and AI-assisted extraction with explicit multi-record confirmation."
+  "next_executable_step": "Commit and push sensitive review; implement AI-assisted capture with validated multi-record preview and confirmation."
 }
