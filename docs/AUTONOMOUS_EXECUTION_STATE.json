@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_1_intelligent_foundation",
-  "current_feature": "conversation_migration_compatibility",
+  "current_feature": "local_migration_chain_and_isolation_tests",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -19,7 +19,8 @@
     "conversation_approved_ai_memory_source_references",
     "explicit_conversation_exchange_to_memory_suggestion",
     "managed_ai_memory_previous_versions",
-    "conversation_008_009_migration_compatibility_fallback"
+    "conversation_008_009_migration_compatibility_fallback",
+    "pglite_migration_chain_and_two_user_isolation_regression"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -46,10 +47,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "full regression at 46edb10: typecheck, lint, 55 tests and build passed; migration compatibility: focused tests, typecheck and lint passed",
-  "latest_commit_sha": "46edb107f92c627c87dda1b947db6c34dde1727d",
-  "latest_confirmed_pushed_commit_sha": "46edb107f92c627c87dda1b947db6c34dde1727d",
-  "checkpoint_note": "Last verified pushed SHA before pending compatibility fix commit.",
+  "test_status": "migration-chain: focused PGlite test, typecheck and lint passed; full previous regression passed 55 tests and build at 46edb10",
+  "latest_commit_sha": "3c0a121c80ce09e434db750cc0b9f004c023454a",
+  "latest_confirmed_pushed_commit_sha": "3c0a121c80ce09e434db750cc0b9f004c023454a",
+  "checkpoint_note": "Last verified pushed SHA before pending integration-test commit.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: not applied to production",
@@ -64,5 +65,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push compatibility fix; continue Phase 1 semantic memory retrieval, provider integration tests and remaining roadmap."
+  "next_executable_step": "Commit and push migration-chain test; continue Phase 1 semantic AI-memory retrieval and remaining roadmap with explicit embedding consent."
 }
