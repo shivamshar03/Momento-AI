@@ -35,3 +35,5 @@ Device-mode AI memories and their edit history reside unencrypted in the browser
 Device AI-memory recall requires both the device preference and per-record approval. It performs local keyword search only and does not contact an external provider. Existing conversation answers may retain previously retrieved text after a memory is deleted; delete those conversations separately if desired.
 
 People records can contain personal contact information. Managed records are owner-scoped by RLS and account write restrictions. Device records are unencrypted in the browser profile and are not synchronized. People records are not currently sent to an AI provider or indexed for AI search.
+
+People interactions are private, owner-scoped records and are not sent to the person or included in AI retrieval. Deleting a person deletes associated interactions. In device mode, contacts and interactions are stored unencrypted in the same browser-profile database.

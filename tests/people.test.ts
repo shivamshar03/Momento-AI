@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { personInput, birthdayReminder } from "../src/lib/people";
+import { personInput, birthdayReminder, interactionInput } from "../src/lib/people";
 import { devicePeople, deviceSavePerson, deviceRemovePerson } from "../src/lib/client/device-people";
 
 const person = { name: "Asha", relationship: "Friend", email: "asha@example.test", phone: "12345", birthday: "1990-02-28", notes: "Enjoys hiking" };
@@ -10,6 +10,8 @@ test("people inputs validate names, email and dates", () => {
   assert.equal(personInput.safeParse({ ...person, name: " " }).success, false);
   assert.equal(personInput.safeParse({ ...person, email: "invalid" }).success, false);
   assert.equal(personInput.safeParse({ ...person, birthday: "2026-02-30" }).success, false);
+  assert.equal(interactionInput.safeParse({ occurred_at: "2026-12-03T10:00:00.000Z", kind: "Meeting", notes: "" }).success, true);
+  assert.equal(interactionInput.safeParse({ occurred_at: "tomorrow", kind: "Meeting", notes: "" }).success, false);
 });
 test("device people persist edits, search and deletion", async () => {
   const created = await deviceSavePerson(person);

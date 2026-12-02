@@ -1,10 +1,16 @@
-import { personInput, type Person, type PersonInput } from "../people";
+import { personInput, interactionInput, type Person, type PersonInput, type Interaction, type InteractionInput } from "../people";
 let connection: Promise<IDBDatabase> | undefined;
 function database() {
   if (!connection) connection = new Promise((resolve, reject) => {
-    const request = indexedDB.open("memento-people-v1", 1);
-    request.onupgradeneeded = () => request.result.createObjectStore("people", { keyPath: "id" });
-    request.onsuccess = () => resolve(request.result);
+    let blocked = false;
+    const request = indexedDB.open("memento-people-v1", 2);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains("people")) db.createObjectStore("people", { keyPath: "id" });
+      if (!db.objectStoreNames.contains("interactions")) db.createObjectStore("interactions", { keyPath: "id" }).createIndex("person", "person_id");
+    };
+    request.onblocked = () => { blocked = true; connection = undefined; reject(new Error("Close other Memento tabs to upgrade local people storage, then retry.")); };
+    request.onsuccess = () => { if (blocked) { request.result.close(); return; } request.result.onversionchange = () => { request.result.close(); connection = undefined; }; resolve(request.result); };
     request.onerror = () => { connection = undefined; reject(request.error); };
   });
   return connection;
@@ -23,4 +29,31 @@ export async function deviceSavePerson(input: PersonInput, id?: string): Promise
   const now = new Date().toISOString(), person: Person = { ...value, id: id || crypto.randomUUID(), created: previous?.created || now, updated: now };
   store.put(person); await done; return person;
 }
-export async function deviceRemovePerson(id: string) { const db = await database(), tx = db.transaction("people", "readwrite"), done = complete(tx); tx.objectStore("people").delete(id); await done; }
+export async function deviceRemovePerson(id: string) {
+  const db = await database(), tx = db.transaction(["people", "interactions"], "readwrite"), done = complete(tx);
+  tx.objectStore("people").delete(id);
+  const interactions = tx.objectStore("interactions"), cursor = interactions.index("person").openKeyCursor(IDBKeyRange.only(id));
+  cursor.onsuccess = () => { const row = cursor.result; if (row) { interactions.delete(row.primaryKey); row.continue(); } };
+  await done;
+}
+export async function deviceInteractions(personId: string): Promise<Interaction[]> {
+  const db = await database(), tx = db.transaction(["people", "interactions"]);
+  const person = await read<Person | undefined>(tx.objectStore("people").get(personId));
+  if (!person) throw new Error("Person not found.");
+  const rows = await read<Interaction[]>(tx.objectStore("interactions").index("person").getAll(personId));
+  return rows.sort((a, b) => b.occurred_at.localeCompare(a.occurred_at) || a.id.localeCompare(b.id)).slice(0, 100);
+}
+export async function deviceSaveInteraction(personId: string, input: InteractionInput, id?: string): Promise<Interaction> {
+  const value = interactionInput.parse(input), db = await database(), tx = db.transaction(["people", "interactions"], "readwrite"), done = complete(tx), store = tx.objectStore("interactions");
+  const person = await read<Person | undefined>(tx.objectStore("people").get(personId));
+  const previous = id ? await read<Interaction | undefined>(store.get(id)) : undefined;
+  if (!person || (id && (!previous || previous.person_id !== personId))) { await done; throw new Error("Person or interaction not found."); }
+  const now = new Date().toISOString(), interaction: Interaction = { ...value, id: id || crypto.randomUUID(), person_id: personId, created: previous?.created || now, updated: now };
+  store.put(interaction); await done; return interaction;
+}
+export async function deviceRemoveInteraction(personId: string, id: string) {
+  const db = await database(), tx = db.transaction("interactions", "readwrite"), done = complete(tx), store = tx.objectStore("interactions");
+  const item = await read<Interaction | undefined>(store.get(id));
+  if (!item || item.person_id !== personId) { await done; throw new Error("Interaction not found."); }
+  store.delete(id); await done;
+}

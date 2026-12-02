@@ -24,3 +24,10 @@ export function birthdayReminder(person: Pick<Person, "name" | "birthday">, now 
   if (due <= now) due = occurrence(now.getFullYear() + 1);
   return { title: `Birthday: ${person.name}`.slice(0, 150), kind: "Reminder" as const, collection: "Personal" as const, content: "One-time birthday reminder. Review the date and time before saving.", url: "", due: due.toISOString(), done: false, pinned: false };
 }
+export const interactionInput = z.object({
+  occurred_at: z.string().datetime(),
+  kind: z.string().trim().min(1).max(80),
+  notes: z.string().trim().max(4000),
+});
+export type InteractionInput = z.infer<typeof interactionInput>;
+export type Interaction = InteractionInput & { id: string; person_id: string; created: string; updated: string };

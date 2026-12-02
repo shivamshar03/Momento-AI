@@ -6,8 +6,10 @@ import type { Input } from "@/lib/memory";
 import { devicePeople, deviceSavePerson, deviceRemovePerson } from "@/lib/client/device-people";
 import { Button } from "./ui/button";
 import { message } from "./dialogs";
+import { PeopleInteractions } from "./people-interactions";
 
 export function People({ managed, writable, reviewReminder }: { managed: boolean; writable: boolean; reviewReminder: (draft: Input) => void }) {
+  const [interactionPerson, setInteractionPerson] = useState<Person | null>(null);
   const [items, setItems] = useState<Person[]>([]), [query, setQuery] = useState(""), [page, setPage] = useState(0), [nextPage, setNextPage] = useState<number | null>(null), [loading, setLoading] = useState(false), [editing, setEditing] = useState<Person | null>(null), [creating, setCreating] = useState(false), [confirm, setConfirm] = useState<string | null>(null), [busy, setBusy] = useState(false), [status, setStatus] = useState("");
   useEffect(() => {
     const controller = new AbortController();
@@ -26,7 +28,7 @@ export function People({ managed, writable, reviewReminder }: { managed: boolean
     void run(async () => {
       const value = personInput.parse({ name: data.get("name"), relationship: data.get("relationship"), email: String(data.get("email") || "").trim(), phone: data.get("phone"), birthday: data.get("birthday") || null, notes: data.get("notes") });
       const saved = managed ? await json<Person>(editing ? `/api/people/${editing.id}` : "/api/people", { method: editing ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(value) }) : await deviceSavePerson(value, editing?.id);
-      setItems((current) => [saved, ...current.filter((item) => item.id !== saved.id)]); setEditing(null); setCreating(false); setStatus("Person saved.");
+      setItems((current) => [saved, ...current.filter((item) => item.id !== saved.id)]); setInteractionPerson((current) => current?.id === saved.id ? saved : current); setEditing(null); setCreating(false); setStatus("Person saved.");
     });
   }
   return <section className="list-panel" style={{ padding: 20 }}>
@@ -45,8 +47,9 @@ export function People({ managed, writable, reviewReminder }: { managed: boolean
     <label className="editor" style={{ marginTop: 16 }}>Search people by name<input maxLength={120} value={query} onChange={(event) => { setQuery(event.target.value); setPage(0); setItems([]); setNextPage(null); }} /></label>
     {loading && <p role="status">Loading people…</p>}
     {!loading && !items.length && <p>No people found.</p>}
-    {items.map((person) => <article key={person.id} className="reminder-row"><div className="reminder-copy"><strong>{person.name}</strong>{person.relationship && <small>{person.relationship}</small>}{person.email && <p>{person.email}</p>}{person.phone && <p>{person.phone}</p>}{person.birthday && <p>Birthday: {person.birthday}</p>}{person.notes && <p className="body-copy">{person.notes}</p>}</div>
-      {writable && <div className="snooze-actions">{person.birthday && <button disabled={busy} onClick={() => { const draft = birthdayReminder(person); if (draft) reviewReminder(draft); else setStatus("This birthday could not be used to prepare a reminder."); }}>Create birthday reminder</button>}<button disabled={busy} onClick={() => { setCreating(false); setEditing(person); }}>Edit</button>{confirm === person.id ? <><button disabled={busy} onClick={() => run(async () => { if (managed) await json(`/api/people/${person.id}`, { method: "DELETE" }); else await deviceRemovePerson(person.id); setItems((current) => current.filter((item) => item.id !== person.id)); setConfirm(null); setStatus("Person deleted."); })}>Confirm delete</button><button onClick={() => setConfirm(null)}>Cancel</button></> : <button disabled={busy} onClick={() => setConfirm(person.id)}>Delete</button>}</div>}</article>)}
+    {items.map((person) => <article key={person.id} className="reminder-row"><div className="reminder-copy"><strong>{person.name}</strong><button className="text-link" onClick={() => setInteractionPerson((current) => current?.id === person.id ? null : person)}>{interactionPerson?.id === person.id ? "Hide interactions" : "View interactions"}</button>{person.relationship && <small>{person.relationship}</small>}{person.email && <p>{person.email}</p>}{person.phone && <p>{person.phone}</p>}{person.birthday && <p>Birthday: {person.birthday}</p>}{person.notes && <p className="body-copy">{person.notes}</p>}</div>
+      {writable && <div className="snooze-actions">{person.birthday && <button disabled={busy} onClick={() => { const draft = birthdayReminder(person); if (draft) reviewReminder(draft); else setStatus("This birthday could not be used to prepare a reminder."); }}>Create birthday reminder</button>}<button disabled={busy} onClick={() => { setCreating(false); setEditing(person); }}>Edit</button>{confirm === person.id ? <><button disabled={busy} onClick={() => run(async () => { if (managed) await json(`/api/people/${person.id}`, { method: "DELETE" }); else await deviceRemovePerson(person.id); setItems((current) => current.filter((item) => item.id !== person.id)); if (interactionPerson?.id === person.id) setInteractionPerson(null); setConfirm(null); setStatus("Person deleted."); })}>Confirm delete</button><button onClick={() => setConfirm(null)}>Cancel</button></> : <button disabled={busy} onClick={() => setConfirm(person.id)}>Delete</button>}</div>}</article>)}
+    {interactionPerson && <PeopleInteractions key={interactionPerson.id} managed={managed} writable={writable} person={interactionPerson} />}
     {nextPage !== null && <Button variant="outline" disabled={loading || busy} onClick={() => setPage(nextPage)}>Show more people</Button>}
   </section>;
 }

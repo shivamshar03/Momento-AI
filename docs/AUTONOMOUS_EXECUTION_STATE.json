@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "reviewed_one_time_birthday_reminders",
+  "current_feature": "people_interaction_history",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -29,7 +29,8 @@
     "device_ai_memory_management_and_history",
     "consented_device_ai_memory_keyword_recall",
     "people_core_crud_managed_and_device",
-    "reviewed_one_time_birthday_reminder_draft"
+    "reviewed_one_time_birthday_reminder_draft",
+    "people_interaction_crud_managed_and_device"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -48,7 +49,8 @@
     "ai_update_proposals_transient_millisecond_stale_guard",
     "device_ai_memory_recall_keyword_only_no_model",
     "people_missing_reminders_interactions_attachments_ai_integration",
-    "birthday_reminders_manual_one_time_no_recurrence"
+    "birthday_reminders_manual_one_time_no_recurrence",
+    "people_interactions_latest_100_no_attachments_or_ai_search"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -63,10 +65,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "birthday drafts: focused local date and leap-day tests, typecheck and lint passed; production scheduling and browser flow unverified",
-  "latest_commit_sha": "9859c17a162e610625ba5bb3f67d424360f898b9",
-  "latest_confirmed_pushed_commit_sha": "9859c17a162e610625ba5bb3f67d424360f898b9",
-  "checkpoint_note": "Last verified pushed SHA before pending birthday reminder feature commit.",
+  "test_status": "People interactions: focused IndexedDB upgrade/cascade and PGlite isolation tests passed; typecheck and lint passed; live Supabase/browser unverified",
+  "latest_commit_sha": "b44d835ff97221f0ab13587c9118daf04508fa01",
+  "latest_confirmed_pushed_commit_sha": "b44d835ff97221f0ab13587c9118daf04508fa01",
+  "checkpoint_note": "Last verified pushed SHA before pending People interactions feature commit.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: not applied to production",
@@ -76,12 +78,13 @@
     "database/009_conversation_ai_sources.sql: not applied to production",
     "database/010_ai_memory_versions.sql: not applied to production",
     "database/011_ai_memory_search.sql: not applied to production",
-    "database/012_people.sql: not applied to production"
+    "database/012_people.sql: not applied to production",
+    "database/013_people_interactions.sql: not applied to production"
   ],
   "external_dependencies": [
     "Supabase Auth, PostgreSQL and Storage for managed mode",
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push birthday reminder drafts; continue People interactions and other Phase 2 features while Phase 1 live integration remains open."
+  "next_executable_step": "Commit and push People interactions; continue follow-up reminders and remaining Phase 2 features."
 }

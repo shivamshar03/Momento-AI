@@ -19,3 +19,5 @@ If code is deployed before migration 008, conversation search uses a bounded leg
 Apply `database/011_ai_memory_search.sql` after 007 for full AI-memory pagination. Until then, the app falls back to a bounded 200-record search and displays a limitation notice. Production application and schema cache refresh remain unverified.
 
 Apply `database/012_people.sql` after 003 to enable managed People records. This migration has not been applied or verified in production. Device-mode people use local IndexedDB and need no database migration.
+
+Apply `database/013_people_interactions.sql` after 012 to enable managed interaction history. The device database upgrades in the browser; close other Memento tabs if they block the upgrade. Production migration application and isolation remain unverified.
