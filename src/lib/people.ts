@@ -31,3 +31,12 @@ export const interactionInput = z.object({
 });
 export type InteractionInput = z.infer<typeof interactionInput>;
 export type Interaction = InteractionInput & { id: string; person_id: string; created: string; updated: string };
+
+/** A one-time follow-up draft; the user must choose whether to save it. */
+export function followUpReminder(person: Pick<Person, "name">, now = new Date()) {
+  if (!Number.isFinite(now.getTime()) || !person.name.trim()) return null;
+  const due = new Date(now);
+  due.setDate(due.getDate() + 1);
+  due.setHours(9, 0, 0, 0);
+  return { title: `Follow up with ${person.name.trim()}`.slice(0, 150), kind: "Reminder" as const, collection: "Personal" as const, content: "One-time follow-up reminder. Review the date and time before saving.", url: "", due: due.toISOString(), done: false, pinned: false };
+}

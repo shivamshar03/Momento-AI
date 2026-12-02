@@ -165,3 +165,7 @@ A person with a birthday can prepare a one-time reminder draft through the exist
 ### People interaction history — Phase 2 increment
 
 Managed and device users can record, edit, view and delete dated interactions for a person. Deleting a person removes its interactions; device deletion uses one IndexedDB transaction. Device storage upgrades the existing people database from version 1 to 2 without replacing existing contacts; if another tab blocks the upgrade, the user is asked to close it. Managed records use owner-scoped RLS and a composite person/owner foreign key. Lists show the latest 100 interactions; pagination, attachments, AI search and automatic follow-up reminders remain incomplete. `013_people_interactions.sql` depends on 012 and has not been applied in production. Focused IndexedDB upgrade/cascade and PGlite owner/read-only isolation tests, typecheck and lint passed; browser and live Supabase behavior remain unverified.
+
+### Reviewed one-time follow-up reminders — Phase 2 increment
+
+A person can be used to prepare a follow-up reminder in the existing editor. The draft defaults to the next day at 9:00 AM in the device time zone and must be reviewed and explicitly saved. It does not send a message, repeat automatically, or stay linked to later changes in the contact. The People action layout now wraps on narrow screens. No migration or new service is required. Focused next-day/year-boundary tests, typecheck and lint passed; browser layout and production delivery remain unverified.

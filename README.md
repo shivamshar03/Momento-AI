@@ -117,3 +117,5 @@ In a connected writable workspace, Quick Capture can request an AI preview from 
 The People page stores names, relationships, contact details, birthdays and notes. Connected accounts require migration `012_people.sql`; device-mode records remain in the browser. Automatic reminders and AI search for people are not yet available.
 
 A saved birthday can be used to prepare a one-time reminder for user review. It defaults to 9:00 AM in the device time zone and uses February 28 for a February 29 birthday in non-leap years; it does not repeat automatically.
+
+A person can also be used to prepare a one-time follow-up reminder for review; no message is sent and the reminder does not repeat automatically.

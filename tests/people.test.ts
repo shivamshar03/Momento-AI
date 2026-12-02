@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { personInput, birthdayReminder, interactionInput } from "../src/lib/people";
+import { personInput, birthdayReminder, followUpReminder, interactionInput } from "../src/lib/people";
 import { devicePeople, deviceSavePerson, deviceRemovePerson } from "../src/lib/client/device-people";
 
 const person = { name: "Asha", relationship: "Friend", email: "asha@example.test", phone: "12345", birthday: "1990-02-28", notes: "Enjoys hiking" };
@@ -35,4 +35,14 @@ test("birthday reminder picks the next local occurrence and handles leap days", 
   const leap = birthdayReminder({ name: "Leap", birthday: "2000-02-29" }, new Date(2026, 0, 1));
   assert.equal(new Date(leap!.due).getMonth(), 1); assert.equal(new Date(leap!.due).getDate(), 28);
   assert.equal(birthdayReminder({ name: "No date", birthday: null }), null);
+});
+
+
+test("follow-up reminder prepares a one-time next-day draft", () => {
+  const draft = followUpReminder({ name: "  Asha  " }, new Date(2026, 11, 31, 18));
+  assert.ok(draft?.due);
+  const date = new Date(draft.due);
+  assert.equal(date.getFullYear(), 2027); assert.equal(date.getMonth(), 0); assert.equal(date.getDate(), 1); assert.equal(date.getHours(), 9);
+  assert.equal(draft.title, "Follow up with Asha");
+  assert.equal(followUpReminder({ name: " " }), null);
 });

@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "people_interaction_history",
+  "current_feature": "reviewed_one_time_follow_up_reminders",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -30,7 +30,8 @@
     "consented_device_ai_memory_keyword_recall",
     "people_core_crud_managed_and_device",
     "reviewed_one_time_birthday_reminder_draft",
-    "people_interaction_crud_managed_and_device"
+    "people_interaction_crud_managed_and_device",
+    "reviewed_one_time_person_follow_up_reminder"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -50,7 +51,8 @@
     "device_ai_memory_recall_keyword_only_no_model",
     "people_missing_reminders_interactions_attachments_ai_integration",
     "birthday_reminders_manual_one_time_no_recurrence",
-    "people_interactions_latest_100_no_attachments_or_ai_search"
+    "people_interactions_latest_100_no_attachments_or_ai_search",
+    "follow_up_reminders_manual_one_time_no_contact_link"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -65,10 +67,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "People interactions: focused IndexedDB upgrade/cascade and PGlite isolation tests passed; typecheck and lint passed; live Supabase/browser unverified",
-  "latest_commit_sha": "b44d835ff97221f0ab13587c9118daf04508fa01",
-  "latest_confirmed_pushed_commit_sha": "b44d835ff97221f0ab13587c9118daf04508fa01",
-  "checkpoint_note": "Last verified pushed SHA before pending People interactions feature commit.",
+  "test_status": "follow-up drafts: focused date-boundary tests, typecheck and lint passed; browser layout and production delivery unverified",
+  "latest_commit_sha": "b1460f6d6c5372c2d45b3a6a735a809d09264498",
+  "latest_confirmed_pushed_commit_sha": "b1460f6d6c5372c2d45b3a6a735a809d09264498",
+  "checkpoint_note": "Last verified pushed SHA before pending follow-up reminder feature commit.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: not applied to production",
@@ -86,5 +88,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push People interactions; continue follow-up reminders and remaining Phase 2 features."
+  "next_executable_step": "Commit and push follow-up drafts; continue People Manager and remaining Phase 2 features."
 }

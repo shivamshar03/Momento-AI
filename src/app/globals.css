@@ -1706,3 +1706,7 @@ p {
 .password-field { display: flex; align-items: center; border: 1px solid #dcd8e3; border-radius: 7px; background: white; }
 .editor .password-field input { flex: 1; border: 0; background: transparent; }
 .password-field button { padding: 8px 10px; color: #684cb2; font-size: 12px; }
+
+.people-row { flex-wrap: wrap; }
+.people-row .reminder-copy { flex: 1 1 150px; overflow-wrap: anywhere; }
+.people-actions { flex-wrap: wrap; flex-shrink: 1; max-width: 100%; }
