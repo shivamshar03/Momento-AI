@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "people_core_records",
+  "current_feature": "reviewed_one_time_birthday_reminders",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -28,7 +28,8 @@
     "owner_scoped_ai_update_review_with_stale_write_guard",
     "device_ai_memory_management_and_history",
     "consented_device_ai_memory_keyword_recall",
-    "people_core_crud_managed_and_device"
+    "people_core_crud_managed_and_device",
+    "reviewed_one_time_birthday_reminder_draft"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -46,7 +47,8 @@
     "automatic_memory_extraction_single_ephemeral_suggestion",
     "ai_update_proposals_transient_millisecond_stale_guard",
     "device_ai_memory_recall_keyword_only_no_model",
-    "people_missing_reminders_interactions_attachments_ai_integration"
+    "people_missing_reminders_interactions_attachments_ai_integration",
+    "birthday_reminders_manual_one_time_no_recurrence"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -61,10 +63,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "People core: focused validation, IndexedDB and PGlite isolation tests, typecheck and lint passed; browser and live Supabase unverified",
-  "latest_commit_sha": "485c4c30f2c6ff995cfe302745b0059fa608064f",
-  "latest_confirmed_pushed_commit_sha": "485c4c30f2c6ff995cfe302745b0059fa608064f",
-  "checkpoint_note": "Last verified pushed SHA before pending People core feature commit; Phase 1 is not complete.",
+  "test_status": "birthday drafts: focused local date and leap-day tests, typecheck and lint passed; production scheduling and browser flow unverified",
+  "latest_commit_sha": "9859c17a162e610625ba5bb3f67d424360f898b9",
+  "latest_confirmed_pushed_commit_sha": "9859c17a162e610625ba5bb3f67d424360f898b9",
+  "checkpoint_note": "Last verified pushed SHA before pending birthday reminder feature commit.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: not applied to production",
@@ -81,5 +83,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push People core; add explicitly reviewed birthday reminders and continue remaining Phase 1 and Phase 2 work."
+  "next_executable_step": "Commit and push birthday reminder drafts; continue People interactions and other Phase 2 features while Phase 1 live integration remains open."
 }

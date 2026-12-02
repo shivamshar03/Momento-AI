@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { personInput } from "../src/lib/people";
+import { personInput, birthdayReminder } from "../src/lib/people";
 import { devicePeople, deviceSavePerson, deviceRemovePerson } from "../src/lib/client/device-people";
 
 const person = { name: "Asha", relationship: "Friend", email: "asha@example.test", phone: "12345", birthday: "1990-02-28", notes: "Enjoys hiking" };
@@ -20,4 +20,17 @@ test("device people persist edits, search and deletion", async () => {
   await deviceRemovePerson(created.id);
   assert.equal((await devicePeople("ash", 0)).items.length, 0);
   await assert.rejects(deviceSavePerson(person, created.id));
+});
+
+
+test("birthday reminder picks the next local occurrence and handles leap days", () => {
+  const first = birthdayReminder({ name: "Asha", birthday: "1990-05-20" }, new Date(2026, 3, 1, 12));
+  assert.ok(first?.due);
+  const date = new Date(first.due);
+  assert.equal(date.getFullYear(), 2026); assert.equal(date.getMonth(), 4); assert.equal(date.getDate(), 20); assert.equal(date.getHours(), 9);
+  const next = birthdayReminder({ name: "Asha", birthday: "1990-05-20" }, new Date(2026, 4, 20, 10));
+  assert.equal(new Date(next!.due).getFullYear(), 2027);
+  const leap = birthdayReminder({ name: "Leap", birthday: "2000-02-29" }, new Date(2026, 0, 1));
+  assert.equal(new Date(leap!.due).getMonth(), 1); assert.equal(new Date(leap!.due).getDate(), 28);
+  assert.equal(birthdayReminder({ name: "No date", birthday: null }), null);
 });

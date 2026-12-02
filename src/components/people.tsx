@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
 import { json } from "@/lib/client/workspace";
-import { personInput, type Person } from "@/lib/people";
+import { personInput, birthdayReminder, type Person } from "@/lib/people";
+import type { Input } from "@/lib/memory";
 import { devicePeople, deviceSavePerson, deviceRemovePerson } from "@/lib/client/device-people";
 import { Button } from "./ui/button";
 import { message } from "./dialogs";
 
-export function People({ managed, writable }: { managed: boolean; writable: boolean }) {
+export function People({ managed, writable, reviewReminder }: { managed: boolean; writable: boolean; reviewReminder: (draft: Input) => void }) {
   const [items, setItems] = useState<Person[]>([]), [query, setQuery] = useState(""), [page, setPage] = useState(0), [nextPage, setNextPage] = useState<number | null>(null), [loading, setLoading] = useState(false), [editing, setEditing] = useState<Person | null>(null), [creating, setCreating] = useState(false), [confirm, setConfirm] = useState<string | null>(null), [busy, setBusy] = useState(false), [status, setStatus] = useState("");
   useEffect(() => {
     const controller = new AbortController();
@@ -29,7 +30,7 @@ export function People({ managed, writable }: { managed: boolean; writable: bool
     });
   }
   return <section className="list-panel" style={{ padding: 20 }}>
-    <h2>People</h2><p>{managed ? "Keep personal contact details in your account. People records are not yet included in AI search or automatic reminders." : "Contacts stay in this browser profile and are not synchronized or sent to a provider."}</p>
+    <h2>People</h2><p>{managed ? "Keep personal contact details in your account. People records are not yet included in AI search or automatic reminders." : "Contacts stay in this browser profile and are not synchronized or sent to a provider."}</p><p>Birthday reminders are one-time drafts at 9:00 AM in your device time zone. February 29 uses February 28 in non-leap years. Review before saving.</p>
     {status && <p role="status">{status}</p>}
     {writable && !creating && !editing && <Button onClick={() => setCreating(true)}>Add person</Button>}
     {(creating || editing) && <form key={editing?.id || "new"} className="editor" onSubmit={submit}>
@@ -45,7 +46,7 @@ export function People({ managed, writable }: { managed: boolean; writable: bool
     {loading && <p role="status">Loading people…</p>}
     {!loading && !items.length && <p>No people found.</p>}
     {items.map((person) => <article key={person.id} className="reminder-row"><div className="reminder-copy"><strong>{person.name}</strong>{person.relationship && <small>{person.relationship}</small>}{person.email && <p>{person.email}</p>}{person.phone && <p>{person.phone}</p>}{person.birthday && <p>Birthday: {person.birthday}</p>}{person.notes && <p className="body-copy">{person.notes}</p>}</div>
-      {writable && <div className="snooze-actions"><button disabled={busy} onClick={() => { setCreating(false); setEditing(person); }}>Edit</button>{confirm === person.id ? <><button disabled={busy} onClick={() => run(async () => { if (managed) await json(`/api/people/${person.id}`, { method: "DELETE" }); else await deviceRemovePerson(person.id); setItems((current) => current.filter((item) => item.id !== person.id)); setConfirm(null); setStatus("Person deleted."); })}>Confirm delete</button><button onClick={() => setConfirm(null)}>Cancel</button></> : <button disabled={busy} onClick={() => setConfirm(person.id)}>Delete</button>}</div>}</article>)}
+      {writable && <div className="snooze-actions">{person.birthday && <button disabled={busy} onClick={() => { const draft = birthdayReminder(person); if (draft) reviewReminder(draft); else setStatus("This birthday could not be used to prepare a reminder."); }}>Create birthday reminder</button>}<button disabled={busy} onClick={() => { setCreating(false); setEditing(person); }}>Edit</button>{confirm === person.id ? <><button disabled={busy} onClick={() => run(async () => { if (managed) await json(`/api/people/${person.id}`, { method: "DELETE" }); else await deviceRemovePerson(person.id); setItems((current) => current.filter((item) => item.id !== person.id)); setConfirm(null); setStatus("Person deleted."); })}>Confirm delete</button><button onClick={() => setConfirm(null)}>Cancel</button></> : <button disabled={busy} onClick={() => setConfirm(person.id)}>Delete</button>}</div>}</article>)}
     {nextPage !== null && <Button variant="outline" disabled={loading || busy} onClick={() => setPage(nextPage)}>Show more people</Button>}
   </section>;
 }

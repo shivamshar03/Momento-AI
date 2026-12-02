@@ -510,7 +510,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
               )}
             </section>
           ) : view === "People" ? (
-            <People managed={managed} writable={access.writable} />
+            <People managed={managed} writable={access.writable} reviewReminder={(draft) => setOverlay({ type: "editor", kind: "Reminder", draft })} />
           ) : view === "AI memories" && access.ai ? (
             <AiMemories managed={managed} writable={access.writable} initialSuggestion={memorySuggestion} initialDraft={memoryDraft} />
           ) : view === "Ask Memento" ? (
