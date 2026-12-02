@@ -1,3 +1,5 @@
 # Database schema
 
 Apply version-controlled migrations in deployment order: 001 workspace, 003 accounts, 004 search index, and 002 scheduling after its Vault prerequisites. Existing deployments should apply only migrations they have not already applied. `public.memories` stores owner-scoped notes, links, files, items and reminders, optional vectors and delivery state. Its RLS policies restrict access to the authenticated owner and apply account access restrictions. `memento_jobs` stores private accounts, devices and leased jobs; Storage uses a private owner-scoped bucket. Migration 004 adds a GIN full-text expression index without changing records. See SQL files for exact constraints, triggers and permissions.
+
+Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested; production status unknown), `005_assistant_history.sql` (owner-scoped saved answers with RLS; depends on 001 and 003; PGlite isolation tested; production not applied or verified). Apply pending migrations using the Supabase SQL Editor after confirming the target project and existing migration state.

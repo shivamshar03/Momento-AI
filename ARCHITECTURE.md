@@ -5,3 +5,5 @@ A single Next.js project serves React UI, route handlers, server actions and a b
 The assistant retrieves user-owned records and sends selected text as untrusted context to an operator-configured provider. Optional embeddings use a separate configured service and pgvector. There is no persistent AI conversation memory or unrestricted AI database tool. Device mode is separate and uses local matching. See IMPLEMENTATION_PROGRESS.md for implementation boundaries.
 
 Quick Capture prepares one editable note or link in the browser and saves only after confirmation through the existing workspace adapter. It does not call AI or create multiple records.
+
+Users may explicitly save individual assistant answers. Managed history uses a Supabase authenticated client and owner-scoped RLS; device history is stored in the browser profile. This does not provide multi-turn conversational context or automated memory extraction.

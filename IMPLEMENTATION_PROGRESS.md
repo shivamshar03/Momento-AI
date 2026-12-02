@@ -39,3 +39,7 @@ This repository is one Next.js App Router application. Managed workspaces use Su
 ### Follow-up verification
 
 Reviewed the previous foundation work and added a preview-first, local single-record capture workflow. Fixed shortcuts replacing an open dialog and prevented stale search results from appearing after the query changes. No additional migration, environment variables, Supabase configuration, Vercel configuration or external service is needed. AI-assisted multi-record capture and all other Phase 1 gaps remain open. Verification: typecheck, lint, all 37 tests, and production build. Tests include draft validation, search migration and hybrid ranking. Live Supabase, external provider and browser end-to-end testing were not performed.
+
+### Saved assistant answers — Phase 1 increment
+
+Users can explicitly save a single assistant question and answer, search the latest 100 saved entries, reopen, rename, and delete them. Managed mode uses owner-scoped RLS in `005_assistant_history.sql`; device mode stores entries in the browser. Saving is opt-in. Saved answers do not supply conversation context, do not extract memories, and are not a persistent multi-turn conversation system. References are stored as record IDs and resolve only while the underlying records remain available. Answers and questions can contain sensitive information; users choose whether to save them. Production migration has not been applied or verified. No new environment variables, Vercel settings or external service are required.

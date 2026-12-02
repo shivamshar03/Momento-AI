@@ -33,6 +33,7 @@ import Overview, { Empty, MemoryRows, ReminderRows } from "./overview";
 import { Detail, Dialog, Editor, message, SearchDialog, QuickCapture } from "./dialogs";
 import { AccountSettings, useInstall } from "./account-settings";
 import { AdminPanel } from "./admin-panel";
+import { AssistantHistory } from "./assistant-history";
 import { Button } from "./ui/button";
 
 const navigation: [string, LucideIcon][] = [
@@ -88,6 +89,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
     [question, setQuestion] = useState(""),
     [prompt, setPrompt] = useState(""),
     [asking, setAsking] = useState(false),
+    [answerSucceeded, setAnswerSucceeded] = useState(false),
     [answer, setAnswer] = useState<{
       answer: string;
       sources: Memory[];
@@ -215,8 +217,10 @@ export default function Workspace({ managed }: { managed: boolean }) {
     setQuestion(q);
     setPrompt("");
     setAnswer(null);
+    setAnswerSucceeded(false);
     try {
       setAnswer(await ask(q, mode));
+      setAnswerSucceeded(true);
     } catch (e) {
       setAnswer({ answer: message(e), sources: [] });
     } finally {
@@ -556,6 +560,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
                   )}
                 </div>
               )}
+              <AssistantHistory managed={managed} writable={access.writable} current={answerSucceeded && answer && !asking && question && answer.answer ? { title: question.slice(0, 150), question, answer: answer.answer, source_ids: answer.sources.map((source) => source.id) } : null} open={(entry) => { setAnswerSucceeded(false); setQuestion(entry.question); setAnswer({ answer: entry.answer, sources: items.filter((item) => entry.source_ids.includes(item.id)) }); }} />
             </section>
           ) : (
             <section className="list-panel full-list">
