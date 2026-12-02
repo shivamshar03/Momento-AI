@@ -21,3 +21,12 @@ export const reminderProposalDefinition = {
     parameters: { type: "object", properties: { title: { type: "string", maxLength: 150 }, content: { type: "string", maxLength: 4000 }, collection: { type: "string", enum: ["Work", "Personal", "Ideas", "Learning"] }, due: { type: "string", description: "Unambiguous UTC ISO 8601 date and time ending in Z" } }, required: ["title", "content", "collection", "due"], additionalProperties: false },
   },
 } as const;
+
+export const deletionProposalArguments = z.object({ memory_id: z.string().uuid() }).strict();
+export const deletionProposalDefinition = {
+  type: "function", function: {
+    name: "propose_memory_deletion",
+    description: "Propose a saved workspace record for deletion review. Nothing is deleted; the user must confirm deletion. Use only a record ID obtained from a search result.",
+    parameters: { type: "object", properties: { memory_id: { type: "string", description: "UUID of a workspace record from a tool result" } }, required: ["memory_id"], additionalProperties: false },
+  },
+} as const;

@@ -101,6 +101,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
       sources: Memory[];
       aiSources?: { id: string; title: string }[];
       aiProposals?: Input[];
+      aiDeletionProposals?: { id: string; title: string; kind: string }[];
     } | null>(null);
   const [now, setNow] = useState<Date | null>(null),
     [notifications, setNotifications] = useState<Memory[]>([]);
@@ -568,6 +569,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
                   <p aria-live="polite">
                     {asking ? "Searching memories…" : answer?.answer}
                   </p>
+                  {!!answer?.aiDeletionProposals?.length && access.writable && <div><p>Nothing has been deleted. Open each record to review it and confirm deletion.</p>{answer.aiDeletionProposals.map((proposal) => <Button key={proposal.id} variant="outline" onClick={() => show(proposal.id)}>Review deletion: {proposal.title}</Button>)}</div>}
                   {!!answer?.aiProposals?.length && access.writable && <div><p>Suggested reminders have not been saved. Review each date and detail before saving.</p>{answer.aiProposals.map((draft, index) => <Button key={index} variant="outline" onClick={() => setOverlay({ type: "editor", kind: "Reminder", draft })}>Review reminder: {draft.title}</Button>)}</div>}
                   {!!answer?.aiSources?.length && <p>Approved AI memories used: {answer.aiSources.map((item) => item.title).join(", ")}. <button className="text-link" onClick={() => go("AI memories")}>Manage AI memories</button></p>}
                   {!!answer?.sources.length && (
@@ -575,7 +577,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
                   )}
                 </div>
               )}
-              <Conversations managed={managed} writable={access.writable} items={items} openMemory={show} reviewReminder={(draft) => setOverlay({ type: "editor", kind: "Reminder", draft })} openAiMemories={() => go("AI memories")} suggestMemory={(text) => { setMemorySuggestion(text); go("AI memories"); }} />
+              <Conversations managed={managed} writable={access.writable} items={items} openMemory={show} reviewReminder={(draft) => setOverlay({ type: "editor", kind: "Reminder", draft })} openAiMemories={() => go("AI memories")} reviewDeletion={show} suggestMemory={(text) => { setMemorySuggestion(text); go("AI memories"); }} />
               <AssistantHistory managed={managed} writable={access.writable} current={answerSucceeded && answer && !asking && question && answer.answer ? { title: question.slice(0, 150), question, answer: answer.answer, source_ids: answer.sources.map((source) => source.id) } : null} open={(entry) => { setAnswerSucceeded(false); setQuestion(entry.question); setAnswer({ answer: entry.answer, sources: items.filter((item) => entry.source_ids.includes(item.id)) }); }} />
             </section>
           ) : (

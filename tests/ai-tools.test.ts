@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { aiToolArguments } from "../src/lib/ai-tool-schema";
-import { executeReadOnlyTool, prepareReminderProposal } from "../src/lib/server/ai-tools";
+import { executeReadOnlyTool, prepareReminderProposal, parseDeletionProposal } from "../src/lib/server/ai-tools";
 import { preferencesSchema } from "../src/lib/account";
 
 test("AI read-only tools are opt-in and reject untrusted operations and owner overrides", async () => {
@@ -26,4 +26,13 @@ test("reminder tools produce only validated unsaved proposals", () => {
   assert.equal(draft.due, "2027-01-01T10:00:00.000Z");
   assert.throws(() => prepareReminderProposal(JSON.stringify({ title: "X", content: "", collection: "Personal", due: "tomorrow" })));
   assert.throws(() => prepareReminderProposal(JSON.stringify({ title: "X", content: "", collection: "Personal", due: "2027-01-01T10:00:00.000Z", owner: "other" })));
+});
+
+
+test("deletion proposals validate IDs and reject extra fields without performing deletion", () => {
+  const id = "00000000-0000-4000-8000-000000000001";
+  assert.deepEqual(parseDeletionProposal(JSON.stringify({ memory_id: id })), { memory_id: id });
+  assert.throws(() => parseDeletionProposal(JSON.stringify({ memory_id: "bad" })));
+  assert.throws(() => parseDeletionProposal(JSON.stringify({ memory_id: id, owner: "other" })));
+  assert.throws(() => parseDeletionProposal("not-json"));
 });

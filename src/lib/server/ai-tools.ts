@@ -1,5 +1,5 @@
 import "server-only";
-import { aiToolArguments, reminderProposalArguments } from "../ai-tool-schema";
+import { aiToolArguments, reminderProposalArguments, deletionProposalArguments } from "../ai-tool-schema";
 import { dueReminders } from "./repository";
 import type { Memory } from "../memory";
 import { HttpError } from "./auth";
@@ -22,4 +22,14 @@ export function prepareReminderProposal(rawArguments: string) {
   const parsed = reminderProposalArguments.safeParse(value);
   if (!parsed.success) throw new HttpError(502, "The AI provider returned an invalid reminder proposal.");
   return { ...parsed.data, kind: "Reminder" as const, url: "", done: false, pinned: false };
+}
+
+/** Validate the suggested ID; ownership is checked by the caller before review. */
+export function parseDeletionProposal(rawArguments: string) {
+  if (rawArguments.length > 2000) throw new HttpError(502, "AI deletion proposal is too large.");
+  let value: unknown;
+  try { value = JSON.parse(rawArguments); } catch { throw new HttpError(502, "Invalid AI deletion proposal."); }
+  const parsed = deletionProposalArguments.safeParse(value);
+  if (!parsed.success) throw new HttpError(502, "The AI provider returned an invalid deletion proposal.");
+  return parsed.data;
 }
