@@ -94,7 +94,7 @@ No new migration or environment variable is needed. Focused argument validation 
 
 ### AI-memory duplicate and conflict warnings — Phase 1 increment
 
-The manual AI-memory editor now warns when loaded memories have identical normalized content or the same title with different content. The user can keep either or both; no records are merged or overwritten automatically. This is a local heuristic over the latest 200 loaded memories, not semantic duplicate detection or proof of a contradiction. No new migration or configuration is needed. Focused tests, typecheck and lint passed.
+The manual AI-memory editor now warns when loaded memories have identical normalized content or the same title with different content. The user can keep either or both; no records are merged or overwritten automatically. This is a local heuristic over the currently loaded page(s) of memories, not semantic duplicate detection or proof of a contradiction. No new migration or configuration is needed. Focused tests, typecheck and lint passed.
 
 ### Assistant reminder proposals — Phase 1 increment
 
@@ -135,3 +135,7 @@ With AI tools enabled for a writable managed account, the provider can propose r
 ### Opt-in automatic conversation-memory suggestions — Phase 1 increment
 
 Managed users can opt in to an automatic, unsaved AI-memory suggestion after each newly generated conversation turn. The question and unverified answer (bounded to 12,000 characters) are sent to the configured provider in a separate request, potentially incurring additional cost. The draft remains only in the current browser component session; it is not persisted or approved for future AI use until the user reviews and saves it. Suggestion failures do not discard the saved conversation answer. The option defaults off and administrators cannot enable it through account preference editing. Device-mode conversations do not use this feature. No new migration or environment variable is required. The default setting, typecheck and lint passed locally; automatic provider calls, sensitive-data behavior and browser approval have not been live-verified. This is a single suggested memory per turn, not comprehensive multi-memory extraction.
+
+### AI-memory management pagination — Phase 1 increment
+
+Managed AI-memory search now requests owner-scoped pages from a SECURITY INVOKER PostgreSQL function. It searches title, content, category and provenance with literal substring matching and returns 20 entries per page. Duplicate and conflict warnings still inspect only currently loaded records. If migration 011 is absent, the app falls back to the prior most-recent 200-record list and shows a limitation notice; permission errors do not trigger fallback. Offset pages may shift if data changes. `011_ai_memory_search.sql` depends on 007 and has PGlite migration-chain, pagination, literal matching and two-user isolation tests; it has not been applied in production. No new environment variables are required.

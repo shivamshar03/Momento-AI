@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { missingConversationSearch, missingAiSourceColumn, legacyPage } from "../src/lib/schema-compat";
+import { missingConversationSearch, missingAiSourceColumn, missingAiMemorySearch, legacyPage } from "../src/lib/schema-compat";
 
 test("migration compatibility only handles the specific missing objects", () => {
   assert.equal(missingConversationSearch({ code: "PGRST202", message: "Could not find public.memento_search_conversations in schema cache" }), true);
@@ -11,6 +11,8 @@ test("migration compatibility only handles the specific missing objects", () => 
   assert.equal(missingAiSourceColumn({ code: "42703", message: "column ai_source_ids does not exist" }), true);
   assert.equal(missingAiSourceColumn({ code: "42703", message: "column answer does not exist" }), false);
   assert.equal(missingAiSourceColumn({ code: "42501", message: "permission denied for ai_source_ids" }), false);
+  assert.equal(missingAiMemorySearch({ code: "PGRST202", message: "function memento_search_ai_memories not found" }), true);
+  assert.equal(missingAiMemorySearch({ code: "42501", message: "permission denied for memento_search_ai_memories" }), false);
 });
 test("legacy fallback reports bounded pages without fabricating more results", () => {
   const rows = Array.from({ length: 25 }, (_, i) => i);

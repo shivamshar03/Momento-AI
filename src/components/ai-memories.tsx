@@ -6,11 +6,23 @@ import { Button } from "./ui/button";
 import { message } from "./dialogs";
 
 export function AiMemories({ writable, initialSuggestion, initialDraft }: { writable: boolean; initialSuggestion?: string; initialDraft?: AiMemoryInput }) {
+  const [page, setPage] = useState(0), [nextPage, setNextPage] = useState<number | null>(null), [limited, setLimited] = useState(false), [loading, setLoading] = useState(false);
   const [historyId, setHistoryId] = useState<string | null>(null), [history, setHistory] = useState<AiMemoryVersion[]>([]);
   const [suggesting, setSuggesting] = useState(Boolean(initialSuggestion)), [suggestionText, setSuggestionText] = useState(initialSuggestion || ""), [draft, setDraft] = useState<AiMemoryInput | null>(initialDraft || null);
   const [preview, setPreview] = useState({ title: initialDraft?.title || "", content: initialDraft?.content || "", category: initialDraft?.category || "", provenance: initialDraft?.provenance || "" }), [approved, setApproved] = useState(false);
   const [items, setItems] = useState<AiMemory[]>([]), [query, setQuery] = useState(""), [editing, setEditing] = useState<AiMemory | null>(null), [creating, setCreating] = useState(Boolean(initialDraft)), [confirm, setConfirm] = useState<string | null>(null), [status, setStatus] = useState(""), [busy, setBusy] = useState(false);
-  useEffect(() => { let active = true; json<AiMemory[]>("/api/ai-memories").then((data) => { if (active) setItems(data); }).catch((error) => { if (active) setStatus(message(error)); }); return () => { active = false; }; }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      setLoading(true);
+      const params = new URLSearchParams({ q: query, page: String(page) });
+      json<{ items: AiMemory[]; nextPage: number | null; limited?: boolean }>(`/api/ai-memories?${params}`, { signal: controller.signal })
+        .then((data) => { if (!controller.signal.aborted) { setItems((current) => page === 0 ? data.items : [...current, ...data.items]); setNextPage(data.nextPage); setLimited(data.limited === true); } })
+        .catch((error) => { if (!controller.signal.aborted) setStatus(message(error)); })
+        .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    }, 250);
+    return () => { controller.abort(); clearTimeout(timer); };
+  }, [query, page]);
   async function run(fn: () => Promise<void>) { setBusy(true); setStatus(""); try { await fn(); } catch (error) { setStatus(message(error)); } finally { setBusy(false); } }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); const form = event.currentTarget; const data = new FormData(form);
@@ -44,8 +56,11 @@ export function AiMemories({ writable, initialSuggestion, initialDraft }: { writ
       {approved && sensitiveMemoryWarnings(preview).length > 0 && <div><p role="alert">This memory may contain {sensitiveMemoryWarnings(preview).join(", ")}. These checks do not identify every kind of sensitive information. Review all content before sharing it.</p><label className="check-option"><input type="checkbox" name="sensitive_acknowledged" required /> I reviewed the sensitive information and explicitly approve sending it to my AI provider.</label></div>}
       <footer><Button type="button" variant="outline" disabled={busy} onClick={() => { setCreating(false); setEditing(null); setDraft(null); }}>Cancel</Button><Button disabled={busy}>Save memory</Button></footer>
     </form>}
-    <label className="editor" style={{ marginTop: 16 }}>Search AI memories<input value={query} onChange={(event) => setQuery(event.target.value)} /></label>
+    <label className="editor" style={{ marginTop: 16 }}>Search AI memories<input value={query} maxLength={120} onChange={(event) => { setQuery(event.target.value); setPage(0); setNextPage(null); setItems([]); }} /></label>
     {found.map((item) => <article className="reminder-row" key={item.id}><div className="reminder-copy"><strong>{item.title}</strong><small>{item.category} · {item.confidence} · Importance {item.importance} · {item.include_in_ai ? "Approved for AI" : "Not approved for AI"}</small><p>{item.content}</p><small>Source: {item.provenance}</small></div><div className="snooze-actions"><button disabled={busy} onClick={() => run(async () => { if (historyId === item.id) { setHistoryId(null); setHistory([]); return; } const versions = await json<AiMemoryVersion[]>(`/api/ai-memories/${item.id}/versions`); setHistoryId(item.id); setHistory(versions); })}>{historyId === item.id ? "Hide history" : "History"}</button>{writable && <><button disabled={busy} onClick={() => { setCreating(false); setEditing(item); setPreview({ title: item.title, content: item.content, category: item.category, provenance: item.provenance }); setApproved(item.include_in_ai); }}>Edit</button>{confirm === item.id ? <><button disabled={busy} onClick={() => run(async () => { await json(`/api/ai-memories/${item.id}`, { method: "DELETE" }); setItems(items.filter((entry) => entry.id !== item.id)); if (historyId === item.id) { setHistoryId(null); setHistory([]); } setConfirm(null); })}>Confirm delete</button><button onClick={() => setConfirm(null)}>Cancel</button></> : <button disabled={busy} onClick={() => setConfirm(item.id)}>Delete</button>}</>}</div>{historyId === item.id && <div><h4>Earlier versions</h4><p>Historical values are not used for AI retrieval. Deleting the memory removes its history.</p>{history.length ? history.map((version) => <div key={version.id}><small>Changed {new Date(version.changed_at).toLocaleString()} · {version.confidence} · {version.category} · Importance {version.importance}</small><strong>{version.title}</strong><p>{version.content}</p><small>Source: {version.provenance} · {version.include_in_ai ? "Previously approved for AI" : "Not approved for AI"}</small></div>) : <p>No earlier versions are recorded.</p>}</div>}</article>)}
-    {!found.length && <p>No AI memories found.</p>}
+    {loading && <p role="status">Loading memories…</p>}
+    {!loading && !found.length && <p>No AI memories found.</p>}
+    {limited && <p role="status">Search is limited to the latest 200 memories until database migration 011 is applied.</p>}
+    {nextPage !== null && <Button type="button" variant="outline" disabled={loading || busy} onClick={() => setPage(nextPage)}>Show more memories</Button>}
   </section>;
 }
