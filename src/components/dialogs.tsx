@@ -26,6 +26,7 @@ import {
 import { useWorkspace, download, json } from "@/lib/client/workspace";
 import { Button } from "./ui/button";
 import { prepareCapture } from "@/lib/capture";
+import { captureBatch } from "@/lib/capture-batch";
 import { dueLabel, MemoryIcon, Tag } from "./visuals";
 export const message = (e: unknown) =>
   e instanceof Error ? e.message : "Something went wrong. Please try again.";
@@ -265,22 +266,56 @@ export function Editor({
     </Dialog>
   );
 }
-export function QuickCapture({ collection, close, review }: { collection: Collection; close: () => void; review: (draft: Input) => void }) {
-  const [text, setText] = useState("");
-  const [error, setError] = useState("");
-  return <Dialog title="Quick capture" close={close}>
-    <form className="editor" onSubmit={(event) => {
-      event.preventDefault();
-      try { review(prepareCapture(text, collection)); }
-      catch (e) { setError(message(e)); }
-    }}>
-      <p>Paste or type a note or link. Review and edit it before saving.</p>
-      <label>What would you like to remember?
-        <textarea autoFocus required maxLength={24000} rows={6} value={text} onChange={(event) => setText(event.target.value)} />
-      </label>
+export function QuickCapture({ collection, close, review, saved }: { collection: Collection; close: () => void; review: (draft: Input) => void; saved: () => void }) {
+  const { managed, access } = useWorkspace();
+  const [text, setText] = useState(""), [error, setError] = useState(""), [busy, setBusy] = useState(false), [records, setRecords] = useState<Input[] | null>(null), [ambiguous, setAmbiguous] = useState(false);
+  function change(index: number, patch: Partial<Input>) { setRecords((current) => current && current.map((item, i) => i === index ? { ...item, ...patch } : item)); }
+  async function extract() {
+    setError(""); setBusy(true);
+    try {
+      const result = await json<{ records: Input[] }>("/api/capture/preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }) });
+      setRecords(captureBatch.parse(result.records));
+    } catch (e) { setError(message(e)); } finally { setBusy(false); }
+  }
+  async function confirm() {
+    setError("");
+    let valid: Input[];
+    try { valid = captureBatch.parse(records); } catch (e) { setError(message(e)); return; }
+    setBusy(true);
+    try {
+      const added = await json<Memory[]>("/api/capture/confirm", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(valid) });
+      useWorkspace.setState((state) => ({ items: [...added, ...state.items] }));
+      saved();
+    } catch (e) {
+      // A failed connection can occur after the transaction committed. Do not
+      // offer a blind retry that might create duplicates.
+      setAmbiguous(true);
+      void useWorkspace.getState().load(true).catch(() => {});
+      setError(message(e) + " Check your workspace before trying again; the request may have completed.");
+    } finally { setBusy(false); }
+  }
+  return <Dialog title={records ? "Review AI capture" : "Quick capture"} close={() => { if (!busy) close(); }}>
+    {records ? <div className="editor">
+      <p>AI suggestions can be wrong. Edit or remove any records, check dates and sensitive information, then explicitly save.</p>
+      {records.map((item, index) => <fieldset key={index} disabled={busy} className="editor">
+        <strong>Record {index + 1}</strong>
+        <label>Title<input required maxLength={150} value={item.title} onChange={(event) => change(index, { title: event.target.value })} /></label>
+        <label>Type<select value={item.kind} onChange={(event) => change(index, { kind: event.target.value as Kind, due: null, url: "" })}>{["Note", "Item", "Link", "Reminder"].map((kind) => <option key={kind}>{kind}</option>)}</select></label>
+        <label>Collection<select value={item.collection} onChange={(event) => change(index, { collection: event.target.value as Collection })}>{collections.map((name) => <option key={name}>{name}</option>)}</select></label>
+        <label>Details<textarea rows={3} maxLength={24000} value={item.content} onChange={(event) => change(index, { content: event.target.value })} /></label>
+        {item.kind === "Link" && <label>Link<input type="url" value={item.url} onChange={(event) => change(index, { url: event.target.value })} /></label>}
+        {item.kind === "Reminder" && <label>Remind me on<input type="datetime-local" value={localTime(item.due)} onChange={(event) => change(index, { due: event.target.value ? new Date(event.target.value).toISOString() : null })} /></label>}
+        <Button type="button" variant="outline" onClick={() => setRecords(records.filter((_, i) => i !== index))}>Remove record</Button>
+      </fieldset>)}
       {error && <p role="alert" className="error">{error}</p>}
-      <footer><Button type="button" variant="outline" onClick={close}>Cancel</Button><Button>Review draft</Button></footer>
-    </form>
+      <footer><Button type="button" variant="outline" disabled={busy} onClick={close}>Close</Button><Button type="button" disabled={busy || ambiguous || !records.length} onClick={confirm}>{busy ? "Saving…" : `Save ${records.length} record${records.length === 1 ? "" : "s"}`}</Button></footer>
+    </div> : <form className="editor" onSubmit={(event) => { event.preventDefault(); try { review(prepareCapture(text, collection)); } catch (e) { setError(message(e)); } }}>
+      <p>Paste or type a note or link. Review and edit it before saving.</p>
+      <label>What would you like to remember?<textarea autoFocus required maxLength={24000} rows={6} value={text} onChange={(event) => setText(event.target.value)} /></label>
+      {managed && access.ai && <><p>AI preview sends this text to your configured AI provider. Do not submit sensitive information unless you intend to share it.</p><Button type="button" variant="outline" disabled={busy || !text.trim()} onClick={extract}>{busy ? "Preparing…" : "Prepare AI preview"}</Button></>}
+      {error && <p role="alert" className="error">{error}</p>}
+      <footer><Button type="button" variant="outline" disabled={busy} onClick={close}>Cancel</Button><Button disabled={busy}>Review manual draft</Button></footer>
+    </form>}
   </Dialog>;
 }
 export function Detail({

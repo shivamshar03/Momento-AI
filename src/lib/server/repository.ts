@@ -161,3 +161,8 @@ export async function completeReminder(owner: string, id: string, due: string) {
     return row;
   });
 }
+
+/** Save an explicitly confirmed capture atomically under the owner's RLS. */
+export async function saveMemories(owner: string, inputs: Input[]) {
+  return scoped(owner, async (tx) => tx.insert(m).values(inputs.map((input) => ({ ...input, owner }))).returning(fields));
+}
