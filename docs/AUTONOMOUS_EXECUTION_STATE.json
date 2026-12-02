@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_1_intelligent_foundation",
-  "current_feature": "search_metadata_filters",
+  "current_feature": "multi_turn_conversation_history_and_context",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -26,9 +26,9 @@
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
   "test_status": "saved answers: typecheck, lint, 39 tests and build passed; search filters: focused search tests, typecheck and lint passed",
-  "latest_commit_sha": "dea2ad238d6a2a86146ec81be10e6ab8a8c84d4a",
-  "latest_confirmed_pushed_commit_sha": "dea2ad238d6a2a86146ec81be10e6ab8a8c84d4a",
-  "checkpoint_note": "Git SHAs reflect the last verified commit before this feature; check git log and remote for the actual current commit.",
+  "latest_commit_sha": "6df4a19095328f208ddf6198a8b418e9abc9f8ef",
+  "latest_confirmed_pushed_commit_sha": "6df4a19095328f208ddf6198a8b418e9abc9f8ef",
+  "checkpoint_note": "Local checkpoint updated after verifying GitHub main; the checkpoint update itself is not yet committed.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: not applied to production"
@@ -38,5 +38,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Validate and push search filters; implement authenticated multi-turn conversations and server-side search pagination."
+  "next_executable_step": "Implement authenticated owner-scoped multi-turn conversations and bounded model context; validate isolated users, migrate and push. Continue all remaining phases in IMPLEMENTATION_PROGRESS.md."
 }
