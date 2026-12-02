@@ -52,3 +52,4 @@ export function prepareMemorySuggestion(value: unknown): AiMemoryInput {
   const parsed = memorySuggestionOutput.parse(value);
   return { ...parsed, provenance: "AI suggestion from text supplied by me", confidence: "inferred", include_in_ai: false };
 }
+export type AiMemoryVersion = AiMemoryInput & { id: string; changed_at: string };

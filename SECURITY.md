@@ -19,3 +19,5 @@ Requesting an AI-memory suggestion sends the text explicitly entered by the user
 New conversation turns keep IDs of AI memories supplied to the model. When loading conversations, titles are resolved only through the authenticated owner's RLS-scoped AI-memory query. Deleted or inaccessible memories do not reveal their titles; older turns do not have this source history.
 
 A user may copy a conversation exchange into the memory-suggestion form. This does not transmit it until the user requests a suggestion; generated answers are explicitly labeled unverified and the input may be truncated. Users should remove sensitive or incorrect content before submitting or saving.
+
+AI-memory version history stores prior content even after edits and is visible to the same owner, but is never selected for AI retrieval. Deleting a memory cascades to its history. The history trigger runs as a restricted security-definer function; direct authenticated inserts into history are denied. Verify isolation in the target Supabase project before production use.

@@ -26,19 +26,30 @@ test("AI memory RLS isolates users and denies read-only writes", async () => {
       insert into auth.users values ('00000000-0000-4000-8000-000000000001'),('00000000-0000-4000-8000-000000000002');
       insert into public.access_flags values ('00000000-0000-4000-8000-000000000001',true,true),('00000000-0000-4000-8000-000000000002',true,true);`);
     await db.exec(await readFile("database/007_ai_memories.sql", "utf8"));
+    await db.exec(await readFile("database/010_ai_memory_versions.sql", "utf8"));
     const alice = "00000000-0000-4000-8000-000000000001", bob = "00000000-0000-4000-8000-000000000002";
     await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({sub: alice})]); await db.exec("set role authenticated");
     const insert = "insert into public.ai_memories(owner,title,content,category,provenance,confidence,importance) values ($1,'Color','Blue','Preference','Me','verified',3)";
     await db.query(insert, [alice]); await assert.rejects(db.query(insert, [bob]));
+    await db.query("update public.ai_memories set content='Green'");
+    await db.query("update public.ai_memories set content='Green'");
+    const versions = (await db.query<{content: string; include_in_ai: boolean}>("select content,include_in_ai from public.ai_memory_versions")).rows;
+    assert.deepEqual(versions, [{ content: "Blue", include_in_ai: false }]);
+    await assert.rejects(db.query("insert into public.ai_memory_versions(memory_id,owner,title,content,category,provenance,confidence,importance,include_in_ai) select id,owner,title,content,category,provenance,confidence,importance,include_in_ai from public.ai_memories"));
     assert.equal((await db.query<{include_in_ai: boolean}>("select include_in_ai from public.ai_memories")).rows[0].include_in_ai, false);
     await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({sub: bob})]);
     assert.equal((await db.query("select * from public.ai_memories")).rows.length, 0);
+    assert.equal((await db.query("select * from public.ai_memory_versions")).rows.length, 0);
     assert.equal((await db.query("delete from public.ai_memories returning id")).rows.length, 0);
     await db.exec("reset role"); await db.query("update public.access_flags set writable=false where owner=$1", [alice]);
     await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({sub: alice})]); await db.exec("set role authenticated");
     assert.equal((await db.query("select * from public.ai_memories")).rows.length, 1);
+    assert.equal((await db.query("select * from public.ai_memory_versions")).rows.length, 1);
     assert.equal((await db.query("update public.ai_memories set include_in_ai=true returning id")).rows.length, 0);
     await assert.rejects(db.query(insert, [alice]));
+    await db.exec("reset role");
+    await db.query("delete from public.ai_memories where owner=$1", [alice]);
+    assert.equal((await db.query("select * from public.ai_memory_versions")).rows.length, 0);
   } finally { await db.close(); }
 });
 

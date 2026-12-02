@@ -11,3 +11,5 @@ Apply `database/007_ai_memories.sql` after 001 and 003 to enable manual managed 
 Apply `database/008_conversation_search.sql` after 006 to enable paginated managed conversation search. Verify functions and RLS in the target project; 004 through 008 remain unverified in production.
 
 Apply `database/009_conversation_ai_sources.sql` after 006 and 007 before deploying the conversation-source UI. It is unverified in production; apply and validate all pending migrations in an isolated target project first.
+
+Apply `database/010_ai_memory_versions.sql` after 007 to enable AI-memory edit history. Earlier edits cannot be reconstructed. Production application and isolation remain unverified.

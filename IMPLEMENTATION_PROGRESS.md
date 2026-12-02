@@ -111,3 +111,7 @@ New managed conversation turns persist the IDs of approved AI memories supplied 
 ### Conversation-to-memory suggestion — Phase 1 increment
 
 A managed conversation exchange can be copied into the existing AI-memory suggestion form through an explicit action. The text is labeled as containing an unverified assistant response and limited to 12,000 characters. It is not sent to a provider until the user separately requests the suggestion, and no memory is saved or approved without subsequent review. This is not automatic background extraction. Focused bounded-input tests, typecheck and lint passed; provider behavior and browser end-to-end flow remain unverified. No migration or new environment variable is required.
+
+### AI-memory version history — Phase 1 increment
+
+Editing a managed AI memory now stores its previous content, category, provenance, confidence, importance and approval state in an owner-scoped history table. The editor provides a read-only History view, including for read-only accounts. An unchanged update creates no version; deleting the memory cascades to its history. Historical values are not used in AI retrieval and cannot be restored automatically. Earlier edits made before migration 010 cannot be recovered. `010_ai_memory_versions.sql` depends on 007, was tested locally for version creation, owner isolation, read-only access and cascade deletion, and has not been applied in production. No new environment variables are needed.
