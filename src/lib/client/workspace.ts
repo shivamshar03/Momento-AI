@@ -164,7 +164,7 @@ export async function ask(
 ) {
   const { items, managed } = useWorkspace.getState();
   if (managed)
-    return json<{ answer: string; sources: Memory[] }>("/api/assistant", {
+    return json<{ answer: string; sources: Memory[]; aiSources?: { id: string; title: string }[] }>("/api/assistant", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question, mode }),

@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_1_intelligent_foundation",
-  "current_feature": "device_mode_conversations",
+  "current_feature": "manual_ai_memories_with_explicit_consent",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -13,7 +13,8 @@
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
     "smart_capture_local_notes_and_links_only",
     "search_client_incremental_display_bounded_candidates",
-    "multi_turn_conversations_managed_bounded_device_keyword_only"
+    "multi_turn_conversations_managed_bounded_device_keyword_only",
+    "manual_managed_ai_memories_consent_provenance_no_auto_extraction_or_sensitive_detection"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -28,19 +29,20 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "device conversations: focused IndexedDB tests, typecheck and lint passed; managed conversations: 42 tests and build previously passed",
-  "latest_commit_sha": "5fd080d179e3b1da2b2f8c4a9a072bd63f134da6",
-  "latest_confirmed_pushed_commit_sha": "5fd080d179e3b1da2b2f8c4a9a072bd63f134da6",
-  "checkpoint_note": "Latest verified pushed commit before the pending device-conversations feature commit.",
+  "test_status": "manual AI memories: typecheck, lint, all 46 tests including PGlite isolation, and production build passed locally",
+  "latest_commit_sha": "f3be0677b5328896a266710fe03d95e494916b28",
+  "latest_confirmed_pushed_commit_sha": "f3be0677b5328896a266710fe03d95e494916b28",
+  "checkpoint_note": "Last verified pushed SHA before the current feature commit.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: not applied to production",
-    "database/006_conversations.sql: not applied to production"
+    "database/006_conversations.sql: not applied to production",
+    "database/007_ai_memories.sql: not applied to production"
   ],
   "external_dependencies": [
     "Supabase Auth, PostgreSQL and Storage for managed mode",
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push device-mode conversations; then implement explicit AI memory consent and provenance without automatically retaining sensitive data."
+  "next_executable_step": "Commit and push manual AI memories; implement sensitive-data review and AI-assisted extraction with explicit multi-record confirmation."
 }

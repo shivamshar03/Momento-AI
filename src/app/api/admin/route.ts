@@ -43,7 +43,7 @@ export function PATCH(req: Request) {
     const sql = db();
     await sql.begin(async (tx) => {
       // Serialize changes to the actor and the target, including competing demotions.
-      const rows = await tx`select owner,active,admin from memento_jobs.accounts
+      const rows = await tx`select owner,active,admin,preferences from memento_jobs.accounts
         where owner in (${user.id},${owner}) order by owner for update`;
       const actor = rows.find((r) => r.owner === user.id);
       if (!actor?.active || !actor.admin)
@@ -51,7 +51,10 @@ export function PATCH(req: Request) {
       if (!rows.some((r) => r.owner === owner))
         throw new HttpError(404, "Account not found.");
       if ("preferences" in change) {
-        await tx`update memento_jobs.accounts set preferences=${tx.json(change.preferences)} where owner=${owner}`;
+        // Administrators cannot grant or revoke another account's AI-memory consent.
+        const previous = rows.find((r) => r.owner === owner)?.preferences;
+        const preferences = { ...change.preferences, aiMemoryEnabled: previous?.aiMemoryEnabled === true };
+        await tx`update memento_jobs.accounts set preferences=${tx.json(preferences)} where owner=${owner}`;
         return;
       }
       const { setting, enabled } = change;

@@ -7,6 +7,7 @@ import { providerBase } from "./providers";
 import { unseal } from "./secrets";
 import { HttpError } from "./auth";
 import { boundedContext } from "../conversations";
+import { selectRelevantAiMemories } from "../ai-memory";
 
 export const embeddingsEnabled = () =>
   Boolean(
@@ -53,18 +54,24 @@ export async function recall(
       ? (await listMemories(owner)).filter((m) => !m.done).slice(0, 8)
       : (await retrieve(owner, question)).slice(0, 4);
   const [account] =
-    await db()`select provider,model,api_secret from memento_jobs.accounts where owner=${owner} and active and ai`;
+    await db()`select provider,model,api_secret,preferences from memento_jobs.accounts where owner=${owner} and active and ai`;
   if (!account) throw new HttpError(403, "AI access is disabled.");
   const provider = account.provider || "groq";
   const key = account.api_secret
     ? unseal(account.api_secret, owner + ":ai:" + provider)
     : process.env.GROQ_API_KEY;
+  // AI memories are opt-in at both account and record levels. Only manually
+  // approved records are considered; they are never extracted automatically.
+  const approved = key && account.preferences?.aiMemoryEnabled === true
+    ? await db()`select id,title,content,category,provenance,confidence,importance from public.ai_memories where owner=${owner} and include_in_ai order by importance desc,updated desc limit 100`
+    : [];
+  const aiMemories = selectRelevantAiMemories(approved as { id: string; title: string; content: string; category: string; provenance: string; confidence: string }[], question, mode === "brief");
   if (mode === "brief" && !key)
     throw new HttpError(
       409,
       "Connect an AI provider in Settings to generate a briefing.",
     );
-  if ((!sources.length && !history.length) || !key)
+  if ((!sources.length && !history.length && !aiMemories.length) || !key)
     return {
       answer: sources.length
         ? "Here’s what I found in your workspace."
@@ -98,6 +105,7 @@ export async function recall(
                 ? "Give a short briefing of these recent memories. Highlight open reminders and their due dates."
                 : question,
             previousConversation: boundedContext(history),
+            approvedAiMemories: aiMemories.map(({ id, title, content, category, provenance, confidence }) => ({ id, title, content: String(content).slice(0, 1200), category, provenance, confidence })),
             memories: sources.map(({ title, content, url, due }) => ({
               title,
               content: content.slice(0, 3000),
@@ -118,5 +126,5 @@ export async function recall(
     .string()
     .min(1)
     .parse((await res.json()).choices?.[0]?.message?.content);
-  return { answer, sources };
+  return { answer, sources, aiSources: aiMemories.map(({ id, title }) => ({ id, title })) };
 }

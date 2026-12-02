@@ -133,7 +133,7 @@ export function AdminPanel() {
               }}
             >
               <fieldset disabled={busy} className="editor">
-                <PreferenceFields preferences={m.preferences} />
+                <PreferenceFields preferences={m.preferences} showAiMemoryConsent={false} />
                 <Button>Save preferences</Button>
               </fieldset>
             </form>

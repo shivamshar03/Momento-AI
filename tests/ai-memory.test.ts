@@ -1,0 +1,43 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { PGlite } from "@electric-sql/pglite";
+import { readFile } from "node:fs/promises";
+import { aiMemoryInput, selectRelevantAiMemories } from "../src/lib/ai-memory";
+import { preferencesSchema } from "../src/lib/account";
+
+test("AI memory consent defaults off and input requires provenance and explicit approval state", () => {
+  assert.equal(preferencesSchema.parse({}).aiMemoryEnabled, false);
+  const value = { title: "Color", content: "Blue", category: "Preference", provenance: "Entered by me", confidence: "verified", importance: 3, include_in_ai: false };
+  assert.equal(aiMemoryInput.safeParse(value).success, true);
+  assert.equal(aiMemoryInput.safeParse({ ...value, provenance: "" }).success, false);
+  assert.equal(aiMemoryInput.safeParse({ ...value, include_in_ai: undefined }).success, false);
+  assert.equal(aiMemoryInput.safeParse({ ...value, importance: 6 }).success, false);
+  assert.deepEqual(selectRelevantAiMemories([value], "What color?"), [value]);
+  assert.deepEqual(selectRelevantAiMemories([value], "Where is the passport?"), []);
+});
+test("AI memory RLS isolates users and denies read-only writes", async () => {
+  const db = new PGlite();
+  try {
+    await db.exec(`create schema auth; create role anon; create role authenticated; grant usage on schema auth to authenticated;
+      create table auth.users(id uuid primary key);
+      create function auth.uid() returns uuid language sql stable as $$select (nullif(current_setting('request.jwt.claims',true),'')::jsonb->>'sub')::uuid$$;
+      create table public.access_flags(owner uuid primary key, active boolean, writable boolean);
+      create function public.memento_access(needs_write boolean) returns boolean language sql stable security definer as $$select exists(select 1 from public.access_flags where owner=auth.uid() and active and (not needs_write or writable))$$;
+      insert into auth.users values ('00000000-0000-4000-8000-000000000001'),('00000000-0000-4000-8000-000000000002');
+      insert into public.access_flags values ('00000000-0000-4000-8000-000000000001',true,true),('00000000-0000-4000-8000-000000000002',true,true);`);
+    await db.exec(await readFile("database/007_ai_memories.sql", "utf8"));
+    const alice = "00000000-0000-4000-8000-000000000001", bob = "00000000-0000-4000-8000-000000000002";
+    await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({sub: alice})]); await db.exec("set role authenticated");
+    const insert = "insert into public.ai_memories(owner,title,content,category,provenance,confidence,importance) values ($1,'Color','Blue','Preference','Me','verified',3)";
+    await db.query(insert, [alice]); await assert.rejects(db.query(insert, [bob]));
+    assert.equal((await db.query<{include_in_ai: boolean}>("select include_in_ai from public.ai_memories")).rows[0].include_in_ai, false);
+    await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({sub: bob})]);
+    assert.equal((await db.query("select * from public.ai_memories")).rows.length, 0);
+    assert.equal((await db.query("delete from public.ai_memories returning id")).rows.length, 0);
+    await db.exec("reset role"); await db.query("update public.access_flags set writable=false where owner=$1", [alice]);
+    await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({sub: alice})]); await db.exec("set role authenticated");
+    assert.equal((await db.query("select * from public.ai_memories")).rows.length, 1);
+    assert.equal((await db.query("update public.ai_memories set include_in_ai=true returning id")).rows.length, 0);
+    await assert.rejects(db.query(insert, [alice]));
+  } finally { await db.close(); }
+});

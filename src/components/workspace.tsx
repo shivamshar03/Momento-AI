@@ -7,6 +7,7 @@ import {
   ChevronDown,
   Shield,
   Layers3,
+  Brain,
   LayoutGrid,
   Menu,
   PanelLeft,
@@ -35,6 +36,7 @@ import { AccountSettings, useInstall } from "./account-settings";
 import { AdminPanel } from "./admin-panel";
 import { AssistantHistory } from "./assistant-history";
 import { Conversations } from "./conversations";
+import { AiMemories } from "./ai-memories";
 import { Button } from "./ui/button";
 
 const navigation: [string, LucideIcon][] = [
@@ -43,6 +45,7 @@ const navigation: [string, LucideIcon][] = [
   ["Pinned", Pin],
   ["Reminders", Bell],
   ["Ask Memento", Sparkles],
+  ["AI memories", Brain],
 ];
 const views = [...navigation.map(([label]) => label), ...collections];
 const descriptions: Record<string, string> = {
@@ -51,6 +54,7 @@ const descriptions: Record<string, string> = {
   Pinned: "The memories you want to keep close.",
   Reminders: "Keep track of what’s coming up.",
   "Ask Memento": "Find answers across your saved memories.",
+  "AI memories": "Manage what the assistant may remember.",
 };
 type Overlay =
   | { type: "editor"; kind: Kind; item?: Memory; draft?: Input }
@@ -94,6 +98,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
     [answer, setAnswer] = useState<{
       answer: string;
       sources: Memory[];
+      aiSources?: { id: string; title: string }[];
     } | null>(null);
   const [now, setNow] = useState<Date | null>(null),
     [notifications, setNotifications] = useState<Memory[]>([]);
@@ -298,7 +303,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
           <div className="side-label">Workspace</div>
           <nav>
             {navigation
-              .filter(([label]) => label !== "Ask Memento" || access.ai)
+              .filter(([label]) => (label !== "Ask Memento" && label !== "AI memories") || (access.ai && (label !== "AI memories" || managed)))
               .map(([label, Icon]) => (
                 <button
                   key={label}
@@ -481,6 +486,8 @@ export default function Workspace({ managed }: { managed: boolean }) {
                 <Empty text="No reminders here yet." />
               )}
             </section>
+          ) : view === "AI memories" && managed && access.ai ? (
+            <AiMemories writable={access.writable} />
           ) : view === "Ask Memento" ? (
             <section className="assistant-view">
               <div className="ask-heading">
@@ -556,6 +563,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
                   <p aria-live="polite">
                     {asking ? "Searching memories…" : answer?.answer}
                   </p>
+                  {!!answer?.aiSources?.length && <p>Approved AI memories used: {answer.aiSources.map((item) => item.title).join(", ")}. <button className="text-link" onClick={() => go("AI memories")}>Manage AI memories</button></p>}
                   {!!answer?.sources.length && (
                     <MemoryRows items={answer.sources} open={show} />
                   )}

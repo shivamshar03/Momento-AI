@@ -5,3 +5,5 @@ Apply version-controlled migrations in deployment order: 001 workspace, 003 acco
 Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested; production status unknown), `005_assistant_history.sql` (owner-scoped saved answers with RLS; depends on 001 and 003; PGlite isolation tested; production not applied or verified). Apply pending migrations using the Supabase SQL Editor after confirming the target project and existing migration state.
 
 `006_conversations.sql` adds owner-scoped conversations and turns, a composite owner/conversation foreign key, restrictive write policies and cascade deletion. It depends on 001 and 003, has local PGlite isolation tests, and has not been applied or verified in production.
+
+`007_ai_memories.sql` adds owner-scoped user-entered AI memories and per-record provider approval, with account access restrictions and RLS. It depends on 001 and 003; PGlite isolation tests were run. Production application has not been verified.

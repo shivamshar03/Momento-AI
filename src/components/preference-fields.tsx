@@ -5,13 +5,16 @@ export function readPreferences(data: FormData) {
     ...Object.fromEntries(data),
     compact: data.has("compact"),
     notificationDetails: data.has("notificationDetails"),
+    aiMemoryEnabled: data.has("aiMemoryEnabled"),
     snoozeMinutes: Number(data.get("snoozeMinutes")),
   });
 }
 export function PreferenceFields({
   preferences,
+  showAiMemoryConsent = true,
 }: {
   preferences: Preferences;
+  showAiMemoryConsent?: boolean;
 }) {
   return (
     <>
@@ -46,6 +49,10 @@ export function PreferenceFields({
         <input type="number" name="snoozeMinutes" min={1} max={1440} required defaultValue={preferences.snoozeMinutes} />
         <small>Choose 1 to 1,440 minutes. Applies to new notifications and in-app snooze.</small>
       </label>
+      {showAiMemoryConsent && <label className="check-option">
+        <input type="checkbox" name="aiMemoryEnabled" defaultChecked={preferences.aiMemoryEnabled} />
+        Allow explicitly approved AI memories in provider requests
+      </label>}
       <label className="check-option">
         <input type="checkbox" name="notificationDetails" defaultChecked={preferences.notificationDetails} />
         Show reminder titles in device notifications
