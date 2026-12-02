@@ -99,6 +99,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
       answer: string;
       sources: Memory[];
       aiSources?: { id: string; title: string }[];
+      aiProposals?: Input[];
     } | null>(null);
   const [now, setNow] = useState<Date | null>(null),
     [notifications, setNotifications] = useState<Memory[]>([]);
@@ -563,13 +564,14 @@ export default function Workspace({ managed }: { managed: boolean }) {
                   <p aria-live="polite">
                     {asking ? "Searching memories…" : answer?.answer}
                   </p>
+                  {!!answer?.aiProposals?.length && access.writable && <div><p>Suggested reminders have not been saved. Review each date and detail before saving.</p>{answer.aiProposals.map((draft, index) => <Button key={index} variant="outline" onClick={() => setOverlay({ type: "editor", kind: "Reminder", draft })}>Review reminder: {draft.title}</Button>)}</div>}
                   {!!answer?.aiSources?.length && <p>Approved AI memories used: {answer.aiSources.map((item) => item.title).join(", ")}. <button className="text-link" onClick={() => go("AI memories")}>Manage AI memories</button></p>}
                   {!!answer?.sources.length && (
                     <MemoryRows items={answer.sources} open={show} />
                   )}
                 </div>
               )}
-              <Conversations managed={managed} writable={access.writable} items={items} openMemory={show} />
+              <Conversations managed={managed} writable={access.writable} items={items} openMemory={show} reviewReminder={(draft) => setOverlay({ type: "editor", kind: "Reminder", draft })} />
               <AssistantHistory managed={managed} writable={access.writable} current={answerSucceeded && answer && !asking && question && answer.answer ? { title: question.slice(0, 150), question, answer: answer.answer, source_ids: answer.sources.map((source) => source.id) } : null} open={(entry) => { setAnswerSucceeded(false); setQuestion(entry.question); setAnswer({ answer: entry.answer, sources: items.filter((item) => entry.source_ids.includes(item.id)) }); }} />
             </section>
           ) : (

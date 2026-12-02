@@ -95,3 +95,7 @@ No new migration or environment variable is needed. Focused argument validation 
 ### AI-memory duplicate and conflict warnings — Phase 1 increment
 
 The manual AI-memory editor now warns when loaded memories have identical normalized content or the same title with different content. The user can keep either or both; no records are merged or overwritten automatically. This is a local heuristic over the latest 200 loaded memories, not semantic duplicate detection or proof of a contradiction. No new migration or configuration is needed. Focused tests, typecheck and lint passed.
+
+### Assistant reminder proposals — Phase 1 increment
+
+When AI tools are enabled for a writable managed account, the provider can propose a schema-validated reminder draft with a UTC due time. The server does not create a reminder: the UI marks it unsaved and opens the existing editor so the user must review and explicitly save it. The model is instructed not to claim scheduling and to ask about ambiguous dates. The server rejects invalid fields, unexpected owner arguments and read-only accounts. Suggestions returned in a conversation are available only for the current response and are not persisted as proposals; reopening a conversation shows the answer but not its prior draft. The provider cannot update or delete records through this tool. Tool-calling provider behavior and browser end-to-end approval are not live-verified. No migration or configuration change is required; focused validation tests, typecheck and lint passed.

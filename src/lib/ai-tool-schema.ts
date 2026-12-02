@@ -7,3 +7,17 @@ export const readOnlyToolDefinitions = [
   { type: "function", function: { name: "search_memories", description: "Search the signed-in user's saved workspace records.", parameters: { type: "object", properties: { query: { type: "string", maxLength: 600 } }, required: ["query"], additionalProperties: false } } },
   { type: "function", function: { name: "list_due_reminders", description: "List the signed-in user's due, incomplete reminders.", parameters: { type: "object", properties: {}, additionalProperties: false } } },
 ] as const;
+
+export const reminderProposalArguments = z.object({
+  title: z.string().trim().min(1).max(150),
+  content: z.string().trim().max(4000),
+  collection: z.enum(["Work", "Personal", "Ideas", "Learning"]),
+  due: z.string().datetime(),
+}).strict();
+export const reminderProposalDefinition = {
+  type: "function", function: {
+    name: "propose_reminder",
+    description: "Prepare a reminder draft for the user to review. It will not be saved. Use only when an unambiguous due date and time are given.",
+    parameters: { type: "object", properties: { title: { type: "string", maxLength: 150 }, content: { type: "string", maxLength: 4000 }, collection: { type: "string", enum: ["Work", "Personal", "Ideas", "Learning"] }, due: { type: "string", description: "Unambiguous UTC ISO 8601 date and time ending in Z" } }, required: ["title", "content", "collection", "due"], additionalProperties: false },
+  },
+} as const;

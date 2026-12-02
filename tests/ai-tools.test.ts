@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { aiToolArguments } from "../src/lib/ai-tool-schema";
-import { executeReadOnlyTool } from "../src/lib/server/ai-tools";
+import { executeReadOnlyTool, prepareReminderProposal } from "../src/lib/server/ai-tools";
 import { preferencesSchema } from "../src/lib/account";
 
 test("AI read-only tools are opt-in and reject untrusted operations and owner overrides", async () => {
@@ -16,4 +16,14 @@ test("AI read-only tools are opt-in and reject untrusted operations and owner ov
   await assert.rejects(executeReadOnlyTool("authenticated-owner", "delete_memory", "{}", search));
   await assert.rejects(executeReadOnlyTool("authenticated-owner", "search_memories", '{"query":"passport","owner":"other"}', search));
   await assert.rejects(executeReadOnlyTool("authenticated-owner", "search_memories", "not-json", search));
+});
+
+
+test("reminder tools produce only validated unsaved proposals", () => {
+  const draft = prepareReminderProposal(JSON.stringify({ title: "Renew insurance", content: "Check policy", collection: "Personal", due: "2027-01-01T10:00:00.000Z" }));
+  assert.equal(draft.kind, "Reminder");
+  assert.equal(draft.done, false);
+  assert.equal(draft.due, "2027-01-01T10:00:00.000Z");
+  assert.throws(() => prepareReminderProposal(JSON.stringify({ title: "X", content: "", collection: "Personal", due: "tomorrow" })));
+  assert.throws(() => prepareReminderProposal(JSON.stringify({ title: "X", content: "", collection: "Personal", due: "2027-01-01T10:00:00.000Z", owner: "other" })));
 });

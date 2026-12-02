@@ -1,5 +1,5 @@
 import "server-only";
-import { aiToolArguments } from "../ai-tool-schema";
+import { aiToolArguments, reminderProposalArguments } from "../ai-tool-schema";
 import { dueReminders } from "./repository";
 import type { Memory } from "../memory";
 import { HttpError } from "./auth";
@@ -12,4 +12,14 @@ export async function executeReadOnlyTool(owner: string, name: string, rawArgume
   const parsed = aiToolArguments.safeParse({ name, arguments: args });
   if (!parsed.success) throw new HttpError(502, "Invalid or unsupported AI tool request.");
   return parsed.data.name === "search_memories" ? (await search(owner, parsed.data.arguments.query)).slice(0, 4) : dueReminders(owner);
+}
+
+/** Construct a validated draft only; the caller must require explicit review and save. */
+export function prepareReminderProposal(rawArguments: string) {
+  if (rawArguments.length > 6000) throw new HttpError(502, "AI reminder proposal is too large.");
+  let value: unknown;
+  try { value = JSON.parse(rawArguments); } catch { throw new HttpError(502, "Invalid AI reminder proposal."); }
+  const parsed = reminderProposalArguments.safeParse(value);
+  if (!parsed.success) throw new HttpError(502, "The AI provider returned an invalid reminder proposal.");
+  return { ...parsed.data, kind: "Reminder" as const, url: "", done: false, pinned: false };
 }

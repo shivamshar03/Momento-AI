@@ -15,3 +15,5 @@ Managed AI memories are manually entered separately from ordinary workspace reco
 Managed AI capture sends user-submitted text and browser time zone to the selected provider only after an explicit preview request. Provider output is schema-validated, then reviewed and edited by the user. Confirmation performs one scoped database transaction; no model-generated command executes automatically. This path does not create AI-memory entries or process attachments.
 
 An optional assistant tool round allows at most two read-only, schema-validated calls for workspace search or due reminders. The server supplies the authenticated owner, executes scoped queries, includes records as sources, and asks the provider for one final answer. Tools default off and do not expose writes or arbitrary database access.
+
+The assistant tool round may also return a validated unsaved reminder proposal when the account is writable. The existing editor performs the eventual user-approved save; the model never executes a write.

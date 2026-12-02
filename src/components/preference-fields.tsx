@@ -52,7 +52,7 @@ export function PreferenceFields({
       </label>
       {showAiMemoryConsent && <label className="check-option">
         <input type="checkbox" name="aiToolsEnabled" defaultChecked={preferences.aiToolsEnabled} />
-        Allow the AI assistant to use read-only search and due-reminder tools; returned records may be sent to your AI provider
+        Allow AI search, due-reminder tools and unsaved reminder suggestions. Returned records may be sent to your provider; suggestions require your review and save.
       </label>}
       {showAiMemoryConsent && <label className="check-option">
         <input type="checkbox" name="aiMemoryEnabled" defaultChecked={preferences.aiMemoryEnabled} />
