@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
 import { readFile } from "node:fs/promises";
-import { boundedContext, conversationTitle, conversationQuestion, conversationSearchPattern, conversationSearch } from "../src/lib/conversations";
+import { boundedContext, conversationTitle, conversationQuestion, conversationSearchPattern, conversationSearch, resolveAiSourceTitles } from "../src/lib/conversations";
 
 test("conversation context retains only eight bounded complete turns", () => {
   const turns = Array.from({length: 10}, (_, i) => ({ question: `${i}`.repeat(700), answer: "a".repeat(3000) }));
@@ -57,4 +57,18 @@ test("conversation tables enforce owner, write access and cascading deletion", a
 test("conversation search treats wildcard characters as literal text", () => {
   assert.equal(conversationSearchPattern("50%_done"), "%50\\%\\_done%");
   assert.equal(conversationSearch.safeParse("x".repeat(121)).success, false);
+});
+
+
+test("AI source migration preserves existing turns and resolves only visible titles", async () => {
+  const db = new PGlite();
+  try {
+    await db.exec("create table public.ai_conversation_turns (question text); insert into public.ai_conversation_turns values ('Existing');");
+    const migration = await readFile("database/009_conversation_ai_sources.sql", "utf8");
+    await db.exec(migration);
+    await db.exec(migration);
+    const rows = (await db.query<{ question: string; ai_source_ids: string[] }>("select question, ai_source_ids from public.ai_conversation_turns")).rows;
+    assert.deepEqual(rows, [{ question: "Existing", ai_source_ids: [] }]);
+    assert.deepEqual(resolveAiSourceTitles(["private", "visible"], [{ id: "visible", title: "Allowed" }]), [{ id: "visible", title: "Allowed" }]);
+  } finally { await db.close(); }
 });

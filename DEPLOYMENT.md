@@ -9,3 +9,5 @@ Apply `database/006_conversations.sql` after 001 and 003 to enable managed conve
 Apply `database/007_ai_memories.sql` after 001 and 003 to enable manual managed AI memories. It has not been applied to production. Verify owner isolation, opt-in behavior and provider data handling in an isolated environment; migrations 004–006 also remain unverified in production. There are no new environment variables for this feature.
 
 Apply `database/008_conversation_search.sql` after 006 to enable paginated managed conversation search. Verify functions and RLS in the target project; 004 through 008 remain unverified in production.
+
+Apply `database/009_conversation_ai_sources.sql` after 006 and 007 before deploying the conversation-source UI. It is unverified in production; apply and validate all pending migrations in an isolated target project first.

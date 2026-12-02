@@ -3,7 +3,7 @@ import type { Input } from "./memory";
 export const conversationTitle = z.string().trim().min(1).max(150);
 export const conversationQuestion = z.string().trim().min(1).max(600);
 export type Conversation = { id: string; title: string; created: string; updated: string };
-export type ConversationTurn = { id: string; question: string; answer: string; source_ids: string[]; created: string; ai_proposals?: Input[] };
+export type ConversationTurn = { id: string; question: string; answer: string; source_ids: string[]; created: string; ai_proposals?: Input[]; ai_sources?: { id: string; title: string }[] };
 /** Keep context bounded and preserve complete question/answer pairs. */
 export function boundedContext<T extends { question: string; answer: string }>(turns: T[]) {
   return turns.slice(-8).map(({ question, answer }) => ({ question: question.slice(0, 600), answer: answer.slice(0, 2000) }));
@@ -13,3 +13,9 @@ export function conversationSearchPattern(query: string) {
   return "%" + query.replace(/[\\%_]/g, "\\$&") + "%";
 }
 export const conversationSearch = z.string().trim().max(120);
+
+/** Resolve only titles explicitly supplied by an owner-scoped query. */
+export function resolveAiSourceTitles(ids: string[], visible: { id: string; title: string }[]) {
+  const byId = new Map(visible.map((source) => [source.id, source.title]));
+  return ids.flatMap((id) => { const title = byId.get(id); return title === undefined ? [] : [{ id, title }]; });
+}

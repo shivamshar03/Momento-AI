@@ -9,3 +9,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `007_ai_memories.sql` adds owner-scoped user-entered AI memories and per-record provider approval, with account access restrictions and RLS. It depends on 001 and 003; PGlite isolation tests were run. Production application has not been verified.
 
 `008_conversation_search.sql` adds an invoker-security paginated conversation search function; it depends on 006 and enforces existing RLS. Local PGlite tests passed. It has not been applied or verified in production.
+
+`009_conversation_ai_sources.sql` adds an AI-memory source ID array to conversation turns without copying memory content. It depends on 006 and 007, preserves existing turns, and was tested locally with PGlite. It has not been applied in production.

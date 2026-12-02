@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_1_intelligent_foundation",
-  "current_feature": "reviewed_ai_memory_suggestions",
+  "current_feature": "conversation_ai_memory_source_references",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -15,7 +15,8 @@
     "validated_read_only_ai_search_and_due_tools",
     "ai_memory_exact_duplicate_and_same_title_warnings",
     "assistant_reminder_draft_with_explicit_user_save",
-    "explicit_reviewed_ai_memory_suggestion"
+    "explicit_reviewed_ai_memory_suggestion",
+    "conversation_approved_ai_memory_source_references"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -40,21 +41,22 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "AI-memory suggestion: focused validation tests, typecheck and lint passed; provider and browser end-to-end unverified",
-  "latest_commit_sha": "c228cc74423aee30200da941b65f93420b65861f",
-  "latest_confirmed_pushed_commit_sha": "c228cc74423aee30200da941b65f93420b65861f",
-  "checkpoint_note": "Last verified pushed SHA before pending memory-suggestion feature commit.",
+  "test_status": "conversation AI source references: focused PGlite migration and resolution tests, typecheck and lint passed; live provider and Supabase unverified",
+  "latest_commit_sha": "0c98bc309e9016783852a7aff5675be706a46672",
+  "latest_confirmed_pushed_commit_sha": "0c98bc309e9016783852a7aff5675be706a46672",
+  "checkpoint_note": "Last verified pushed SHA before pending conversation-source feature commit.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: not applied to production",
     "database/006_conversations.sql: not applied to production",
     "database/007_ai_memories.sql: not applied to production",
-    "database/008_conversation_search.sql: not applied to production"
+    "database/008_conversation_search.sql: not applied to production",
+    "database/009_conversation_ai_sources.sql: not applied to production"
   ],
   "external_dependencies": [
     "Supabase Auth, PostgreSQL and Storage for managed mode",
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push reviewed memory suggestions; continue remaining Phase 1 history, semantic memory retrieval, isolation and tool confirmation work."
+  "next_executable_step": "Commit and push conversation source references; continue Phase 1 memory versioning, semantic retrieval and isolation testing."
 }

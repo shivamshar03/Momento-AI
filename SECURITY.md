@@ -15,3 +15,5 @@ Read-only AI tools are opt-in and may send search results and due-reminder detai
 The opt-in assistant can also propose a reminder draft for writable accounts. The proposal tool has no database write capability; a user must open, review and explicitly save the existing reminder editor. Provider-generated dates and claims may be wrong. Reminder drafts in conversations are not retained after the current response. Update and destructive AI tools are not available.
 
 Requesting an AI-memory suggestion sends the text explicitly entered by the user to the configured provider. Suggestions are treated as untrusted inferred drafts, not verified facts; they are not stored or approved for future AI use until the user acts. Model extraction may be inaccurate and heuristic sensitive warnings are incomplete.
+
+New conversation turns keep IDs of AI memories supplied to the model. When loading conversations, titles are resolved only through the authenticated owner's RLS-scoped AI-memory query. Deleted or inaccessible memories do not reveal their titles; older turns do not have this source history.
