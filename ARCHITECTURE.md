@@ -8,4 +8,4 @@ Quick Capture prepares one editable note or link in the browser and saves only a
 
 Users may explicitly save individual assistant answers. Managed history uses a Supabase authenticated client and owner-scoped RLS; device history is stored in the browser profile. This does not provide multi-turn conversational context or automated memory extraction.
 
-Managed multi-turn conversations are stored in RLS-protected PostgreSQL tables. The server loads at most eight recent exchanges, truncates each question/answer, and passes that context along with retrieved memories to the configured provider. Conversations are not available in device mode. No automated extraction into long-term AI memory occurs.
+Managed multi-turn conversations are stored in RLS-protected PostgreSQL tables. The server loads at most eight recent exchanges, truncates each question/answer, and passes that context along with retrieved memories to the configured provider. Device-mode conversations use a separate IndexedDB database and local keyword matching; they do not use a model or synchronize with managed accounts. No automated extraction into long-term AI memory occurs.

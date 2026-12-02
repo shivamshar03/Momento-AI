@@ -108,4 +108,4 @@ See [implementation progress](IMPLEMENTATION_PROGRESS.md) for the audited featur
 
 In Ask Memento, use **Save answer** to retain a response for later search, renaming or deletion. Managed accounts require `database/005_assistant_history.sql`; device mode stores saved answers in the browser. Saved answers do not currently form multi-turn AI conversation memory.
 
-Managed workspaces can create multi-turn conversations under Ask Memento after migration `006_conversations.sql`. Follow-up questions send up to eight previous exchanges to the configured AI provider. The existing saved-answer list is separate; device mode does not yet support multi-turn conversations.
+Managed workspaces can create multi-turn conversations under Ask Memento after migration `006_conversations.sql`. Follow-up questions send up to eight previous exchanges to the configured AI provider. The existing saved-answer list is separate. Device-mode conversations persist in the browser and use local keyword matching without an AI model.

@@ -1,0 +1,57 @@
+import { conversationQuestion, conversationSearch, conversationTitle, type Conversation, type ConversationTurn } from "../conversations";
+import { searchMemories, type Memory } from "../memory";
+
+type StoredConversation = Conversation & { turns: ConversationTurn[] };
+let opening: Promise<IDBDatabase> | undefined;
+function database() {
+  if (!opening) opening = new Promise((resolve, reject) => {
+    const request = indexedDB.open("memento-conversations-v1", 1);
+    request.onupgradeneeded = () => request.result.createObjectStore("conversations", { keyPath: "id" });
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => { opening = undefined; reject(request.error); };
+  });
+  return opening;
+}
+function read<T>(request: IDBRequest<T>): Promise<T> {
+  return new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+}
+function done(tx: IDBTransaction): Promise<void> {
+  return new Promise((resolve, reject) => { tx.oncomplete = () => resolve(); tx.onabort = () => reject(tx.error ?? new Error("Conversation storage failed.")); });
+}
+function summary({ id, title, created, updated }: StoredConversation): Conversation { return { id, title, created, updated }; }
+export async function deviceConversations(query = ""): Promise<Conversation[]> {
+  const term = conversationSearch.parse(query).toLocaleLowerCase(), db = await database();
+  const rows = await read<StoredConversation[]>(db.transaction("conversations").objectStore("conversations").getAll());
+  return rows.filter((row) => !term || [row.title, ...row.turns.flatMap((turn) => [turn.question, turn.answer])].some((value) => value.toLocaleLowerCase().includes(term))).sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, 100).map(summary);
+}
+export async function deviceCreateConversation(title: string): Promise<Conversation> {
+  const db = await database(), now = new Date().toISOString();
+  const row: StoredConversation = { id: crypto.randomUUID(), title: conversationTitle.parse(title), created: now, updated: now, turns: [] };
+  const tx = db.transaction("conversations", "readwrite"), complete = done(tx); tx.objectStore("conversations").add(row); await complete; return summary(row);
+}
+export async function deviceConversationTurns(id: string): Promise<ConversationTurn[]> {
+  const db = await database(), row = await read<StoredConversation | undefined>(db.transaction("conversations").objectStore("conversations").get(id));
+  if (!row) throw new Error("Conversation not found.");
+  return row.turns.slice(-200);
+}
+export async function deviceRenameConversation(id: string, title: string): Promise<Conversation> {
+  const valid = conversationTitle.parse(title), db = await database(), tx = db.transaction("conversations", "readwrite"), complete = done(tx), store = tx.objectStore("conversations");
+  const row = await read<StoredConversation | undefined>(store.get(id));
+  if (!row) { await complete; throw new Error("Conversation not found."); }
+  row.title = valid; row.updated = new Date().toISOString(); store.put(row); await complete; return summary(row);
+}
+export async function deviceDeleteConversation(id: string): Promise<void> {
+  const db = await database(), tx = db.transaction("conversations", "readwrite"), complete = done(tx); tx.objectStore("conversations").delete(id); await complete;
+}
+export async function deviceAddTurn(id: string, value: string, memories: Memory[]): Promise<ConversationTurn> {
+  const question = conversationQuestion.parse(value), db = await database(), tx = db.transaction("conversations", "readwrite"), complete = done(tx), store = tx.objectStore("conversations");
+  const row = await read<StoredConversation | undefined>(store.get(id));
+  if (!row) { await complete; throw new Error("Conversation not found."); }
+  let sources = searchMemories(memories, question).slice(0, 4);
+  // Device mode has no language model. Only fall back to the previous question when
+  // the new query has no keyword matches; do not claim semantic understanding.
+  if (!sources.length && row.turns.length) sources = searchMemories(memories, row.turns[row.turns.length - 1].question).slice(0, 4);
+  const answer = sources.length === 1 ? sources[0].content || sources[0].title : sources.length ? "Here are the closest matches in your workspace." : "I couldn’t find that in your memories. Try a name, place, or phrase you saved.";
+  const turn = { id: crypto.randomUUID(), question, answer, source_ids: sources.map((source) => source.id), created: new Date().toISOString() };
+  row.turns.push(turn); row.updated = turn.created; store.put(row); await complete; return turn;
+}
