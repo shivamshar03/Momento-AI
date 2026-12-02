@@ -13,3 +13,5 @@ Apply `database/008_conversation_search.sql` after 006 to enable paginated manag
 Apply `database/009_conversation_ai_sources.sql` after 006 and 007 before deploying the conversation-source UI. It is unverified in production; apply and validate all pending migrations in an isolated target project first.
 
 Apply `database/010_ai_memory_versions.sql` after 007 to enable AI-memory edit history. Earlier edits cannot be reconstructed. Production application and isolation remain unverified.
+
+If code is deployed before migration 008, conversation search uses a bounded legacy fallback and displays a notice. If migration 009 is missing, conversation turns remain available but AI-memory source IDs are not retained; new responses display a warning. Apply 008 and 009 and refresh the Supabase schema cache where needed. The fallback handles only specifically identified missing-object errors; it does not replace target-project migration and permission checks.

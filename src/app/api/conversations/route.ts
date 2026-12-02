@@ -2,22 +2,25 @@ import { z } from "zod";
 import { identity, HttpError } from "@/lib/server/auth";
 import { handle, protectMutation } from "@/lib/server/http";
 import { conversationTitle, conversationSearch, conversationSearchPattern } from "@/lib/conversations";
+import { missingConversationSearch, legacyPage } from "@/lib/schema-compat";
 export function GET(req: Request) {
   return handle(async () => {
     const { client, user } = await identity(req, "ai");
     const query = conversationSearch.parse(new URL(req.url).searchParams.get("q") || "");
     // Keep the original array API for clients that do not request a page.
     const params = new URL(req.url).searchParams;
+    let legacyPageNumber: number | undefined;
     if (params.has("page")) {
       const page = z.coerce.number().int().min(0).max(10000).parse(params.get("page"));
       const { data, error } = await client.rpc("memento_search_conversations", { p_query: query, p_offset: page * 20, p_limit: 21 });
-      if (error) throw new HttpError(503, "Conversation search is unavailable. Check workspace setup.");
-      return { items: data.slice(0, 20), nextPage: data.length > 20 ? page + 1 : null };
+      if (!error) return { items: data.slice(0, 20), nextPage: data.length > 20 ? page + 1 : null };
+      if (!missingConversationSearch(error)) throw new HttpError(503, "Conversation search is unavailable. Check workspace setup.");
+      legacyPageNumber = page;
     }
     if (!query) {
       const { data, error } = await client.from("ai_conversations").select("id,title,created,updated").eq("owner", user.id).order("updated", { ascending: false }).limit(100);
       if (error) throw new HttpError(503, "Conversations could not be loaded. Check workspace setup.");
-      return data;
+      return legacyPageNumber === undefined ? data : legacyPage(data, legacyPageNumber);
     }
     const pattern = conversationSearchPattern(query);
     const [titles, questions, answers] = await Promise.all([
@@ -33,7 +36,8 @@ export function GET(req: Request) {
       if (result.error) throw new HttpError(503, "Conversation search could not be completed.");
       matching = [...matching, ...result.data];
     }
-    return [...new Map(matching.map((row) => [row.id, row])).values()].sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, 100);
+    const rows = [...new Map(matching.map((row) => [row.id, row])).values()].sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, 100);
+    return legacyPageNumber === undefined ? rows : legacyPage(rows, legacyPageNumber);
   }, req);
 }
 export function POST(req: Request) {

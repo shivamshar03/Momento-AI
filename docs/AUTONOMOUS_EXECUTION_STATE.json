@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_1_intelligent_foundation",
-  "current_feature": "ai_memory_version_history",
+  "current_feature": "conversation_migration_compatibility",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -18,7 +18,8 @@
     "explicit_reviewed_ai_memory_suggestion",
     "conversation_approved_ai_memory_source_references",
     "explicit_conversation_exchange_to_memory_suggestion",
-    "managed_ai_memory_previous_versions"
+    "managed_ai_memory_previous_versions",
+    "conversation_008_009_migration_compatibility_fallback"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -45,10 +46,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "AI memory version history: focused PGlite history, RLS, read-only and deletion tests, typecheck and lint passed",
-  "latest_commit_sha": "119cec119944a409aad890f613204d8dd544cb97",
-  "latest_confirmed_pushed_commit_sha": "119cec119944a409aad890f613204d8dd544cb97",
-  "checkpoint_note": "Last verified pushed SHA before pending AI-memory history feature commit.",
+  "test_status": "full regression at 46edb10: typecheck, lint, 55 tests and build passed; migration compatibility: focused tests, typecheck and lint passed",
+  "latest_commit_sha": "46edb107f92c627c87dda1b947db6c34dde1727d",
+  "latest_confirmed_pushed_commit_sha": "46edb107f92c627c87dda1b947db6c34dde1727d",
+  "checkpoint_note": "Last verified pushed SHA before pending compatibility fix commit.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: not applied to production",
@@ -63,5 +64,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push AI-memory history; continue Phase 1 semantic retrieval and isolation verification, then remaining phases."
+  "next_executable_step": "Commit and push compatibility fix; continue Phase 1 semantic memory retrieval, provider integration tests and remaining roadmap."
 }
