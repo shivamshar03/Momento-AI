@@ -6,6 +6,7 @@ export function readPreferences(data: FormData) {
     compact: data.has("compact"),
     notificationDetails: data.has("notificationDetails"),
     aiMemoryEnabled: data.has("aiMemoryEnabled"),
+    aiMemorySemanticEnabled: data.has("aiMemorySemanticEnabled"),
     aiToolsEnabled: data.has("aiToolsEnabled"),
     snoozeMinutes: Number(data.get("snoozeMinutes")),
   });
@@ -53,6 +54,10 @@ export function PreferenceFields({
       {showAiMemoryConsent && <label className="check-option">
         <input type="checkbox" name="aiToolsEnabled" defaultChecked={preferences.aiToolsEnabled} />
         Allow AI search, due-reminder tools and unsaved reminder suggestions. Returned records may be sent to your provider; suggestions require your review and save.
+      </label>}
+      {showAiMemoryConsent && <label className="check-option">
+        <input type="checkbox" name="aiMemorySemanticEnabled" defaultChecked={preferences.aiMemorySemanticEnabled} />
+        Allow semantic AI-memory search: approved AI memories and questions may be sent to the administrator-configured embedding service. This can make up to 11 additional embedding requests per question and falls back to keyword matching if the service is unavailable.
       </label>}
       {showAiMemoryConsent && <label className="check-option">
         <input type="checkbox" name="aiMemoryEnabled" defaultChecked={preferences.aiMemoryEnabled} />

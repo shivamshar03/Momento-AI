@@ -17,3 +17,5 @@ Managed AI capture sends user-submitted text and browser time zone to the select
 An optional assistant tool round allows at most two read-only, schema-validated calls for workspace search or due reminders. The server supplies the authenticated owner, executes scoped queries, includes records as sources, and asks the provider for one final answer. Tools default off and do not expose writes or arbitrary database access.
 
 The assistant tool round may also return a validated unsaved reminder proposal when the account is writable. The existing editor performs the eventual user-approved save; the model never executes a write.
+
+AI-memory semantic matching is separately opt-in and computes bounded ephemeral vectors through the configured embedding service at request time; it is not an indexed or cached AI-memory vector store. Failures fall back to keyword matching.

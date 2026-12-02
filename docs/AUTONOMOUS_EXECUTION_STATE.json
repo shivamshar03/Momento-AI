@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_1_intelligent_foundation",
-  "current_feature": "local_migration_chain_and_isolation_tests",
+  "current_feature": "opt_in_semantic_ai_memory_recall",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -20,7 +20,8 @@
     "explicit_conversation_exchange_to_memory_suggestion",
     "managed_ai_memory_previous_versions",
     "conversation_008_009_migration_compatibility_fallback",
-    "pglite_migration_chain_and_two_user_isolation_regression"
+    "pglite_migration_chain_and_two_user_isolation_regression",
+    "opt_in_bounded_semantic_ai_memory_recall"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -32,7 +33,8 @@
     "memory_conflict_detection_heuristic_limited_to_loaded_records",
     "ai_memory_extraction_explicit_single_text_suggestion_only",
     "conversation_memory_extraction_requires_explicit_review_and_single_suggestion",
-    "ai_memory_history_read_only_no_restore"
+    "ai_memory_history_read_only_no_restore",
+    "ai_memory_semantic_recall_ephemeral_bounded_not_indexed"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -47,10 +49,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "migration-chain: focused PGlite test, typecheck and lint passed; full previous regression passed 55 tests and build at 46edb10",
-  "latest_commit_sha": "3c0a121c80ce09e434db750cc0b9f004c023454a",
-  "latest_confirmed_pushed_commit_sha": "3c0a121c80ce09e434db750cc0b9f004c023454a",
-  "checkpoint_note": "Last verified pushed SHA before pending integration-test commit.",
+  "test_status": "semantic memory recall: focused vector tests, typecheck and lint passed; live embedding provider not verified",
+  "latest_commit_sha": "9c5b32d9b7098bf788c8becc06354495310f0468",
+  "latest_confirmed_pushed_commit_sha": "9c5b32d9b7098bf788c8becc06354495310f0468",
+  "checkpoint_note": "Last verified pushed SHA before pending semantic recall feature commit.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: not applied to production",
@@ -65,5 +67,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push migration-chain test; continue Phase 1 semantic AI-memory retrieval and remaining roadmap with explicit embedding consent."
+  "next_executable_step": "Commit and push semantic recall; continue Phase 1 provider integration and confirmed write-tool coverage, then remaining roadmap."
 }

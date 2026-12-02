@@ -2,11 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
 import { readFile } from "node:fs/promises";
-import { aiMemoryInput, aiMemoryRequest, prepareMemorySuggestion, sensitiveMemoryWarnings, findMemoryConflicts, selectRelevantAiMemories } from "../src/lib/ai-memory";
+import { aiMemoryInput, aiMemoryRequest, prepareMemorySuggestion, rankSemanticAiMemories, sensitiveMemoryWarnings, findMemoryConflicts, selectRelevantAiMemories } from "../src/lib/ai-memory";
 import { preferencesSchema } from "../src/lib/account";
 
 test("AI memory consent defaults off and input requires provenance and explicit approval state", () => {
   assert.equal(preferencesSchema.parse({}).aiMemoryEnabled, false);
+  assert.equal(preferencesSchema.parse({}).aiMemorySemanticEnabled, false);
   const value = { title: "Color", content: "Blue", category: "Preference", provenance: "Entered by me", confidence: "verified", importance: 3, include_in_ai: false };
   assert.equal(aiMemoryInput.safeParse(value).success, true);
   assert.equal(aiMemoryInput.safeParse({ ...value, provenance: "" }).success, false);
@@ -80,4 +81,11 @@ test("model suggestions are unverified drafts and cannot grant consent", () => {
   assert.equal(draft.confidence, "inferred");
   assert.equal(draft.provenance, "AI suggestion from text supplied by me");
   assert.throws(() => prepareMemorySuggestion({ title: "", content: "", category: "", importance: 100 }));
+});
+
+
+test("semantic AI memory ranking ignores invalid vectors and returns closest matches", () => {
+  const items = [{ item: "close", vector: [1, 0] }, { item: "far", vector: [-1, 0] }, { item: "zero", vector: [0, 0] }, { item: "wrong size", vector: [1] }, { item: "second", vector: [0.8, 0.6] }];
+  assert.deepEqual(rankSemanticAiMemories([1, 0], items), ["close", "second"]);
+  assert.deepEqual(rankSemanticAiMemories([0, 0], items), []);
 });

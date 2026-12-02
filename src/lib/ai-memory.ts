@@ -53,3 +53,17 @@ export function prepareMemorySuggestion(value: unknown): AiMemoryInput {
   return { ...parsed, provenance: "AI suggestion from text supplied by me", confidence: "inferred", include_in_ai: false };
 }
 export type AiMemoryVersion = AiMemoryInput & { id: string; changed_at: string };
+
+/** Rank approved candidates by cosine similarity; vectors are never persisted here. */
+export function rankSemanticAiMemories<T>(query: number[], candidates: { item: T; vector: number[] }[]) {
+  const norm = (vector: number[]) => Math.sqrt(vector.reduce((sum, value) => sum + value * value, 0));
+  const queryNorm = norm(query);
+  if (!queryNorm || !Number.isFinite(queryNorm)) return [];
+  return candidates.flatMap(({ item, vector }) => {
+    if (vector.length !== query.length) return [];
+    const denominator = queryNorm * norm(vector);
+    if (!denominator || !Number.isFinite(denominator)) return [];
+    const score = vector.reduce((sum, value, index) => sum + value * query[index], 0) / denominator;
+    return Number.isFinite(score) && score >= 0.3 ? [{ item, score }] : [];
+  }).sort((a, b) => b.score - a.score).slice(0, 3).map(({ item }) => item);
+}

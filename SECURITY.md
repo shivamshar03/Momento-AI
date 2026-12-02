@@ -21,3 +21,5 @@ New conversation turns keep IDs of AI memories supplied to the model. When loadi
 A user may copy a conversation exchange into the memory-suggestion form. This does not transmit it until the user requests a suggestion; generated answers are explicitly labeled unverified and the input may be truncated. Users should remove sensitive or incorrect content before submitting or saving.
 
 AI-memory version history stores prior content even after edits and is visible to the same owner, but is never selected for AI retrieval. Deleting a memory cascades to its history. The history trigger runs as a restricted security-definer function; direct authenticated inserts into history are denied. Verify isolation in the target Supabase project before production use.
+
+Semantic matching of AI memories has a separate account-level opt-in. When enabled together with AI-memory access, up to ten individually approved memory texts and the question are sent to the administrator-configured embedding service for each recall. Vectors are not persisted by this code, but the external service may retain data under its own policies. This is separate from ordinary workspace embeddings.

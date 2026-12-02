@@ -8,7 +8,7 @@ import { unseal } from "./secrets";
 import { HttpError } from "./auth";
 import { boundedContext } from "../conversations";
 import type { Memory, Input } from "../memory";
-import { selectRelevantAiMemories } from "../ai-memory";
+import { selectRelevantAiMemories, rankSemanticAiMemories } from "../ai-memory";
 import { readOnlyToolDefinitions, reminderProposalDefinition } from "../ai-tool-schema";
 import { executeReadOnlyTool, prepareReminderProposal } from "./ai-tools";
 
@@ -80,7 +80,21 @@ export async function recall(
   const approved = key && account.preferences?.aiMemoryEnabled === true
     ? await db()`select id,title,content,category,provenance,confidence,importance from public.ai_memories where owner=${owner} and include_in_ai order by importance desc,updated desc limit 100`
     : [];
-  const aiMemories = selectRelevantAiMemories(approved as { id: string; title: string; content: string; category: string; provenance: string; confidence: string }[], question, mode === "brief");
+  type ApprovedAiMemory = { id: string; title: string; content: string; category: string; provenance: string; confidence: string };
+  const candidates = approved as ApprovedAiMemory[];
+  const lexicalAiMemories = selectRelevantAiMemories(candidates, question, mode === "brief");
+  let aiMemories = lexicalAiMemories;
+  // This opt-in is separate from sending memories to the chat provider. It sends
+  // at most ten already approved records to the configured embedding service.
+  if (mode === "recall" && key && account.preferences?.aiMemoryEnabled === true && account.preferences?.aiMemorySemanticEnabled === true && embeddingsEnabled() && candidates.length) {
+    const selected = candidates.slice(0, 10);
+    const vectors = await Promise.allSettled([embed(question), ...selected.map((item) => embed([item.title, item.content, item.category].join("\n")))]);
+    const query = vectors[0];
+    if (query.status === "fulfilled") {
+      const pairs = selected.flatMap((item, index) => { const vector = vectors[index + 1]; return vector.status === "fulfilled" ? [{ item, vector: vector.value }] : []; });
+      aiMemories = mergeSearchResults(lexicalAiMemories, rankSemanticAiMemories(query.value, pairs)).slice(0, 10);
+    }
+  }
   if (mode === "brief" && !key)
     throw new HttpError(
       409,
