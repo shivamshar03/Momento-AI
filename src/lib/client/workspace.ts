@@ -39,7 +39,7 @@ type State = {
   login: boolean;
   loading: boolean;
   load: (managed: boolean) => Promise<void>;
-  save: (input: Input, id?: string, file?: File) => Promise<void>;
+  save: (input: Input, id?: string, file?: File, expectedUpdated?: string) => Promise<void>;
   remove: (id: string) => Promise<void>;
 };
 let pendingLoad: Promise<void> | undefined;
@@ -118,7 +118,7 @@ export const useWorkspace = create<State>((set, get) => ({
     });
     return pendingLoad;
   },
-  async save(input, id, file) {
+  async save(input, id, file, expectedUpdated) {
     let item: Memory;
     if (get().managed) {
       const form = new FormData();
@@ -130,7 +130,7 @@ export const useWorkspace = create<State>((set, get) => ({
           ? { method: "POST", body: form }
           : {
               method: id ? "PATCH" : "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: { "Content-Type": "application/json", ...(expectedUpdated ? { "X-Memento-Updated": expectedUpdated } : {}) },
               body: JSON.stringify(input),
             },
       );
@@ -164,7 +164,7 @@ export async function ask(
 ) {
   const { items, managed } = useWorkspace.getState();
   if (managed)
-    return json<{ answer: string; sources: Memory[]; aiSources?: { id: string; title: string }[]; aiProposals?: Input[]; aiDeletionProposals?: { id: string; title: string; kind: string }[] }>("/api/assistant", {
+    return json<{ answer: string; sources: Memory[]; aiSources?: { id: string; title: string }[]; aiProposals?: Input[]; aiDeletionProposals?: { id: string; title: string; kind: string }[]; aiUpdateProposals?: { id: string; title: string; updated: string; draft: Input }[] }>("/api/assistant", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question, mode }),

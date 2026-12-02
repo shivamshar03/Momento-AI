@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_1_intelligent_foundation",
-  "current_feature": "ai_memory_management_server_pagination",
+  "current_feature": "assistant_record_update_proposals",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -24,7 +24,8 @@
     "opt_in_bounded_semantic_ai_memory_recall",
     "owner_scoped_ai_deletion_review_proposal",
     "opt_in_unsaved_conversation_memory_suggestions",
-    "managed_ai_memory_management_pagination"
+    "managed_ai_memory_management_pagination",
+    "owner_scoped_ai_update_review_with_stale_write_guard"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -39,7 +40,8 @@
     "ai_memory_history_read_only_no_restore",
     "ai_memory_semantic_recall_ephemeral_bounded_not_indexed",
     "ai_actions_reminder_and_deletion_review_only",
-    "automatic_memory_extraction_single_ephemeral_suggestion"
+    "automatic_memory_extraction_single_ephemeral_suggestion",
+    "ai_update_proposals_transient_millisecond_stale_guard"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -54,10 +56,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "full regression at ddc1afe: typecheck, lint, 60 tests and build passed; AI-memory pagination: focused migration-chain and compatibility tests, typecheck and lint passed",
-  "latest_commit_sha": "ddc1afe6cd603ef490974ea8ec91585077379802",
-  "latest_confirmed_pushed_commit_sha": "ddc1afe6cd603ef490974ea8ec91585077379802",
-  "checkpoint_note": "Last verified pushed SHA before pending AI-memory pagination feature commit.",
+  "test_status": "AI update proposals: focused validation, PGlite optimistic-check and isolation tests, typecheck and lint passed; live provider and browser flow unverified",
+  "latest_commit_sha": "1dcdc5d52a459ad15254af2e77b0c34643637e96",
+  "latest_confirmed_pushed_commit_sha": "1dcdc5d52a459ad15254af2e77b0c34643637e96",
+  "checkpoint_note": "Last verified pushed SHA before pending AI-update proposal feature commit.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: not applied to production",
@@ -73,5 +75,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push AI-memory pagination; continue Phase 1 provider and browser integration checks, then remaining roadmap."
+  "next_executable_step": "Commit and push AI update proposals; continue Phase 1 live-integration validation and remaining roadmap."
 }

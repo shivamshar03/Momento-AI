@@ -25,6 +25,10 @@ test("non-destructive migration chain preserves records and isolates two users",
     await db.exec("set role authenticated");
     assert.equal((await db.query<{title: string}>("select title from public.memories")).rows[0].title, "Existing record");
     await assert.rejects(db.query("insert into public.memories(owner,title,kind,collection) values($1,'Forbidden','Note','Personal')", [bob]));
+    const original = (await db.query<{ updated: string }>(`select to_char(updated at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as updated from public.memories where title='Existing record'`)).rows[0].updated;
+    const write = `update public.memories set content='Edited',updated=now()+interval '1 second' where owner=$1 and title='Existing record' and date_trunc('milliseconds',updated)=date_trunc('milliseconds',$2::timestamptz) returning id`;
+    assert.equal((await db.query(write, [alice, original])).rows.length, 1);
+    assert.equal((await db.query(write, [alice, original])).rows.length, 0);
     // A failing row in a multi-record INSERT cannot leave an earlier row behind.
     await assert.rejects(db.query("insert into public.memories(owner,title,kind,collection,due) values ($1,'Valid','Note','Personal',null),($1,'Invalid','Reminder','Personal',null)", [alice]));
     assert.equal((await db.query("select id from public.memories where title='Valid'")).rows.length, 0);

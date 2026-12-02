@@ -1,9 +1,9 @@
 import { z } from "zod";
-import type { Input } from "./memory";
+import type { Input, AiUpdateProposal } from "./memory";
 export const conversationTitle = z.string().trim().min(1).max(150);
 export const conversationQuestion = z.string().trim().min(1).max(600);
 export type Conversation = { id: string; title: string; created: string; updated: string };
-export type ConversationTurn = { id: string; question: string; answer: string; source_ids: string[]; created: string; ai_proposals?: Input[]; ai_deletion_proposals?: { id: string; title: string; kind: string }[]; ai_sources?: { id: string; title: string }[]; source_history_available?: boolean };
+export type ConversationTurn = { id: string; question: string; answer: string; source_ids: string[]; created: string; ai_proposals?: Input[]; ai_update_proposals?: AiUpdateProposal[]; ai_deletion_proposals?: { id: string; title: string; kind: string }[]; ai_sources?: { id: string; title: string }[]; source_history_available?: boolean };
 /** Keep context bounded and preserve complete question/answer pairs. */
 export function boundedContext<T extends { question: string; answer: string }>(turns: T[]) {
   return turns.slice(-8).map(({ question, answer }) => ({ question: question.slice(0, 600), answer: answer.slice(0, 2000) }));

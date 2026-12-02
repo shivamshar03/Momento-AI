@@ -21,6 +21,8 @@ export function PATCH(req: Request, ctx: Context) {
   return handle(async () => {
     protectMutation(req);
     const { user } = await identity(req, "writable");
+    const expectedHeader = req.headers.get("x-memento-updated");
+    const expected = expectedHeader ? z.string().datetime().parse(expectedHeader) : undefined;
     return saveMemory(
       user.id,
       inputSchema.parse(await req.json()),
@@ -28,6 +30,8 @@ export function PATCH(req: Request, ctx: Context) {
         .string()
         .uuid()
         .parse((await ctx.params).id),
+      undefined,
+      expected,
     );
   }, req);
 }

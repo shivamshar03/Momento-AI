@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { aiToolArguments } from "../src/lib/ai-tool-schema";
-import { executeReadOnlyTool, prepareReminderProposal, parseDeletionProposal } from "../src/lib/server/ai-tools";
+import { executeReadOnlyTool, prepareReminderProposal, parseDeletionProposal, parseUpdateProposal } from "../src/lib/server/ai-tools";
 import { preferencesSchema } from "../src/lib/account";
 
 test("AI read-only tools are opt-in and reject untrusted operations and owner overrides", async () => {
@@ -35,4 +35,14 @@ test("deletion proposals validate IDs and reject extra fields without performing
   assert.throws(() => parseDeletionProposal(JSON.stringify({ memory_id: "bad" })));
   assert.throws(() => parseDeletionProposal(JSON.stringify({ memory_id: id, owner: "other" })));
   assert.throws(() => parseDeletionProposal("not-json"));
+});
+
+
+test("update proposals require a source ID and valid, nonempty allowed changes", () => {
+  const id = "00000000-0000-4000-8000-000000000001";
+  assert.deepEqual(parseUpdateProposal(JSON.stringify({ memory_id: id, changes: { title: "New title" } })), { memory_id: id, changes: { title: "New title" } });
+  assert.throws(() => parseUpdateProposal(JSON.stringify({ memory_id: id, changes: {} })));
+  assert.throws(() => parseUpdateProposal(JSON.stringify({ memory_id: id, changes: { owner: "other" } })));
+  assert.throws(() => parseUpdateProposal(JSON.stringify({ memory_id: id, changes: { kind: "File" } })));
+  assert.throws(() => parseUpdateProposal(JSON.stringify({ memory_id: id, changes: { due: "tomorrow" } })));
 });

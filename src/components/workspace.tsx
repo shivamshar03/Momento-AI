@@ -26,6 +26,7 @@ import {
   type Kind,
   type Memory,
   type Input,
+  type AiUpdateProposal,
 } from "@/lib/memory";
 import { useWorkspace, ask, json } from "@/lib/client/workspace";
 import { signIn, signOut, requestPasswordReset } from "@/app/actions";
@@ -58,7 +59,7 @@ const descriptions: Record<string, string> = {
   "AI memories": "Manage what the assistant may remember.",
 };
 type Overlay =
-  | { type: "editor"; kind: Kind; item?: Memory; draft?: Input }
+  | { type: "editor"; kind: Kind; item?: Memory; draft?: Input; expectedUpdated?: string }
   | { type: "detail"; id: string }
   | { type: "search" | "notifications" | "settings" | "admin" | "capture" }
   | null;
@@ -103,6 +104,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
       sources: Memory[];
       aiSources?: { id: string; title: string }[];
       aiProposals?: Input[];
+      aiUpdateProposals?: AiUpdateProposal[];
       aiDeletionProposals?: { id: string; title: string; kind: string }[];
     } | null>(null);
   const [now, setNow] = useState<Date | null>(null),
@@ -212,6 +214,15 @@ export default function Workspace({ managed }: { managed: boolean }) {
   };
   const show = (id: string) => setOverlay({ type: "detail", id });
   const create = (kind: Kind = "Note") => setOverlay({ type: "editor", kind });
+  const reviewUpdate = (proposal: AiUpdateProposal) => {
+    const current = useWorkspace.getState().items.find((item) => item.id === proposal.id);
+    if (!current || current.updated !== proposal.updated) {
+      report("This record has changed or is unavailable. Refresh and request a new suggestion.");
+      void load(managed).catch((e) => report(message(e)));
+      return;
+    }
+    setOverlay({ type: "editor", kind: current.kind, item: current, draft: proposal.draft, expectedUpdated: proposal.updated });
+  };
   const toggle = async (m: Memory) => {
     try {
       await save({ ...m, done: !m.done }, m.id);
@@ -571,6 +582,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
                   <p aria-live="polite">
                     {asking ? "Searching memories…" : answer?.answer}
                   </p>
+                  {!!answer?.aiUpdateProposals?.length && access.writable && <div><p>Suggested changes are not saved. Review each record before saving.</p>{answer.aiUpdateProposals.map((proposal, index) => <Button key={index} variant="outline" onClick={() => reviewUpdate(proposal)}>Review update: {proposal.title}</Button>)}</div>}
                   {!!answer?.aiDeletionProposals?.length && access.writable && <div><p>Nothing has been deleted. Open each record to review it and confirm deletion.</p>{answer.aiDeletionProposals.map((proposal) => <Button key={proposal.id} variant="outline" onClick={() => show(proposal.id)}>Review deletion: {proposal.title}</Button>)}</div>}
                   {!!answer?.aiProposals?.length && access.writable && <div><p>Suggested reminders have not been saved. Review each date and detail before saving.</p>{answer.aiProposals.map((draft, index) => <Button key={index} variant="outline" onClick={() => setOverlay({ type: "editor", kind: "Reminder", draft })}>Review reminder: {draft.title}</Button>)}</div>}
                   {!!answer?.aiSources?.length && <p>Approved AI memories used: {answer.aiSources.map((item) => item.title).join(", ")}. <button className="text-link" onClick={() => go("AI memories")}>Manage AI memories</button></p>}
@@ -579,7 +591,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
                   )}
                 </div>
               )}
-              <Conversations managed={managed} writable={access.writable} autoSuggest={preferences.aiMemoryAutoSuggest} items={items} openMemory={show} reviewReminder={(draft) => setOverlay({ type: "editor", kind: "Reminder", draft })} openAiMemories={() => go("AI memories")} reviewDeletion={show} suggestMemory={(text) => { setMemorySuggestion(text); go("AI memories"); }} reviewMemory={(draft) => { setMemoryDraft(draft); go("AI memories"); }} />
+              <Conversations managed={managed} writable={access.writable} autoSuggest={preferences.aiMemoryAutoSuggest} items={items} openMemory={show} reviewReminder={(draft) => setOverlay({ type: "editor", kind: "Reminder", draft })} openAiMemories={() => go("AI memories")} reviewDeletion={show} reviewUpdate={reviewUpdate} suggestMemory={(text) => { setMemorySuggestion(text); go("AI memories"); }} reviewMemory={(draft) => { setMemoryDraft(draft); go("AI memories"); }} />
               <AssistantHistory managed={managed} writable={access.writable} current={answerSucceeded && answer && !asking && question && answer.answer ? { title: question.slice(0, 150), question, answer: answer.answer, source_ids: answer.sources.map((source) => source.id) } : null} open={(entry) => { setAnswerSucceeded(false); setQuestion(entry.question); setAnswer({ answer: entry.answer, sources: items.filter((item) => entry.source_ids.includes(item.id)) }); }} />
             </section>
           ) : (
@@ -629,6 +641,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
         <Editor
           item={overlay.item}
           draft={overlay.draft}
+          expectedUpdated={overlay.expectedUpdated}
           initialKind={overlay.kind}
           collection={
             collections.includes(view as Collection)

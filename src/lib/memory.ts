@@ -44,6 +44,7 @@ export type Memory = Input & {
   updated: string;
   filename: string | null;
 };
+export type AiUpdateProposal = { id: string; title: string; updated: string; draft: Input };
 export const searchSchema = z.object({
   question: z.string().trim().min(1).max(600),
 });

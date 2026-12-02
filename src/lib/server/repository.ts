@@ -115,16 +115,17 @@ export async function saveMemory(
   input: Input,
   id?: string,
   attachment?: { filename: string; objectKey: string },
+  expectedUpdated?: string,
 ) {
   return scoped(owner, async (tx) => {
     if (id) {
       const [row] = await tx
         .update(m)
         .set({ ...input, updated: new Date().toISOString() })
-        .where(and(eq(m.id, id), eq(m.owner, owner), eq(m.kind, input.kind)))
+        .where(and(eq(m.id, id), eq(m.owner, owner), eq(m.kind, input.kind), expectedUpdated ? sql`date_trunc('milliseconds', ${m.updated}) = date_trunc('milliseconds', ${expectedUpdated}::timestamptz)` : undefined))
         .returning(fields);
       if (!row)
-        throw new HttpError(404, "Memory not found or its type changed.");
+        throw new HttpError(expectedUpdated ? 409 : 404, expectedUpdated ? "This memory changed or is unavailable. Refresh before reviewing again." : "Memory not found or its type changed.");
       return row;
     }
     const [row] = await tx

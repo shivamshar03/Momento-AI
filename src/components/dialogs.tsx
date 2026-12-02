@@ -104,9 +104,11 @@ export function Editor({
   close,
   saved,
   draft,
+  expectedUpdated,
 }: {
   item?: Memory;
   draft?: Input;
+  expectedUpdated?: string;
   initialKind: Kind;
   collection: Collection;
   close: () => void;
@@ -122,22 +124,23 @@ export function Editor({
     formState: { isSubmitting },
   } = useForm<FormValues>({
     defaultValues: {
-      title: item?.title || draft?.title || "",
-      collection: item?.collection || draft?.collection || collection,
+      title: draft?.title ?? item?.title ?? "",
+      collection: draft?.collection ?? item?.collection ?? collection,
       kind: item?.kind || draft?.kind || initialKind,
-      content: item?.content || draft?.content || "",
-      url: item?.url || draft?.url || "",
-      due: localTime(item?.due),
+      content: draft?.content ?? item?.content ?? "",
+      url: draft?.url ?? item?.url ?? "",
+      due: localTime(draft?.due ?? item?.due),
     },
   });
   const kind = watch("kind");
+  const initialDue = draft?.due ?? item?.due;
   const submit = handleSubmit(async (v) => {
     setError("");
     try {
       const result = inputSchema.safeParse({
         ...v,
         due:
-          kind === "Reminder" && v.due ? new Date(v.due).toISOString() : null,
+          kind === "Reminder" && v.due ? (initialDue && v.due === localTime(initialDue) ? initialDue : new Date(v.due).toISOString()) : null,
         url: kind === "Link" ? v.url : "",
         done: item?.done ?? false,
         pinned: item?.pinned ?? false,
@@ -147,7 +150,7 @@ export function Editor({
         throw new Error("Attach a file to save this memory.");
       if (file && file.size > fileLimit)
         throw new Error("Choose a file under 4 MB.");
-      await save(result.data, item?.id, kind === "File" ? file : undefined);
+      await save(result.data, item?.id, kind === "File" ? file : undefined, expectedUpdated);
       saved();
     } catch (e) {
       setError(message(e));
@@ -167,6 +170,7 @@ export function Editor({
       }}
     >
       <form onSubmit={submit} className="editor">
+        {expectedUpdated && <p>These are suggested changes. Review every field and save only if they are correct.</p>}
         <div className="field-pair">
           <label>
             Type
