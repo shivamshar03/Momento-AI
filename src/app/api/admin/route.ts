@@ -51,9 +51,9 @@ export function PATCH(req: Request) {
       if (!rows.some((r) => r.owner === owner))
         throw new HttpError(404, "Account not found.");
       if ("preferences" in change) {
-        // Administrators cannot grant or revoke another account's AI-memory consent.
+        // Administrators cannot change an account's AI-memory or AI-tool consent.
         const previous = rows.find((r) => r.owner === owner)?.preferences;
-        const preferences = { ...change.preferences, aiMemoryEnabled: previous?.aiMemoryEnabled === true };
+        const preferences = { ...change.preferences, aiMemoryEnabled: previous?.aiMemoryEnabled === true, aiToolsEnabled: previous?.aiToolsEnabled === true };
         await tx`update memento_jobs.accounts set preferences=${tx.json(preferences)} where owner=${owner}`;
         return;
       }

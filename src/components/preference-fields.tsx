@@ -6,6 +6,7 @@ export function readPreferences(data: FormData) {
     compact: data.has("compact"),
     notificationDetails: data.has("notificationDetails"),
     aiMemoryEnabled: data.has("aiMemoryEnabled"),
+    aiToolsEnabled: data.has("aiToolsEnabled"),
     snoozeMinutes: Number(data.get("snoozeMinutes")),
   });
 }
@@ -49,6 +50,10 @@ export function PreferenceFields({
         <input type="number" name="snoozeMinutes" min={1} max={1440} required defaultValue={preferences.snoozeMinutes} />
         <small>Choose 1 to 1,440 minutes. Applies to new notifications and in-app snooze.</small>
       </label>
+      {showAiMemoryConsent && <label className="check-option">
+        <input type="checkbox" name="aiToolsEnabled" defaultChecked={preferences.aiToolsEnabled} />
+        Allow the AI assistant to use read-only search and due-reminder tools; returned records may be sent to your AI provider
+      </label>}
       {showAiMemoryConsent && <label className="check-option">
         <input type="checkbox" name="aiMemoryEnabled" defaultChecked={preferences.aiMemoryEnabled} />
         Allow explicitly approved AI memories in provider requests

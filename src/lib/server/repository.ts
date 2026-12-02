@@ -10,6 +10,7 @@ import {
   isNotNull,
   asc,
   notInArray,
+  lte,
 } from "drizzle-orm";
 import { memories as m } from "./schema";
 import { HttpError } from "./auth";
@@ -79,6 +80,9 @@ export const inbox = (owner: string) =>
       .where(and(eq(m.owner, owner), eq(m.done, false), isNotNull(m.delivered)))
       .orderBy(desc(m.delivered)),
   );
+export const dueReminders = (owner: string) => scoped(owner, (tx) =>
+  tx.select(fields).from(m).where(and(eq(m.owner, owner), eq(m.kind, "Reminder"), eq(m.done, false), lte(m.due, new Date().toISOString()))).orderBy(asc(m.due), asc(m.id)).limit(10),
+);
 export const closest = (owner: string, vector: number[], filter: SearchFilter = {}) =>
   scoped(owner, (tx) =>
     tx
