@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
 import { readFile } from "node:fs/promises";
-import { aiMemoryInput, aiMemoryRequest, sensitiveMemoryWarnings, findMemoryConflicts, selectRelevantAiMemories } from "../src/lib/ai-memory";
+import { aiMemoryInput, aiMemoryRequest, prepareMemorySuggestion, sensitiveMemoryWarnings, findMemoryConflicts, selectRelevantAiMemories } from "../src/lib/ai-memory";
 import { preferencesSchema } from "../src/lib/account";
 
 test("AI memory consent defaults off and input requires provenance and explicit approval state", () => {
@@ -60,4 +60,13 @@ test("AI memory warnings identify exact content duplicates and same-title differ
   assert.deepEqual(found.possibleConflicts.map((item) => item.id), ["c"]);
   assert.deepEqual(findMemoryConflicts({ title: "Favorite color", content: "Blue" }, existing, "a").duplicates.map((item) => item.id), ["b"]);
   assert.equal(findMemoryConflicts({ title: "", content: "Blue" }, existing).duplicates.length, 0);
+});
+
+
+test("model suggestions are unverified drafts and cannot grant consent", () => {
+  const draft = prepareMemorySuggestion({ title: "Preference", content: "Likes tea", category: "Personal", importance: 3, include_in_ai: true, confidence: "verified" });
+  assert.equal(draft.include_in_ai, false);
+  assert.equal(draft.confidence, "inferred");
+  assert.equal(draft.provenance, "AI suggestion from text supplied by me");
+  assert.throws(() => prepareMemorySuggestion({ title: "", content: "", category: "", importance: 100 }));
 });

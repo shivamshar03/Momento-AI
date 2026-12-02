@@ -45,3 +45,10 @@ export function findMemoryConflicts<T extends { id: string; title: string; conte
     possibleConflicts: others.filter((item) => normalize(item.title) === title && normalize(item.content) !== content),
   };
 }
+
+/** Treat model output as unverified and never allow it to grant provider consent. */
+export const memorySuggestionOutput = z.object({ title: z.string().trim().min(1).max(150), content: z.string().trim().min(1).max(4000), category: z.string().trim().min(1).max(80), importance: z.number().int().min(1).max(5) });
+export function prepareMemorySuggestion(value: unknown): AiMemoryInput {
+  const parsed = memorySuggestionOutput.parse(value);
+  return { ...parsed, provenance: "AI suggestion from text supplied by me", confidence: "inferred", include_in_ai: false };
+}
