@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { searchRequestSchema } from "../src/lib/memory";
 import { mergeSearchResults } from "../src/lib/search";
 import { PGlite } from "@electric-sql/pglite";
 import { readFile } from "node:fs/promises";
@@ -21,4 +22,11 @@ test("search index migration works with existing records and filters owners", as
     assert.deepEqual(result.rows, [{ title: "Passport" }]);
     assert.equal((await db.query("select * from public.memories")).rows.length, 2);
   } finally { await db.close(); }
+});
+
+
+test("search metadata filters reject unsupported kinds and collections", () => {
+  assert.equal(searchRequestSchema.safeParse({ question: "passport", kind: "File", collection: "Personal" }).success, true);
+  assert.equal(searchRequestSchema.safeParse({ question: "passport", kind: "Private" }).success, false);
+  assert.equal(searchRequestSchema.safeParse({ question: "passport", collection: "Unknown" }).success, false);
 });

@@ -423,7 +423,10 @@ export function SearchDialog({
   const [q, setQ] = useState(""),
     [remote, setRemote] = useState<Memory[]>([]),
     [error, setError] = useState(""),
-    [loading, setLoading] = useState(false);
+    [loading, setLoading] = useState(false),
+    [kindFilter, setKindFilter] = useState(""),
+    [collectionFilter, setCollectionFilter] = useState(""),
+    [visible, setVisible] = useState(20);
   useEffect(() => {
     if (!q.trim() || !managed) return;
     const controller = new AbortController();
@@ -431,11 +434,11 @@ export function SearchDialog({
     setError("");
     const timer = setTimeout(async () => {
       try {
-        setRemote(
-          await json<Memory[]>("/api/search?q=" + encodeURIComponent(q), {
-            signal: controller.signal,
-          }),
-        );
+        const params = new URLSearchParams({ q });
+        if (kindFilter) params.set("kind", kindFilter);
+        if (collectionFilter) params.set("collection", collectionFilter);
+        const results = await json<Memory[]>("/api/search?" + params, { signal: controller.signal });
+        if (!controller.signal.aborted) setRemote(results);
       } catch (e) {
         if (!controller.signal.aborted) setError(message(e));
       } finally {
@@ -446,7 +449,7 @@ export function SearchDialog({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [q, managed]);
+  }, [q, managed, kindFilter, collectionFilter]);
   const found =
     managed && q.trim()
       ? remote
@@ -454,6 +457,7 @@ export function SearchDialog({
           [...items].sort((a, b) => b.updated.localeCompare(a.updated)),
           q,
         );
+  const filtered = found.filter((item) => (!kindFilter || item.kind === kindFilter) && (!collectionFilter || item.collection === collectionFilter));
   return (
     <Dialog title="Search workspace" close={close}>
       <div className="search-field">
@@ -464,6 +468,7 @@ export function SearchDialog({
           maxLength={600}
           onChange={(e) => {
             setQ(e.target.value);
+            setVisible(20);
             setRemote([]);
             setError("");
             setLoading(managed && Boolean(e.target.value.trim()));
@@ -471,18 +476,22 @@ export function SearchDialog({
           placeholder="Search memories and reminders…"
         />
       </div>
+      <div className="editor field-pair">
+        <label>Type<select value={kindFilter} onChange={(event) => { setKindFilter(event.target.value); setRemote([]); setVisible(20); if (managed && q.trim()) setLoading(true); }}><option value="">All types</option>{kinds.map((kind) => <option key={kind} value={kind}>{kind}</option>)}</select></label>
+        <label>Collection<select value={collectionFilter} onChange={(event) => { setCollectionFilter(event.target.value); setRemote([]); setVisible(20); if (managed && q.trim()) setLoading(true); }}><option value="">All collections</option>{collections.map((collection) => <option key={collection} value={collection}>{collection}</option>)}</select></label>
+      </div>
       <div className="search-results">
         {error && <p className="error">{error}</p>}
         {loading && q ? (
           <p>Searching…</p>
-        ) : found.length ? (
-          found.slice(0, 30).map((m) => (
+        ) : filtered.length ? (
+          filtered.slice(0, visible).map((m) => (
             <button key={m.id} onClick={() => select(m.id)}>
               <MemoryIcon kind={m.kind} />
               <span>
                 <strong>{m.title}</strong>
                 <small>
-                  {m.kind} · {m.collection}
+                  {m.kind} · {m.collection} · Updated {new Date(m.updated).toLocaleDateString()}
                 </small>
               </span>
             </button>
@@ -491,6 +500,8 @@ export function SearchDialog({
           <p>No memories match your search.</p>
         )}
       </div>
+      {filtered.length > visible && <Button variant="outline" onClick={() => setVisible(visible + 20)}>Show more results</Button>}
+      {managed && q.trim() && <small>Results are limited to the highest-ranked matches.</small>}
     </Dialog>
   );
 }

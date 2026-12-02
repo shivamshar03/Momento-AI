@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { closest, listMemories, searchLexical } from "./repository";
+import { closest, listMemories, searchLexical, type SearchFilter } from "./repository";
 import { mergeSearchResults } from "../search";
 import { db } from "./db";
 import { providerBase } from "./providers";
@@ -33,13 +33,13 @@ export async function embed(text: string) {
     .length(1536)
     .parse((await res.json()).data?.[0]?.embedding);
 }
-export async function retrieve(owner: string, q: string) {
-  const lexical = await searchLexical(owner, q);
+export async function retrieve(owner: string, q: string, filter: SearchFilter = {}) {
+  const lexical = await searchLexical(owner, q, filter);
   if (!embeddingsEnabled()) return lexical;
   // An unavailable embedding service must not take keyword search offline.
   let vector: number[];
   try { vector = await embed(q); } catch { return lexical; }
-  return mergeSearchResults(lexical, await closest(owner, vector));
+  return mergeSearchResults(lexical, await closest(owner, vector, filter));
 }
 export async function recall(
   owner: string,

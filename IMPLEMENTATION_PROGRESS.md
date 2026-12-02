@@ -30,7 +30,7 @@ This repository is one Next.js App Router application. Managed workspaces use Su
 
 **Migration:** apply `database/004_search.sql` to the same Supabase database after 001 and 003. Search works without the index but can be slower. No data is deleted. No new environment variables or Vercel changes. Optional semantic search still requires `EMBEDDING_URL`, `EMBEDDING_API_KEY`, `EMBEDDING_MODEL`, a compatible 1,536-dimensional model, and the existing indexing worker. Saved text is sent to the configured embedding provider when indexing is enabled.
 
-**Limits:** PostgreSQL `simple` full-text search matches lexemes rather than arbitrary substrings; semantic results are limited to the five nearest indexed records and need successful embedding generation. File contents are not extracted. External provider availability and actual Supabase RLS/deployment cannot be verified by local tests alone. Device mode remains local keyword search. Search still lacks metadata filters and result pagination. Quick capture currently supports a single note or link only; it does not extract dates, classify sensitive information, or use AI.
+**Limits:** PostgreSQL `simple` full-text search matches lexemes rather than arbitrary substrings; semantic results are limited to the five nearest indexed records and need successful embedding generation. File contents are not extracted. External provider availability and actual Supabase RLS/deployment cannot be verified by local tests alone. Device mode remains local keyword search. Search includes kind and collection filters and incremental display, but still lacks server-side pagination. Quick capture currently supports a single note or link only; it does not extract dates, classify sensitive information, or use AI.
 
 **Validation:** typecheck, lint, 36 automated tests (including index migration and hybrid ranking), and production build were run locally. The migration and queries were exercised with PGlite; production Supabase and external services were not tested.
 
@@ -43,3 +43,7 @@ Reviewed the previous foundation work and added a preview-first, local single-re
 ### Saved assistant answers — Phase 1 increment
 
 Users can explicitly save a single assistant question and answer, search the latest 100 saved entries, reopen, rename, and delete them. Managed mode uses owner-scoped RLS in `005_assistant_history.sql`; device mode stores entries in the browser. Saving is opt-in. Saved answers do not supply conversation context, do not extract memories, and are not a persistent multi-turn conversation system. References are stored as record IDs and resolve only while the underlying records remain available. Answers and questions can contain sensitive information; users choose whether to save them. Production migration has not been applied or verified. No new environment variables, Vercel settings or external service are required.
+
+### Search metadata filters — Phase 1 increment
+
+Workspace search now supports type and collection filters applied to managed full-text and vector retrieval before candidate limits, with matching local filtering, update dates and incremental result display. Managed results remain bounded to 50 lexical and 5 semantic candidates, so Show more is not server-side pagination. No new migration or configuration is required.

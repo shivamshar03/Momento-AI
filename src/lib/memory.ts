@@ -47,6 +47,7 @@ export type Memory = Input & {
 export const searchSchema = z.object({
   question: z.string().trim().min(1).max(600),
 });
+export const searchRequestSchema = searchSchema.extend({ kind: z.enum(kinds).optional(), collection: z.enum(collections).optional() });
 const skip = new Set(
   "a an the i my me you to in is are what where was did of for about and it do put saved find have can tell left keep show".split(
     " ",

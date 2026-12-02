@@ -12,7 +12,8 @@ import {
 } from "drizzle-orm";
 import { memories as m } from "./schema";
 import { HttpError } from "./auth";
-import type { Input } from "../memory";
+import type { Input, Kind, Collection } from "../memory";
+export type SearchFilter = { kind?: Kind; collection?: Collection };
 
 let connection: ReturnType<typeof drizzle> | undefined;
 function database() {
@@ -57,7 +58,7 @@ export const listMemories = (owner: string) =>
   );
 // Bound the lexical candidate set in PostgreSQL; RLS and the explicit owner
 // predicate both apply. The expression matches database/004_search.sql.
-export const searchLexical = (owner: string, query: string) =>
+export const searchLexical = (owner: string, query: string, filter: SearchFilter = {}) =>
   scoped(owner, (tx) => {
     const document = sql`to_tsvector('simple', coalesce(${m.title}, '') || ' ' || coalesce(${m.content}, '') || ' ' || coalesce(${m.collection}, '') || ' ' || coalesce(${m.url}, '') || ' ' || coalesce(${m.filename}, ''))`;
     // OR terms preserve useful matches for natural-language questions.
@@ -65,7 +66,7 @@ export const searchLexical = (owner: string, query: string) =>
     const search = words.join(" OR ");
     const terms = sql`websearch_to_tsquery('simple', ${search})`;
     return tx.select(fields).from(m)
-      .where(and(eq(m.owner, owner), sql`${document} @@ ${terms}`))
+      .where(and(eq(m.owner, owner), filter.kind ? eq(m.kind, filter.kind) : undefined, filter.collection ? eq(m.collection, filter.collection) : undefined, sql`${document} @@ ${terms}`))
       .orderBy(desc(sql`ts_rank_cd(${document}, ${terms})`), desc(m.updated))
       .limit(50);
   });
@@ -77,7 +78,7 @@ export const inbox = (owner: string) =>
       .where(and(eq(m.owner, owner), eq(m.done, false), isNotNull(m.delivered)))
       .orderBy(desc(m.delivered)),
   );
-export const closest = (owner: string, vector: number[]) =>
+export const closest = (owner: string, vector: number[], filter: SearchFilter = {}) =>
   scoped(owner, (tx) =>
     tx
       .select(fields)
@@ -85,6 +86,8 @@ export const closest = (owner: string, vector: number[]) =>
       .where(
         and(
           eq(m.owner, owner),
+          filter.kind ? eq(m.kind, filter.kind) : undefined,
+          filter.collection ? eq(m.collection, filter.collection) : undefined,
           isNotNull(m.embedding),
           sql`${cosineDistance(m.embedding, vector)} < 0.7`,
         ),
