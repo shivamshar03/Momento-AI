@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
 import { readFile } from "node:fs/promises";
-import { aiMemoryInput, aiMemoryRequest, sensitiveMemoryWarnings, selectRelevantAiMemories } from "../src/lib/ai-memory";
+import { aiMemoryInput, aiMemoryRequest, sensitiveMemoryWarnings, findMemoryConflicts, selectRelevantAiMemories } from "../src/lib/ai-memory";
 import { preferencesSchema } from "../src/lib/account";
 
 test("AI memory consent defaults off and input requires provenance and explicit approval state", () => {
@@ -50,4 +50,14 @@ test("sensitive pattern warnings require explicit review before AI approval", ()
   assert.equal(aiMemoryRequest.safeParse({ ...memory, sensitive_acknowledged: true }).success, true);
   assert.equal(aiMemoryRequest.safeParse({ ...memory, include_in_ai: false }).success, true);
   assert.deepEqual(sensitiveMemoryWarnings({ ...memory, content: "Favorite color is blue" }), []);
+});
+
+
+test("AI memory warnings identify exact content duplicates and same-title differences", () => {
+  const existing = [ { id: "a", title: "Favorite Color", content: "Blue" }, { id: "b", title: "Other", content: "blue" }, { id: "c", title: "favorite color", content: "Green" } ];
+  const found = findMemoryConflicts({ title: " Favorite color ", content: "BLUE" }, existing);
+  assert.deepEqual(found.duplicates.map((item) => item.id), ["a", "b"]);
+  assert.deepEqual(found.possibleConflicts.map((item) => item.id), ["c"]);
+  assert.deepEqual(findMemoryConflicts({ title: "Favorite color", content: "Blue" }, existing, "a").duplicates.map((item) => item.id), ["b"]);
+  assert.equal(findMemoryConflicts({ title: "", content: "Blue" }, existing).duplicates.length, 0);
 });

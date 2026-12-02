@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_1_intelligent_foundation",
-  "current_feature": "opt_in_read_only_ai_tools",
+  "current_feature": "ai_memory_duplicate_conflict_warnings",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -12,7 +12,8 @@
     "managed_ai_capture_preview_and_atomic_confirmation",
     "managed_workspace_search_database_pagination",
     "managed_conversation_search_database_pagination",
-    "validated_read_only_ai_search_and_due_tools"
+    "validated_read_only_ai_search_and_due_tools",
+    "ai_memory_exact_duplicate_and_same_title_warnings"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -20,7 +21,8 @@
     "workspace_search_offset_pagination_conversation_search_still_bounded",
     "multi_turn_conversations_managed_bounded_device_keyword_only",
     "manual_managed_ai_memories_consent_provenance_heuristic_sensitive_review_no_auto_extraction",
-    "ai_tools_read_only_only_no_write_actions"
+    "ai_tools_read_only_only_no_write_actions",
+    "memory_conflict_detection_heuristic_limited_to_loaded_records"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -35,10 +37,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "AI tools: focused validation and owner-injection tests, typecheck and lint passed; live provider and Supabase isolation unverified",
-  "latest_commit_sha": "bce32ec98f277a6138bc13f94617d5b666c0c671",
-  "latest_confirmed_pushed_commit_sha": "bce32ec98f277a6138bc13f94617d5b666c0c671",
-  "checkpoint_note": "Last verified pushed SHA before the pending read-only tool feature commit.",
+  "test_status": "AI memory warnings: focused tests, typecheck and lint passed; broader provider and live Supabase verification remains outstanding",
+  "latest_commit_sha": "52788b46d037eb45be672d741cdb19a24812b905",
+  "latest_confirmed_pushed_commit_sha": "52788b46d037eb45be672d741cdb19a24812b905",
+  "checkpoint_note": "Last verified pushed SHA before pending AI-memory warnings commit.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: not applied to production",
@@ -51,5 +53,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push read-only tools; implement safe confirmed write tools and complete remaining Phase 1 isolation and consent features."
+  "next_executable_step": "Commit and push AI-memory warnings; implement remaining Phase 1 confirmed write tools, automated extraction and isolation tests."
 }

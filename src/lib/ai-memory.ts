@@ -33,3 +33,15 @@ export const aiMemoryRequest = aiMemoryInput.extend({ sensitive_acknowledged: z.
   if (value.include_in_ai && sensitiveMemoryWarnings(value).length && !value.sensitive_acknowledged)
     context.addIssue({ code: "custom", path: ["sensitive_acknowledged"], message: "Review the sensitive-information warning before approving this memory for AI." });
 });
+
+/** Surface exact duplicates and same-title differences without deciding which is true. */
+export function findMemoryConflicts<T extends { id: string; title: string; content: string }>(candidate: { title: string; content: string }, existing: T[], excludeId?: string) {
+  const normalize = (value: string) => value.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase();
+  const title = normalize(candidate.title), content = normalize(candidate.content);
+  if (!title || !content) return { duplicates: [] as T[], possibleConflicts: [] as T[] };
+  const others = existing.filter((item) => item.id !== excludeId);
+  return {
+    duplicates: others.filter((item) => normalize(item.content) === content),
+    possibleConflicts: others.filter((item) => normalize(item.title) === title && normalize(item.content) !== content),
+  };
+}

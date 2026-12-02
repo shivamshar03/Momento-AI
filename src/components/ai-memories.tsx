@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
 import { json } from "@/lib/client/workspace";
-import { aiMemoryRequest, sensitiveMemoryWarnings, type AiMemory } from "@/lib/ai-memory";
+import { aiMemoryRequest, sensitiveMemoryWarnings, findMemoryConflicts, type AiMemory } from "@/lib/ai-memory";
 import { Button } from "./ui/button";
 import { message } from "./dialogs";
 
@@ -18,6 +18,7 @@ export function AiMemories({ writable }: { writable: boolean }) {
       setItems([saved, ...items.filter((item) => item.id !== saved.id)]); setEditing(null); setCreating(false); setStatus("Memory saved.");
     });
   }
+  const matches = findMemoryConflicts(preview, items, editing?.id);
   const found = items.filter((item) => [item.title, item.content, item.category, item.provenance].some((field) => field.toLowerCase().includes(query.toLowerCase())));
   return <section className="list-panel" style={{ padding: 20 }}><h2>AI memory management</h2><p>Add memories yourself. Nothing is automatically extracted. AI access requires both the workspace preference and approval on each memory. Avoid sharing sensitive information unless you intend to send it to your AI provider.</p>
     {status && <p role="status">{status}</p>}
@@ -30,6 +31,11 @@ export function AiMemories({ writable }: { writable: boolean }) {
       <label>Confidence<select name="confidence" defaultValue={editing?.confidence || "uncertain"}><option value="verified">Verified by me</option><option value="inferred">Inferred</option><option value="uncertain">Uncertain</option></select></label>
       <label>Importance (1–5)<input name="importance" type="number" min={1} max={5} required defaultValue={editing?.importance || 3} /></label>
       <label className="check-option"><input name="include_in_ai" type="checkbox" defaultChecked={editing?.include_in_ai || false} /> I approve sending this memory to my AI provider when AI memory is enabled.</label>
+      {(matches.duplicates.length > 0 || matches.possibleConflicts.length > 0) && <div role="status">
+        {matches.duplicates.length > 0 && <p>Possible duplicate content: {matches.duplicates.map((item) => item.title).join(", ")}.</p>}
+        {matches.possibleConflicts.length > 0 && <p>Same title with different content: {matches.possibleConflicts.map((item) => item.title).join(", ")}. Review before saving; both versions can be kept.</p>}
+        <small>These checks only cover the loaded memories and may miss related or conflicting information.</small>
+      </div>}
       {approved && sensitiveMemoryWarnings(preview).length > 0 && <div><p role="alert">This memory may contain {sensitiveMemoryWarnings(preview).join(", ")}. These checks do not identify every kind of sensitive information. Review all content before sharing it.</p><label className="check-option"><input type="checkbox" name="sensitive_acknowledged" required /> I reviewed the sensitive information and explicitly approve sending it to my AI provider.</label></div>}
       <footer><Button type="button" variant="outline" disabled={busy} onClick={() => { setCreating(false); setEditing(null); }}>Cancel</Button><Button disabled={busy}>Save memory</Button></footer>
     </form>}
