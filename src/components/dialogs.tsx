@@ -21,9 +21,11 @@ import {
   type Collection,
   type Kind,
   type Memory,
+  type Input,
 } from "@/lib/memory";
 import { useWorkspace, download, json } from "@/lib/client/workspace";
 import { Button } from "./ui/button";
+import { prepareCapture } from "@/lib/capture";
 import { dueLabel, MemoryIcon, Tag } from "./visuals";
 export const message = (e: unknown) =>
   e instanceof Error ? e.message : "Something went wrong. Please try again.";
@@ -100,8 +102,10 @@ export function Editor({
   collection,
   close,
   saved,
+  draft,
 }: {
   item?: Memory;
+  draft?: Input;
   initialKind: Kind;
   collection: Collection;
   close: () => void;
@@ -117,11 +121,11 @@ export function Editor({
     formState: { isSubmitting },
   } = useForm<FormValues>({
     defaultValues: {
-      title: item?.title || "",
-      collection: item?.collection || collection,
-      kind: item?.kind || initialKind,
-      content: item?.content || "",
-      url: item?.url || "",
+      title: item?.title || draft?.title || "",
+      collection: item?.collection || draft?.collection || collection,
+      kind: item?.kind || draft?.kind || initialKind,
+      content: item?.content || draft?.content || "",
+      url: item?.url || draft?.url || "",
       due: localTime(item?.due),
     },
   });
@@ -260,6 +264,24 @@ export function Editor({
       </form>
     </Dialog>
   );
+}
+export function QuickCapture({ collection, close, review }: { collection: Collection; close: () => void; review: (draft: Input) => void }) {
+  const [text, setText] = useState("");
+  const [error, setError] = useState("");
+  return <Dialog title="Quick capture" close={close}>
+    <form className="editor" onSubmit={(event) => {
+      event.preventDefault();
+      try { review(prepareCapture(text, collection)); }
+      catch (e) { setError(message(e)); }
+    }}>
+      <p>Paste or type a note or link. Review and edit it before saving.</p>
+      <label>What would you like to remember?
+        <textarea autoFocus required maxLength={24000} rows={6} value={text} onChange={(event) => setText(event.target.value)} />
+      </label>
+      {error && <p role="alert" className="error">{error}</p>}
+      <footer><Button type="button" variant="outline" onClick={close}>Cancel</Button><Button>Review draft</Button></footer>
+    </form>
+  </Dialog>;
 }
 export function Detail({
   id,
@@ -440,7 +462,12 @@ export function SearchDialog({
           autoFocus
           value={q}
           maxLength={600}
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setRemote([]);
+            setError("");
+            setLoading(managed && Boolean(e.target.value.trim()));
+          }}
           placeholder="Search memories and reminders…"
         />
       </div>

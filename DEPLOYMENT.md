@@ -1,0 +1,3 @@
+# Deployment
+
+Follow README.md and docs/CONFIGURATION.md for the complete Supabase, Vault, Cron, Vercel and provider setup. Apply `database/004_search.sql` after 001 and 003 to index full-text searches; no new variables or hosting configuration are needed for this increment. Semantic search needs the existing optional embedding configuration and active indexing worker. Run typecheck, lint, tests and production build locally; after deployment verify two-account isolation, indexing and search, scheduled reminders, and attachment permissions on an isolated environment before production rollout. No live deployment verification is implied by local tests.

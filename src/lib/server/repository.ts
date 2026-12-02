@@ -55,6 +55,20 @@ export const listMemories = (owner: string) =>
       .where(eq(m.owner, owner))
       .orderBy(desc(m.updated)),
   );
+// Bound the lexical candidate set in PostgreSQL; RLS and the explicit owner
+// predicate both apply. The expression matches database/004_search.sql.
+export const searchLexical = (owner: string, query: string) =>
+  scoped(owner, (tx) => {
+    const document = sql`to_tsvector('simple', coalesce(${m.title}, '') || ' ' || coalesce(${m.content}, '') || ' ' || coalesce(${m.collection}, '') || ' ' || coalesce(${m.url}, '') || ' ' || coalesce(${m.filename}, ''))`;
+    // OR terms preserve useful matches for natural-language questions.
+    const words = query.match(/[\p{L}\p{N}]+/gu)?.slice(0, 30) || [];
+    const search = words.join(" OR ");
+    const terms = sql`websearch_to_tsquery('simple', ${search})`;
+    return tx.select(fields).from(m)
+      .where(and(eq(m.owner, owner), sql`${document} @@ ${terms}`))
+      .orderBy(desc(sql`ts_rank_cd(${document}, ${terms})`), desc(m.updated))
+      .limit(50);
+  });
 export const inbox = (owner: string) =>
   scoped(owner, (tx) =>
     tx

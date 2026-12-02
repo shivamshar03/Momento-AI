@@ -1,0 +1,41 @@
+# Implementation progress
+
+## Audit and gap analysis — 3 December 2026
+
+This repository is one Next.js App Router application. Managed workspaces use Supabase Auth, PostgreSQL RLS, private Storage, a leased job queue and optional pgvector embeddings. Device workspaces use IndexedDB and local keyword search. The assistant answers from retrieved records and returns sources. Credentials for configured providers are encrypted server-side. Reminder delivery uses Supabase Cron and pg_net to invoke the protected Next.js worker; there is no Vercel cron entry. Existing data and the Memento UI name remain unchanged.
+
+| Area | Existing state | Main gaps |
+| --- | --- | --- |
+| Memory and AI | Notes, items, links, files, reminders; searchable, editable, deletable; retrieval-based answers with sources | Persistent conversations, extraction, consent, source/importance and conflict metadata; verified vs inferred labels |
+| Capture | Structured editor, file attachment, existing create button | Natural-language extraction, confirmation of multiple changes, voice, clipboard and image understanding |
+| Search | pgvector jobs and configurable embeddings, local search; database full-text search added in this increment | Metadata filters, relevance explanation, document OCR and coverage of future modules, full pagination and keyword substring matching |
+| Personal management | Item notes and reminders | People, inventory history, finance, lending, goals, habits, subscriptions and calendar |
+| Productivity and intelligence | Due reminders, notification actions, brief assistant response | Recurrence, tasks, reports, knowledge graph, timeline and historical versions |
+| Security and platform | Auth, RLS on memories, private attachments, per-account feature flags and server-side encrypted provider secrets; installable PWA and push | Private vault, step-up auth, offline shell, security audit, comprehensive isolation and performance testing |
+| Integrations | Gmail app-password delivery; configurable OpenAI-compatible model providers | OAuth calendar/drive, GitHub, other integrations and native Anthropic support |
+
+## Prioritized plan
+
+1. Foundation: database-backed hybrid search and explicit capture entry point; consent and provenance model for AI memory; validated, preview-first capture and restricted tool execution; isolation tests.
+2. Personal management: introduce owner-scoped migrations and real workflows for people, inventory, lending, finance, subscriptions, goals and habits, incrementally.
+3. Productivity: tasks, calendar, briefings, document processing and voice; add scheduling only with documented provider requirements.
+4. Intelligence: consent-aware knowledge graph, history and timeline; multi-provider capabilities.
+5. Production: independently designed vault, security review, offline strategy, integrations and deployment verification.
+
+## Phase 1 — in progress, not complete
+
+**Implemented in this increment:** managed search now performs owner-scoped, ranked PostgreSQL full-text search with bounded candidates, combines it with optional vector results, and falls back to full-text search if the embedding provider fails. Added a repeatable index migration. Quick Capture now accepts pasted or typed text or a URL, creates an editable draft locally, and requires an explicit save; use the top-bar button or Ctrl/⌘ + Shift + K. Shortcuts do not replace an open dialog. This is not AI extraction or multi-record capture.
+
+**Files:** `database/004_search.sql`, `src/lib/search.ts`, `src/lib/server/repository.ts`, `src/lib/server/ai.ts`, `src/components/workspace.tsx`, `tests/search.test.ts`, `src/lib/capture.ts`, `src/components/dialogs.tsx`, `tests/capture.test.ts`, and project documentation.
+
+**Migration:** apply `database/004_search.sql` to the same Supabase database after 001 and 003. Search works without the index but can be slower. No data is deleted. No new environment variables or Vercel changes. Optional semantic search still requires `EMBEDDING_URL`, `EMBEDDING_API_KEY`, `EMBEDDING_MODEL`, a compatible 1,536-dimensional model, and the existing indexing worker. Saved text is sent to the configured embedding provider when indexing is enabled.
+
+**Limits:** PostgreSQL `simple` full-text search matches lexemes rather than arbitrary substrings; semantic results are limited to the five nearest indexed records and need successful embedding generation. File contents are not extracted. External provider availability and actual Supabase RLS/deployment cannot be verified by local tests alone. Device mode remains local keyword search. Search still lacks metadata filters and result pagination. Quick capture currently supports a single note or link only; it does not extract dates, classify sensitive information, or use AI.
+
+**Validation:** typecheck, lint, 36 automated tests (including index migration and hybrid ranking), and production build were run locally. The migration and queries were exercised with PGlite; production Supabase and external services were not tested.
+
+**Remaining:** design explicit AI-memory permissions and sensitive-data handling; versioned memory provenance and deletion; authenticated conversation storage; safe extraction with user confirmation; server-side tools with validated inputs and explicit action approval; improve search coverage, filters and pagination; run two-account integration checks against an isolated Supabase project. Phase 1 must not be marked complete until these are implemented and verified.
+
+### Follow-up verification
+
+Reviewed the previous foundation work and added a preview-first, local single-record capture workflow. Fixed shortcuts replacing an open dialog and prevented stale search results from appearing after the query changes. No additional migration, environment variables, Supabase configuration, Vercel configuration or external service is needed. AI-assisted multi-record capture and all other Phase 1 gaps remain open. Verification: typecheck, lint, all 37 tests, and production build. Tests include draft validation, search migration and hybrid ranking. Live Supabase, external provider and browser end-to-end testing were not performed.

@@ -1,0 +1,24 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mergeSearchResults } from "../src/lib/search";
+import { PGlite } from "@electric-sql/pglite";
+import { readFile } from "node:fs/promises";
+
+test("hybrid ranking combines lexical and semantic matches without duplicates", () => {
+  const a = { id: "a" }, b = { id: "b" }, c = { id: "c" };
+  assert.deepEqual(mergeSearchResults([a, b], [b, c]), [b, a, c]);
+  assert.deepEqual(mergeSearchResults([], [c]), [c]);
+});
+
+test("search index migration works with existing records and filters owners", async () => {
+  const db = new PGlite();
+  try {
+    await db.exec(`create table public.memories (owner text, title text, content text, collection text, url text, filename text);
+      insert into public.memories values ('alice','Passport','Bedroom drawer','Personal','',''), ('bob','Passport','Office','Work','','');`);
+    await db.exec(await readFile("database/004_search.sql", "utf8"));
+    await db.exec(await readFile("database/004_search.sql", "utf8"));
+    const result = await db.query<{title: string}>(`select title from public.memories where owner=$1 and to_tsvector('simple', coalesce(title, '') || ' ' || coalesce(content, '') || ' ' || coalesce(collection, '') || ' ' || coalesce(url, '') || ' ' || coalesce(filename, '')) @@ websearch_to_tsquery('simple', $2)`, ["alice", "passport OR missing"]);
+    assert.deepEqual(result.rows, [{ title: "Passport" }]);
+    assert.equal((await db.query("select * from public.memories")).rows.length, 2);
+  } finally { await db.close(); }
+});

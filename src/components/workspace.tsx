@@ -24,12 +24,13 @@ import {
   type Collection,
   type Kind,
   type Memory,
+  type Input,
 } from "@/lib/memory";
 import { useWorkspace, ask, json } from "@/lib/client/workspace";
 import { signIn, signOut, requestPasswordReset } from "@/app/actions";
 import { Brand, color } from "./visuals";
 import Overview, { Empty, MemoryRows, ReminderRows } from "./overview";
-import { Detail, Dialog, Editor, message, SearchDialog } from "./dialogs";
+import { Detail, Dialog, Editor, message, SearchDialog, QuickCapture } from "./dialogs";
 import { AccountSettings, useInstall } from "./account-settings";
 import { AdminPanel } from "./admin-panel";
 import { Button } from "./ui/button";
@@ -50,9 +51,9 @@ const descriptions: Record<string, string> = {
   "Ask Memento": "Find answers across your saved memories.",
 };
 type Overlay =
-  | { type: "editor"; kind: Kind; item?: Memory }
+  | { type: "editor"; kind: Kind; item?: Memory; draft?: Input }
   | { type: "detail"; id: string }
-  | { type: "search" | "notifications" | "settings" | "admin" }
+  | { type: "search" | "notifications" | "settings" | "admin" | "capture" }
   | null;
 const sortDue = (a: Memory, b: Memory) =>
   (a.due || "").localeCompare(b.due || "");
@@ -113,9 +114,13 @@ export default function Workspace({ managed }: { managed: boolean }) {
       setOverlay(null);
     };
     const shortcut = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setOverlay({ type: "search" });
+        setOverlay((current) => current ?? { type: "search" });
+      }
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "k" && useWorkspace.getState().access.writable && useWorkspace.getState().ready && !useWorkspace.getState().login) {
+        e.preventDefault();
+        setOverlay((current) => current ?? { type: "capture" });
       }
       if (e.key === "Escape") setMobile(false);
     };
@@ -379,6 +384,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
               <span>Search workspace...</span>
               <kbd>⌘ K</kbd>
             </button>
+            {access.writable && <Button variant="outline" onClick={() => setOverlay({ type: "capture" })}>Quick capture</Button>}
             <div className="top-divider" />
             <button
               className="bell-trigger"
@@ -593,9 +599,11 @@ export default function Workspace({ managed }: { managed: boolean }) {
       {overlay?.type === "search" && (
         <SearchDialog close={() => setOverlay(null)} select={show} />
       )}
+      {overlay?.type === "capture" && access.writable && <QuickCapture collection={preferences.collection} close={() => setOverlay(null)} review={(draft) => setOverlay({ type: "editor", kind: draft.kind, draft })} />}
       {overlay?.type === "editor" && access.writable && (
         <Editor
           item={overlay.item}
+          draft={overlay.draft}
           initialKind={overlay.kind}
           collection={
             collections.includes(view as Collection)

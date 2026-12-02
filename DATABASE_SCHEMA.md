@@ -1,0 +1,3 @@
+# Database schema
+
+Apply version-controlled migrations in deployment order: 001 workspace, 003 accounts, 004 search index, and 002 scheduling after its Vault prerequisites. Existing deployments should apply only migrations they have not already applied. `public.memories` stores owner-scoped notes, links, files, items and reminders, optional vectors and delivery state. Its RLS policies restrict access to the authenticated owner and apply account access restrictions. `memento_jobs` stores private accounts, devices and leased jobs; Storage uses a private owner-scoped bucket. Migration 004 adds a GIN full-text expression index without changing records. See SQL files for exact constraints, triggers and permissions.
