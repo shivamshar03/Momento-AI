@@ -17,3 +17,5 @@ The opt-in assistant can also propose a reminder draft for writable accounts. Th
 Requesting an AI-memory suggestion sends the text explicitly entered by the user to the configured provider. Suggestions are treated as untrusted inferred drafts, not verified facts; they are not stored or approved for future AI use until the user acts. Model extraction may be inaccurate and heuristic sensitive warnings are incomplete.
 
 New conversation turns keep IDs of AI memories supplied to the model. When loading conversations, titles are resolved only through the authenticated owner's RLS-scoped AI-memory query. Deleted or inaccessible memories do not reveal their titles; older turns do not have this source history.
+
+A user may copy a conversation exchange into the memory-suggestion form. This does not transmit it until the user requests a suggestion; generated answers are explicitly labeled unverified and the input may be truncated. Users should remove sensitive or incorrect content before submitting or saving.

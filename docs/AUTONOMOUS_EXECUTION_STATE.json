@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_1_intelligent_foundation",
-  "current_feature": "conversation_ai_memory_source_references",
+  "current_feature": "conversation_to_memory_suggestion",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -16,7 +16,8 @@
     "ai_memory_exact_duplicate_and_same_title_warnings",
     "assistant_reminder_draft_with_explicit_user_save",
     "explicit_reviewed_ai_memory_suggestion",
-    "conversation_approved_ai_memory_source_references"
+    "conversation_approved_ai_memory_source_references",
+    "explicit_conversation_exchange_to_memory_suggestion"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -26,7 +27,8 @@
     "manual_managed_ai_memories_consent_provenance_heuristic_sensitive_review_no_auto_extraction",
     "ai_tools_read_only_and_reminder_proposals_no_automatic_write_or_destructive_tools",
     "memory_conflict_detection_heuristic_limited_to_loaded_records",
-    "ai_memory_extraction_explicit_single_text_suggestion_only"
+    "ai_memory_extraction_explicit_single_text_suggestion_only",
+    "conversation_memory_extraction_requires_explicit_review_and_single_suggestion"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -41,10 +43,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "conversation AI source references: focused PGlite migration and resolution tests, typecheck and lint passed; live provider and Supabase unverified",
-  "latest_commit_sha": "0c98bc309e9016783852a7aff5675be706a46672",
-  "latest_confirmed_pushed_commit_sha": "0c98bc309e9016783852a7aff5675be706a46672",
-  "checkpoint_note": "Last verified pushed SHA before pending conversation-source feature commit.",
+  "test_status": "conversation-to-memory: focused bounded-input tests, typecheck and lint passed; live provider and browser flow unverified",
+  "latest_commit_sha": "9d4382e2264a4493ee4b9c43fe6eb9333e3db20f",
+  "latest_confirmed_pushed_commit_sha": "9d4382e2264a4493ee4b9c43fe6eb9333e3db20f",
+  "checkpoint_note": "Last verified pushed SHA before pending conversation-to-memory feature commit.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: not applied to production",
@@ -58,5 +60,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push conversation source references; continue Phase 1 memory versioning, semantic retrieval and isolation testing."
+  "next_executable_step": "Commit and push conversation-to-memory flow; continue Phase 1 memory history, semantic retrieval and cross-user integration verification."
 }

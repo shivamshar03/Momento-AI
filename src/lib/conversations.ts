@@ -19,3 +19,9 @@ export function resolveAiSourceTitles(ids: string[], visible: { id: string; titl
   const byId = new Map(visible.map((source) => [source.id, source.title]));
   return ids.flatMap((id) => { const title = byId.get(id); return title === undefined ? [] : [{ id, title }]; });
 }
+
+/** Prepare a bounded, clearly labeled exchange for explicit user review. */
+export function conversationMemoryText(turn: Pick<ConversationTurn, "question" | "answer">) {
+  const prefix = `User question:\n${turn.question}\nAssistant response (unverified):\n`;
+  return (prefix + turn.answer.slice(0, Math.max(0, 12000 - prefix.length))).slice(0, 12000);
+}

@@ -107,3 +107,7 @@ A connected writable account can explicitly send text to its configured provider
 ### Conversation AI-memory source references — Phase 1 increment
 
 New managed conversation turns persist the IDs of approved AI memories supplied to the model. The UI shows current titles resolved through an owner-scoped query and links to AI-memory management; deleted or unavailable sources are not shown. Previously saved turns have no recorded AI-memory references. Up to 100 distinct source titles are resolved when loading the latest 200 turns. The label means the memory was supplied, not that the model demonstrably used it. `009_conversation_ai_sources.sql` depends on 006 and 007, preserves existing turns, and has local migration/source-resolution tests. Production application and live Supabase isolation remain unverified.
+
+### Conversation-to-memory suggestion — Phase 1 increment
+
+A managed conversation exchange can be copied into the existing AI-memory suggestion form through an explicit action. The text is labeled as containing an unverified assistant response and limited to 12,000 characters. It is not sent to a provider until the user separately requests the suggestion, and no memory is saved or approved without subsequent review. This is not automatic background extraction. Focused bounded-input tests, typecheck and lint passed; provider behavior and browser end-to-end flow remain unverified. No migration or new environment variable is required.

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
 import { readFile } from "node:fs/promises";
-import { boundedContext, conversationTitle, conversationQuestion, conversationSearchPattern, conversationSearch, resolveAiSourceTitles } from "../src/lib/conversations";
+import { boundedContext, conversationTitle, conversationQuestion, conversationSearchPattern, conversationSearch, resolveAiSourceTitles, conversationMemoryText } from "../src/lib/conversations";
 
 test("conversation context retains only eight bounded complete turns", () => {
   const turns = Array.from({length: 10}, (_, i) => ({ question: `${i}`.repeat(700), answer: "a".repeat(3000) }));
@@ -71,4 +71,12 @@ test("AI source migration preserves existing turns and resolves only visible tit
     assert.deepEqual(rows, [{ question: "Existing", ai_source_ids: [] }]);
     assert.deepEqual(resolveAiSourceTitles(["private", "visible"], [{ id: "visible", title: "Allowed" }]), [{ id: "visible", title: "Allowed" }]);
   } finally { await db.close(); }
+});
+
+
+test("conversation-to-memory input is bounded and marks the answer unverified", () => {
+  const text = conversationMemoryText({ question: "Question?", answer: "x".repeat(24000) });
+  assert.equal(text.length, 12000);
+  assert.match(text, /User question:\nQuestion\?/);
+  assert.match(text, /Assistant response \(unverified\)/);
 });

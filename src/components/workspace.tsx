@@ -84,6 +84,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
     access,
   } = useWorkspace();
   const install = useInstall();
+  const [memorySuggestion, setMemorySuggestion] = useState<string | undefined>();
   const [view, setView] = useState("Overview"),
     [overlay, setOverlay] = useState<Overlay>(null),
     [mobile, setMobile] = useState(false),
@@ -170,6 +171,9 @@ export default function Workspace({ managed }: { managed: boolean }) {
     const query = params.toString();
     window.history.replaceState(null, "", window.location.pathname + (query ? `?${query}` : "") + window.location.hash);
   }, [ready, login, items]);
+  useEffect(() => {
+    if (view === "AI memories") setMemorySuggestion(undefined);
+  }, [view]);
   useEffect(() => {
     if (view === "Ask Memento" && !access.ai) setView("Overview");
   }, [access.ai, view]);
@@ -488,7 +492,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
               )}
             </section>
           ) : view === "AI memories" && managed && access.ai ? (
-            <AiMemories writable={access.writable} />
+            <AiMemories writable={access.writable} initialSuggestion={memorySuggestion} />
           ) : view === "Ask Memento" ? (
             <section className="assistant-view">
               <div className="ask-heading">
@@ -571,7 +575,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
                   )}
                 </div>
               )}
-              <Conversations managed={managed} writable={access.writable} items={items} openMemory={show} reviewReminder={(draft) => setOverlay({ type: "editor", kind: "Reminder", draft })} openAiMemories={() => go("AI memories")} />
+              <Conversations managed={managed} writable={access.writable} items={items} openMemory={show} reviewReminder={(draft) => setOverlay({ type: "editor", kind: "Reminder", draft })} openAiMemories={() => go("AI memories")} suggestMemory={(text) => { setMemorySuggestion(text); go("AI memories"); }} />
               <AssistantHistory managed={managed} writable={access.writable} current={answerSucceeded && answer && !asking && question && answer.answer ? { title: question.slice(0, 150), question, answer: answer.answer, source_ids: answer.sources.map((source) => source.id) } : null} open={(entry) => { setAnswerSucceeded(false); setQuestion(entry.question); setAnswer({ answer: entry.answer, sources: items.filter((item) => entry.source_ids.includes(item.id)) }); }} />
             </section>
           ) : (
