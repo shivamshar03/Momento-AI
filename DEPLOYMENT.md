@@ -4,9 +4,9 @@ Follow README.md and docs/CONFIGURATION.md for the complete Supabase, Vault, Cro
 
 For saved assistant answers, apply `database/005_assistant_history.sql` after migrations 001 and 003. This migration has only been tested locally; verify application and owner isolation in the target Supabase project. The existing 004 index migration also remains unverified in production.
 
-Apply `database/006_conversations.sql` after 001 and 003 to enable managed conversations. Migrations 004, 005 and 006 require target-project application/verification. Verify account isolation and provider behavior on an isolated environment before production use.
+Apply `database/006_conversations.sql` after 001 and 003 to enable managed conversations. Verify whether migrations 004, 005 and 006 are already applied in the target project, and apply any that are missing. Verify account isolation and provider behavior on an isolated environment before production use.
 
-Apply `database/007_ai_memories.sql` after 001 and 003 to enable manual managed AI memories. It has not been applied to production. Verify owner isolation, opt-in behavior and provider data handling in an isolated environment; migrations 004–006 also remain unverified in production. There are no new environment variables for this feature.
+Apply `database/007_ai_memories.sql` after 001 and 003 to enable manual managed AI memories. Its production application is unverified. Verify owner isolation, opt-in behavior and provider data handling in an isolated environment; migrations 004–006 also remain unverified in production. There are no new environment variables for this feature.
 
 Apply `database/008_conversation_search.sql` after 006 to enable paginated managed conversation search. Verify functions and RLS in the target project; 004 through 008 remain unverified in production.
 
@@ -18,7 +18,7 @@ If code is deployed before migration 008, conversation search uses a bounded leg
 
 Apply `database/011_ai_memory_search.sql` after 007 for full AI-memory pagination. Until then, the app falls back to a bounded 200-record search and displays a limitation notice. Production application and schema cache refresh remain unverified.
 
-Apply `database/012_people.sql` after 003 to enable managed People records. This migration has not been applied or verified in production. Device-mode people use local IndexedDB and need no database migration.
+Apply `database/012_people.sql` after 003 to enable managed People records. This migration’s production application remains unverified. Device-mode people use local IndexedDB and need no database migration.
 
 Apply `database/013_people_interactions.sql` after 012 to enable managed interaction history. The device database upgrades in the browser; close other Memento tabs if they block the upgrade. Production migration application and isolation remain unverified.
 

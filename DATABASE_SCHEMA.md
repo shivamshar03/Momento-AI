@@ -2,21 +2,21 @@
 
 Apply version-controlled migrations in deployment order: 001 workspace, 003 accounts, 004 search index, and 002 scheduling after its Vault prerequisites. Existing deployments should apply only migrations they have not already applied. `public.memories` stores owner-scoped notes, links, files, items and reminders, optional vectors and delivery state. Its RLS policies restrict access to the authenticated owner and apply account access restrictions. `memento_jobs` stores private accounts, devices and leased jobs; Storage uses a private owner-scoped bucket. Migration 004 adds a GIN full-text expression index without changing records. See SQL files for exact constraints, triggers and permissions.
 
-Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested; production status unknown), `005_assistant_history.sql` (owner-scoped saved answers with RLS; depends on 001 and 003; PGlite isolation tested; production not applied or verified). Apply pending migrations using the Supabase SQL Editor after confirming the target project and existing migration state.
+Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested; production status unknown), `005_assistant_history.sql` (owner-scoped saved answers with RLS; depends on 001 and 003; PGlite isolation tested; production application unverified). Apply pending migrations using the Supabase SQL Editor after confirming the target project and existing migration state.
 
-`006_conversations.sql` adds owner-scoped conversations and turns, a composite owner/conversation foreign key, restrictive write policies and cascade deletion. It depends on 001 and 003, has local PGlite isolation tests, and has not been applied or verified in production.
+`006_conversations.sql` adds owner-scoped conversations and turns, a composite owner/conversation foreign key, restrictive write policies and cascade deletion. It depends on 001 and 003, has local PGlite isolation tests, and its production application remains unverified.
 
 `007_ai_memories.sql` adds owner-scoped user-entered AI memories and per-record provider approval, with account access restrictions and RLS. It depends on 001 and 003; PGlite isolation tests were run. Production application has not been verified.
 
-`008_conversation_search.sql` adds an invoker-security paginated conversation search function; it depends on 006 and enforces existing RLS. Local PGlite tests passed. It has not been applied or verified in production.
+`008_conversation_search.sql` adds an invoker-security paginated conversation search function; it depends on 006 and enforces existing RLS. Local PGlite tests passed. Its production application remains unverified.
 
-`009_conversation_ai_sources.sql` adds an AI-memory source ID array to conversation turns without copying memory content. It depends on 006 and 007, preserves existing turns, and was tested locally with PGlite. It has not been applied in production.
+`009_conversation_ai_sources.sql` adds an AI-memory source ID array to conversation turns without copying memory content. It depends on 006 and 007, preserves existing turns, and was tested locally with PGlite. Its production application is unverified.
 
-`010_ai_memory_versions.sql` depends on 007 and captures prior AI-memory values through a hardened trigger. History is owner-scoped, read-only to authenticated users and cascades on memory deletion. PGlite tests passed; it has not been applied or verified in production.
+`010_ai_memory_versions.sql` depends on 007 and captures prior AI-memory values through a hardened trigger. History is owner-scoped, read-only to authenticated users and cascades on memory deletion. PGlite tests passed; its production application remains unverified.
 
 `011_ai_memory_search.sql` adds owner-RLS-preserving, invoker-security pagination over AI memories. It depends on 007, was tested in the local migration chain, and is not verified in production.
 
-`012_people.sql` creates an owner-scoped contact table with account access policies and a paginated-list index. It depends on 003, has local PGlite two-user and read-only isolation tests, and is not applied in production.
+`012_people.sql` creates an owner-scoped contact table with account access policies and a paginated-list index. It depends on 003, has local PGlite two-user and read-only isolation tests, and its production application is unverified.
 
 `013_people_interactions.sql` adds owner-scoped dated people interactions and a composite foreign key to 012; deleting a person cascades to interactions. Local PGlite migration-chain and isolation tests passed. Production application has not been verified.
 

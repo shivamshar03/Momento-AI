@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "finance_category_spending_bars",
+  "current_feature": "migration_status_documentation_correction",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -122,10 +122,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "category bars: focused exact-percentage tests, typecheck and lint passed; browser layout unverified",
-  "latest_commit_sha": "05d4fcc707b1c158345049163182d66589967858",
-  "latest_confirmed_pushed_commit_sha": "05d4fcc707b1c158345049163182d66589967858",
-  "checkpoint_note": "Last verified pushed SHA before category spending bars commit; phases remain incomplete.",
+  "test_status": "documentation-only correction; prior typecheck, lint, 102 tests and production build passed before later focused features",
+  "latest_commit_sha": "78be26cdf65a64938e9bb154d742770fd504d67a",
+  "latest_confirmed_pushed_commit_sha": "78be26cdf65a64938e9bb154d742770fd504d67a",
+  "checkpoint_note": "Last verified pushed SHA before migration status documentation correction; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -161,5 +161,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push category spending bars, then continue remaining roadmap."
+  "next_executable_step": "Commit and push the migration-status correction, then continue remaining roadmap."
 }
