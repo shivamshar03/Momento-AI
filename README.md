@@ -121,3 +121,5 @@ A saved birthday can be used to prepare a one-time reminder for user review. It 
 A person can also be used to prepare a one-time follow-up reminder for review; no message is sent and the reminder does not repeat automatically.
 
 People profiles can also hold occupation, interests and an anniversary after migration `014_people_profile.sql` is applied. Existing contacts and old clients remain supported; these fields are still private and are not yet part of AI search or automatic reminders.
+
+Anniversary dates can also prepare reviewed one-time reminders using the same local-time and leap-day rules; they do not recur automatically.

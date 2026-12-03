@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "people_extended_profiles",
+  "current_feature": "reviewed_one_time_anniversary_reminders",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -32,7 +32,8 @@
     "reviewed_one_time_birthday_reminder_draft",
     "people_interaction_crud_managed_and_device",
     "reviewed_one_time_person_follow_up_reminder",
-    "people_occupation_interests_anniversary_fields"
+    "people_occupation_interests_anniversary_fields",
+    "reviewed_one_time_anniversary_reminder_draft"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -53,7 +54,8 @@
     "people_missing_reminders_interactions_attachments_ai_integration",
     "birthday_reminders_manual_one_time_no_recurrence",
     "people_interactions_latest_100_no_attachments_or_ai_search",
-    "follow_up_reminders_manual_one_time_no_contact_link"
+    "follow_up_reminders_manual_one_time_no_contact_link",
+    "anniversary_reminders_manual_one_time_no_recurrence"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -68,10 +70,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "extended people: focused migration/RLS, compatibility, legacy client and IndexedDB tests, typecheck and lint passed; live PostgREST and browser unverified",
-  "latest_commit_sha": "0c90178469fa8137c6fe32f51928e24d84eb3746",
-  "latest_confirmed_pushed_commit_sha": "0c90178469fa8137c6fe32f51928e24d84eb3746",
-  "checkpoint_note": "Last verified pushed SHA before pending extended profile feature commit; Phase 1 remains incomplete.",
+  "test_status": "anniversary drafts: focused date tests, typecheck and lint passed; browser and production scheduling unverified",
+  "latest_commit_sha": "90a0deb57674f81db9f3bdcfcc4b5fe6da78db04",
+  "latest_confirmed_pushed_commit_sha": "90a0deb57674f81db9f3bdcfcc4b5fe6da78db04",
+  "checkpoint_note": "Last verified pushed SHA before pending anniversary reminder feature commit.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: not applied to production",
@@ -90,5 +92,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push extended profiles; add reviewed anniversary reminders and continue Phase 2."
+  "next_executable_step": "Commit and push anniversary drafts; continue People and remaining Phase 2 work."
 }

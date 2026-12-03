@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { personInput, personRecord, personProfileChanges, birthdayReminder, followUpReminder, interactionInput } from "../src/lib/people";
+import { personInput, personRecord, personProfileChanges, birthdayReminder, anniversaryReminder, followUpReminder, interactionInput } from "../src/lib/people";
 import { devicePeople, deviceSavePerson, deviceRemovePerson } from "../src/lib/client/device-people";
 
 const person = { name: "Asha", relationship: "Friend", email: "asha@example.test", phone: "12345", birthday: "1990-02-28", anniversary: null, occupation: "", interests: "", notes: "Enjoys hiking" };
@@ -58,4 +58,14 @@ test("legacy people edits preserve extended fields unless explicitly provided", 
   assert.equal(stored.email, "legacy-invalid-address");
   assert.equal(stored.anniversary, null);
   assert.equal(stored.occupation, "");
+});
+
+
+test("anniversary draft uses the next local occurrence and does not repeat", () => {
+  const draft = anniversaryReminder({ name: "Asha", anniversary: "2020-02-29" }, new Date(2026, 0, 1));
+  assert.ok(draft?.due);
+  const date = new Date(draft.due);
+  assert.equal(date.getFullYear(), 2026); assert.equal(date.getMonth(), 1); assert.equal(date.getDate(), 28); assert.equal(date.getHours(), 9);
+  assert.equal(draft.title, "Anniversary: Asha");
+  assert.equal(anniversaryReminder({ name: "No date", anniversary: null }), null);
 });
