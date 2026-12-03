@@ -57,3 +57,5 @@ Habit streaks count consecutive checked-in calendar dates ending on the selected
 Journal search uses literal case-insensitive substring matching and paginates in the database under invoker RLS, with query text in the POST body. Device searches operate locally; no AI is involved.
 
 Subscription monthly estimates annualize weekly and monthly charges, add annual charges, then divide by 12 and round once per currency. They exclude cancelled records and are not a forecast of actual payment dates.
+
+The workspace overview retrieves up to five active renewals in a 30-calendar-day window and reuses the per-currency estimated subscription cost. The date originates from the device and no automatic renewal scheduling occurs.

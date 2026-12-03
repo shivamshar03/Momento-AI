@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "subscription_monthly_estimates",
+  "current_feature": "subscription_overview",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -57,7 +57,8 @@
     "journal_owner_scoped_paginated_text_search",
     "reviewed_one_time_goal_target_reminder",
     "postgres_compatible_calendar_validation_new_personal_modules",
-    "estimated_subscription_monthly_cost_per_currency"
+    "estimated_subscription_monthly_cost_per_currency",
+    "overview_upcoming_renewals_and_estimates"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -99,7 +100,8 @@
     "habit_streaks_bounded_365_no_full_history_or_schedules",
     "journal_search_substring_no_index_tags_or_semantic_search",
     "goal_target_reminder_manual_one_time_unlinked",
-    "subscription_estimate_average_not_payment_forecast_or_dashboard"
+    "subscription_estimate_average_not_payment_forecast_or_dashboard",
+    "subscription_overview_next_30_days_manual_renewal_dates"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -114,10 +116,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "subscription estimate: focused exact rounding, cancellation, currency and isolation tests, typecheck and lint passed; live Supabase/browser unverified",
-  "latest_commit_sha": "7a5dc57f83f6c18eefa5bd7bbd118834e5bde31a",
-  "latest_confirmed_pushed_commit_sha": "7a5dc57f83f6c18eefa5bd7bbd118834e5bde31a",
-  "checkpoint_note": "Last verified pushed SHA before subscription estimate commit; phases remain incomplete.",
+  "test_status": "subscription overview: focused calendar, cancellation, limit and isolation tests, typecheck and lint passed; browser and live Supabase unverified",
+  "latest_commit_sha": "9b9a64b020b02cc8d9f3d0491136d16f6c115a05",
+  "latest_confirmed_pushed_commit_sha": "9b9a64b020b02cc8d9f3d0491136d16f6c115a05",
+  "checkpoint_note": "Last verified pushed SHA before subscription overview commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -152,5 +154,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push subscription estimates, then continue remaining roadmap."
+  "next_executable_step": "Commit and push subscription overview, then continue remaining roadmap."
 }

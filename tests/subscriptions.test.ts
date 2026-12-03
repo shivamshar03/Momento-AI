@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { subscriptionInput, subscriptionReminder, monthlyEstimates, type Subscription } from "../src/lib/subscriptions";
+import { subscriptionInput, subscriptionReminder, monthlyEstimates, renewalWindow, upcomingSubscriptions, type Subscription } from "../src/lib/subscriptions";
 import { deviceSaveSubscription, deviceSubscriptions, deviceRemoveSubscription } from "../src/lib/client/device-subscriptions";
 const input = { name: "Internet", amount_minor: 999, currency: "INR" as const, frequency: "monthly" as const, renewal_date: "2027-01-01", cancelled: false, notes: "" };
 test("subscription data validates amounts, frequency, date and owner fields", () => {
@@ -26,4 +26,13 @@ test("monthly estimates annualize and round once per currency without combining 
   const rows = [base, { ...base, currency: "USD" as const, frequency: "weekly" as const, amount_minor: 100 }, { ...base, currency: "USD" as const, frequency: "yearly" as const, amount_minor: 6 }, { ...base, currency: "USD" as const, amount_minor: 900, cancelled: true }];
   assert.equal(monthlyEstimates([{ ...base, frequency: "yearly", amount_minor: 6 }])[0].monthly_minor, "1");
   assert.deepEqual(monthlyEstimates(rows), [{ currency: "INR", monthly_minor: "999", subscription_count: 1 }, { currency: "USD", monthly_minor: "434", subscription_count: 2 }]);
+});
+
+test("upcoming renewals use a 30-day calendar window, exclude cancelled entries and bound results", () => {
+  assert.deepEqual(renewalWindow("2024-02-29"), { start: "2024-02-29", end: "2024-03-30" });
+  const base: Subscription = { ...input, id: "x", created: "", updated: "" };
+  const rows = Array.from({ length: 6 }, (_, i) => ({ ...base, id: String(i), renewal_date: "2024-03-01", notes: "private" }));
+  const result = upcomingSubscriptions([...rows, { ...base, id: "cancelled", renewal_date: "2024-03-01", cancelled: true }, { ...base, id: "past", renewal_date: "2024-02-28" }, { ...base, id: "end", renewal_date: "2024-03-30" }], "2024-02-29");
+  assert.equal(result.items.length, 5); assert.equal(result.more, true); assert.deepEqual(result.items.map((row) => row.id), ["0", "1", "2", "3", "4"]); assert.equal("notes" in result.items[0], false);
+  assert.throws(() => renewalWindow("0000-01-01"));
 });

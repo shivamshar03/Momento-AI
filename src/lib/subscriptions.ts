@@ -24,3 +24,14 @@ export function monthlyEstimates(subscriptions: Subscription[]): SubscriptionEst
   }
   return Array.from(totals.entries()).map(([currency, value]) => ({ currency, monthly_minor: ((value.annual + BigInt(6)) / BigInt(12)).toString(), subscription_count: value.count })).sort((a, b) => a.currency.localeCompare(b.currency));
 }
+
+/** Thirty calendar days starting with the supplied date, without local-time arithmetic. */
+export function renewalWindow(day: string) {
+  calendarDate.parse(day); const date = new Date(`${day}T00:00:00.000Z`); date.setUTCDate(date.getUTCDate() + 30);
+  if (date.getUTCFullYear() > 9999) throw new Error("Date is outside the supported renewal window.");
+  return { start: day, end: date.toISOString().slice(0, 10) };
+}
+export function upcomingSubscriptions(subscriptions: Subscription[], day: string) {
+  const { start, end } = renewalWindow(day), rows = subscriptions.filter((item) => !item.cancelled && item.renewal_date >= start && item.renewal_date < end).sort((a, b) => a.renewal_date.localeCompare(b.renewal_date) || a.id.localeCompare(b.id));
+  return { items: rows.slice(0, 5).map(({ id, name, renewal_date, amount_minor, currency, frequency }) => ({ id, name, renewal_date, amount_minor, currency, frequency })), more: rows.length > 5 };
+}

@@ -15,6 +15,7 @@ import {
 import { collections, type Memory } from "@/lib/memory";
 import { useWorkspace, json } from "@/lib/client/workspace";
 import { age, color, dueLabel, FolderArt, MemoryIcon, Tag } from "./visuals";
+import { SubscriptionOverview } from "./subscription-overview";
 
 export function AssistantBanner({ onAsk }: { onAsk: (q: string) => void }) {
   const [q, setQ] = useState("");
@@ -161,6 +162,7 @@ export default function Overview({
   addReminder: () => void;
 }) {
   const access = useWorkspace((s) => s.access);
+  const managed = useWorkspace((s) => s.managed);
   const records = items.filter((m) => m.kind !== "Reminder");
   const reminders = items
     .filter((m) => m.kind === "Reminder" && !m.done)
@@ -243,6 +245,7 @@ export default function Overview({
           )}
         </section>
       </div>
+      <SubscriptionOverview managed={managed} go={go} />
     </>
   );
 }
