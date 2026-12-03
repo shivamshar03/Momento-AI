@@ -41,3 +41,5 @@ The finance ledger stores manually entered transactions in an owner-scoped manag
 Monthly finance totals aggregate the selected calendar month across all transactions, with separate currency and income/expense groups. Managed aggregation is invoker-security and device aggregation uses exact integers locally; no currency conversion is performed.
 
 Subscription records use owner-scoped managed storage or a separate device IndexedDB database. Renewal dates and cancellation status are manually maintained; the application does not contact billing providers or create payment transactions.
+
+Goals use an owner-scoped managed table or separate device IndexedDB storage. Progress and completion are user maintained; this increment does not create reminders or link to habits.

@@ -39,3 +39,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `022_finance_monthly_summary.sql` adds an invoker-security monthly aggregation function over owner-visible finance transactions, grouped by currency and kind. It depends on 021 and was locally tested; production application is unverified.
 
 `023_subscriptions.sql` adds owner-scoped manually maintained subscriptions with fixed two-decimal currency amounts, billing frequency and cancellation status. It depends on 003 and passed local migration/RLS tests; production application is unverified.
+
+`024_goals.sql` creates owner-scoped manual goals with bounded integer target/progress, optional target date and completion status. It depends on 003 and passed local migration/RLS tests; production application is unverified.

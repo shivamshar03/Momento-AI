@@ -41,3 +41,5 @@ Apply `database/021_finance_transactions.sql` after 003 to enable the managed tr
 Apply `database/022_finance_monthly_summary.sql` after 021 for managed monthly totals. The ledger remains available without it, but summaries show an error. Production application and schema-cache behavior are unverified.
 
 Apply `database/023_subscriptions.sql` after 003 to enable managed subscriptions. Production application remains unverified. Device subscriptions use local IndexedDB.
+
+Apply `database/024_goals.sql` after 003 for managed goals. Production application remains unverified. Device goals use local IndexedDB.

@@ -235,3 +235,7 @@ Managed and device workspaces can create, edit, paginate and delete subscription
 ### Reviewed subscription renewal reminders — Phase 2 increment
 
 An active subscription can prepare a one-time reminder at 9:00 AM on its renewal date in the device time zone. The user must review and save it through the existing reminder editor. Cancelled subscriptions and dates whose 9:00 AM has passed do not produce a draft; users may create a reminder manually. The saved reminder is independent of the subscription and is not updated or removed when the record changes. No migration or new service is needed. Focused draft/date and device tests, typecheck and lint passed; browser review and production notification delivery remain unverified.
+
+### Manual goals — Phase 2 increment
+
+Managed and device workspaces can create, edit, paginate and delete goals with integer target and progress, an optional unit and target date, description and completion status. Progress is manually entered and may exceed the target; the visual bar caps at 100%. Completion is a separate explicit choice. Managed records use owner RLS and write restrictions; device records are local and unencrypted. Goal history, milestones, habit links, automatic reminders and AI insights remain pending. `024_goals.sql` depends on 003 and is unverified in production. Focused validation, device pagination, two-user isolation and read-only tests, typecheck and lint passed; browser and live Supabase flows remain unverified.

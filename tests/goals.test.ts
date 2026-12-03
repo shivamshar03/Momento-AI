@@ -1,0 +1,16 @@
+import "fake-indexeddb/auto";
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { goalInput, goalPercent } from "../src/lib/goals";
+import { deviceSaveGoal, deviceGoals, deviceRemoveGoal } from "../src/lib/client/device-goals";
+const input = { title: "Read books", description: "", target: 12, progress: 1, unit: "books", target_date: "2027-01-01", completed: false };
+test("goals validate integer progress and display bounded progress", () => {
+  assert.equal(goalInput.safeParse(input).success, true); for (const value of [{ ...input, target: 0 }, { ...input, progress: -1 }, { ...input, progress: 1.5 }, { ...input, target_date: "2026-02-30" }, { ...input, owner: crypto.randomUUID() }]) assert.equal(goalInput.safeParse(value).success, false);
+  assert.equal(goalPercent(input), 8); assert.equal(goalPercent({ target: 2, progress: 3 }), 100);
+});
+test("device goals persist, paginate, edit and delete", async () => {
+  const first = await deviceSaveGoal(input); for (let i = 0; i < 25; i++) await deviceSaveGoal({ ...input, title: `Goal ${i}` });
+  assert.equal((await deviceGoals(0)).items.length, 25); assert.equal((await deviceGoals(0)).nextPage, 1); assert.equal((await deviceGoals(1)).items.length, 1);
+  const changed = await deviceSaveGoal({ ...input, progress: 12, completed: true }, first.id); assert.equal(changed.created, first.created); assert.equal(changed.completed, true);
+  await deviceRemoveGoal(first.id); await assert.rejects(deviceRemoveGoal(first.id)); await assert.rejects(deviceSaveGoal(input, first.id));
+});
