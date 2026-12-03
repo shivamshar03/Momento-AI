@@ -43,3 +43,5 @@ New managed conversation turns can retain IDs of People records supplied to the 
 Device People recall requires both the local preference and per-person approval. It uses local keyword search only, excludes the dedicated email and phone fields, and never sends contacts to a provider. Notes may still contain sensitive information. Existing conversation answers can retain previous contact details after deletion; delete those conversations separately if needed.
 
 Structured inventory details may contain serial numbers and purchase information. Managed details are owner-scoped and are not currently sent to AI or embedded. Device details reside unencrypted in the browser profile. Deleting the item or explicitly removing its details deletes the structured row; original item notes are separate.
+
+Inventory location history stores old and new location text and is not currently included in AI retrieval. Managed history is owner-scoped and users cannot directly insert it; deleting structured details or the item removes its history. Device history is unencrypted in the browser profile.

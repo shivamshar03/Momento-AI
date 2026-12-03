@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
 import { json } from "@/lib/client/workspace";
-import { deviceInventory, deviceSaveInventory, deviceRemoveInventory } from "@/lib/client/device";
-import { inventoryInput, parseRupees, formatRupees, type Inventory } from "@/lib/inventory";
+import { deviceInventory, deviceSaveInventory, deviceRemoveInventory, deviceInventoryHistory } from "@/lib/client/device";
+import { inventoryInput, parseRupees, formatRupees, type Inventory, type InventoryLocationHistory } from "@/lib/inventory";
 import { Button } from "./ui/button";
 
 export function InventoryDetails({ id, managed, writable }: { id: string; managed: boolean; writable: boolean }) {
+  const [history, setHistory] = useState<InventoryLocationHistory[]>([]), [showHistory, setShowHistory] = useState(false);
   const [details, setDetails] = useState<Inventory | null>(null), [editing, setEditing] = useState(false), [confirm, setConfirm] = useState(false), [busy, setBusy] = useState(false), [status, setStatus] = useState("");
   useEffect(() => {
     let active = true;
@@ -18,7 +19,7 @@ export function InventoryDetails({ id, managed, writable }: { id: string; manage
       try {
         const value = inventoryInput.parse({ location: data.get("location"), purchase_date: data.get("purchase_date") || null, price_paise: parseRupees(String(data.get("price") || "")), serial_number: data.get("serial_number"), warranty_until: data.get("warranty_until") || null });
         const saved = managed ? await json<Inventory>(`/api/memories/${id}/inventory`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(value) }) : await deviceSaveInventory(id, value);
-        setDetails(saved); setEditing(false); setStatus("Item details saved.");
+        setDetails(saved); setEditing(false); setHistory([]); setShowHistory(false); setStatus("Item details saved.");
       } catch (error) { setStatus(error instanceof Error ? error.message : "Item details could not be saved."); } finally { setBusy(false); }
     })();
   }
@@ -31,6 +32,6 @@ export function InventoryDetails({ id, managed, writable }: { id: string; manage
       <label>Serial number<input name="serial_number" maxLength={200} defaultValue={details.serial_number} /></label>
       <label>Warranty expiry<input name="warranty_until" type="date" defaultValue={details.warranty_until || ""} /></label>
       <footer><Button type="button" variant="outline" disabled={busy} onClick={() => setEditing(false)}>Cancel</Button><Button disabled={busy}>{busy ? "Saving…" : "Save item details"}</Button></footer>
-    </form> : <><p>Location: {details.location || "Not set"}</p>{details.purchase_date && <p>Purchased: {details.purchase_date}</p>}{details.price_paise !== null && <p>Price: ₹{formatRupees(details.price_paise)}</p>}{details.serial_number && <p>Serial number: {details.serial_number}</p>}{details.warranty_until && <p>Warranty expires: {details.warranty_until}</p>}{writable && <><Button variant="outline" onClick={() => setEditing(true)}>Edit item details</Button>{details.persisted && (confirm ? <><p>Remove these structured details? The original item notes remain.</p><Button disabled={busy} onClick={() => { setBusy(true); setStatus(""); void (async () => { try { if (managed) await json(`/api/memories/${id}/inventory`, { method: "DELETE" }); else await deviceRemoveInventory(id); setDetails({ ...details, location: "", purchase_date: null, price_paise: null, serial_number: "", warranty_until: null, persisted: false }); setConfirm(false); setStatus("Item details removed."); } catch (error) { setStatus(error instanceof Error ? error.message : "Item details could not be removed."); } finally { setBusy(false); } })(); }}>Confirm removal</Button><Button variant="outline" onClick={() => setConfirm(false)}>Cancel</Button></> : <Button variant="outline" onClick={() => setConfirm(true)}>Remove item details</Button>)}</>}</>)}
+    </form> : <><p>Location: {details.location || "Not set"}</p>{details.purchase_date && <p>Purchased: {details.purchase_date}</p>}{details.price_paise !== null && <p>Price: ₹{formatRupees(details.price_paise)}</p>}{details.serial_number && <p>Serial number: {details.serial_number}</p>}{details.warranty_until && <p>Warranty expires: {details.warranty_until}</p>}{details.persisted && <Button variant="outline" disabled={busy} onClick={() => { if (showHistory) { setShowHistory(false); return; } setBusy(true); setStatus(""); void (async () => { try { const data = managed ? await json<InventoryLocationHistory[]>(`/api/memories/${id}/inventory/history`) : await deviceInventoryHistory(id); setHistory(data); setShowHistory(true); } catch (error) { setStatus(error instanceof Error ? error.message : "Location history could not be loaded."); } finally { setBusy(false); } })(); }}> {showHistory ? "Hide location history" : "View location history"}</Button>}{showHistory && <div><p>Only changes recorded after location history was enabled appear here.</p>{history.length ? history.map((entry) => <p key={entry.id}>{new Date(entry.changed_at).toLocaleString()}: {entry.old_location || "Not set"} → {entry.new_location || "Not set"}</p>) : <p>No location changes recorded.</p>}</div>}{writable && <><Button variant="outline" onClick={() => setEditing(true)}>Edit item details</Button>{details.persisted && (confirm ? <><p>Remove these structured details? The original item notes remain.</p><Button disabled={busy} onClick={() => { setBusy(true); setStatus(""); void (async () => { try { if (managed) await json(`/api/memories/${id}/inventory`, { method: "DELETE" }); else await deviceRemoveInventory(id); setDetails({ ...details, location: "", purchase_date: null, price_paise: null, serial_number: "", warranty_until: null, persisted: false }); setConfirm(false); setHistory([]); setShowHistory(false); setStatus("Item details removed."); } catch (error) { setStatus(error instanceof Error ? error.message : "Item details could not be removed."); } finally { setBusy(false); } })(); }}>Confirm removal</Button><Button variant="outline" onClick={() => setConfirm(false)}>Cancel</Button></> : <Button variant="outline" onClick={() => setConfirm(true)}>Remove item details</Button>)}</>}</>)}
   </section>;
 }

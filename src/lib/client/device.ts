@@ -1,13 +1,13 @@
 import { fileLimit, inputSchema, type Input, type Memory } from "../memory";
 import { starterMemories } from "../seed";
-import { inventoryInput, type Inventory, type InventoryInput } from "../inventory";
+import { inventoryInput, type Inventory, type InventoryInput, type InventoryLocationHistory } from "../inventory";
 
 let connection: Promise<IDBDatabase> | undefined;
 function open() {
   if (!connection)
     connection = new Promise<IDBDatabase>((resolve, reject) => {
       let blocked = false;
-      const opening = indexedDB.open("memento-workspace-v1", 2);
+      const opening = indexedDB.open("memento-workspace-v1", 3);
       opening.onupgradeneeded = () => {
         const db = opening.result;
         if (!db.objectStoreNames.contains("memories")) {
@@ -16,6 +16,7 @@ function open() {
         }
         if (!db.objectStoreNames.contains("files")) db.createObjectStore("files");
         if (!db.objectStoreNames.contains("inventory")) db.createObjectStore("inventory", { keyPath: "memory_id" });
+        if (!db.objectStoreNames.contains("inventory_history")) db.createObjectStore("inventory_history", { keyPath: "id" }).createIndex("memory", "memory_id");
       };
       opening.onblocked = () => { blocked = true; connection = undefined; reject(new Error("Close other Memento tabs to upgrade local workspace storage, then retry.")); };
       opening.onsuccess = () => { if (blocked) { opening.result.close(); return; } opening.result.onversionchange = () => { opening.result.close(); connection = undefined; }; resolve(opening.result); };
@@ -74,10 +75,15 @@ export async function deviceSave(input: Input, id?: string, file?: File) {
   await done;
   return item;
 }
+function deleteInventoryHistory(tx: IDBTransaction, id: string) {
+  const history = tx.objectStore("inventory_history"), cursor = history.index("memory").openKeyCursor(IDBKeyRange.only(id));
+  cursor.onsuccess = () => { const row = cursor.result; if (row) { history.delete(row.primaryKey); row.continue(); } };
+}
 export async function deviceRemove(id: string) {
   const db = await open(),
-    tx = db.transaction(["memories", "files", "inventory"], "readwrite");
+    tx = db.transaction(["memories", "files", "inventory", "inventory_history"], "readwrite");
   const done = completed(tx);
+  deleteInventoryHistory(tx, id);
   tx.objectStore("inventory").delete(id);
   tx.objectStore("files").delete(id);
   tx.objectStore("memories").delete(id);
@@ -96,16 +102,26 @@ export async function deviceInventory(id: string): Promise<Inventory> {
   return stored ? { ...stored, persisted: true } : { memory_id: id, location: "", purchase_date: null, price_paise: null, serial_number: "", warranty_until: null, updated: memory.updated, persisted: false };
 }
 export async function deviceSaveInventory(id: string, input: InventoryInput): Promise<Inventory> {
-  const value = inventoryInput.parse(input), db = await open(), tx = db.transaction(["memories", "inventory"], "readwrite"), done = completed(tx);
+  const value = inventoryInput.parse(input), db = await open(), tx = db.transaction(["memories", "inventory", "inventory_history"], "readwrite"), done = completed(tx);
   const memory = await read<Memory | undefined>(tx.objectStore("memories").get(id));
   if (!memory || memory.kind !== "Item") { await done; throw new Error("Item not found."); }
+  const previous = await read<Inventory | undefined>(tx.objectStore("inventory").get(id));
   const record = { ...value, memory_id: id, updated: new Date().toISOString() };
+  if ((previous?.location || "") !== value.location) tx.objectStore("inventory_history").add({ id: crypto.randomUUID(), memory_id: id, old_location: previous?.location || "", new_location: value.location, changed_at: record.updated });
   tx.objectStore("inventory").put(record); await done; return { ...record, persisted: true };
 }
 
 export async function deviceRemoveInventory(id: string): Promise<void> {
-  const db = await open(), tx = db.transaction(["memories", "inventory"], "readwrite"), done = completed(tx);
+  const db = await open(), tx = db.transaction(["memories", "inventory", "inventory_history"], "readwrite"), done = completed(tx);
   const memory = await read<Memory | undefined>(tx.objectStore("memories").get(id));
   if (!memory || memory.kind !== "Item") { await done; throw new Error("Item not found."); }
-  tx.objectStore("inventory").delete(id); await done;
+  deleteInventoryHistory(tx, id); tx.objectStore("inventory").delete(id); await done;
+}
+
+export async function deviceInventoryHistory(id: string): Promise<InventoryLocationHistory[]> {
+  const db = await open(), tx = db.transaction(["memories", "inventory_history"]);
+  const memory = await read<Memory | undefined>(tx.objectStore("memories").get(id));
+  if (!memory || memory.kind !== "Item") throw new Error("Item not found.");
+  const rows = await read<(InventoryLocationHistory & { memory_id: string })[]>(tx.objectStore("inventory_history").index("memory").getAll(id));
+  return rows.sort((a, b) => b.changed_at.localeCompare(a.changed_at) || b.id.localeCompare(a.id)).slice(0, 50).map(({ memory_id: _memoryId, ...history }) => { void _memoryId; return history; });
 }

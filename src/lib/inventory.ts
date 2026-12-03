@@ -17,3 +17,4 @@ export function parseRupees(value: string): number | null {
   return paise;
 }
 export function formatRupees(paise: number | null) { return paise === null ? "" : `${Math.floor(paise / 100)}.${String(paise % 100).padStart(2, "0")}`; }
+export type InventoryLocationHistory = { id: string; old_location: string; new_location: string; changed_at: string };

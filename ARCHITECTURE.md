@@ -29,3 +29,5 @@ People records have a separate owner-scoped table and route handlers in managed 
 People interactions use an owner-scoped table with a person/owner foreign key in managed mode. Device mode upgrades its people IndexedDB database to version 2, keeping contacts and interactions together so person deletion can remove both atomically.
 
 Structured inventory details extend existing Item memories through an owner-scoped dependent table; they are not a replacement for notes and are not currently indexed for AI. Device mode stores details alongside existing memories and attachments in an upgraded IndexedDB database.
+
+Inventory location history is written by a hardened database trigger in managed mode and by the same IndexedDB transaction as item-detail updates in device mode. History is deleted with structured details and is not currently indexed for AI.

@@ -27,3 +27,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `016_conversation_people_sources.sql` adds People source IDs to conversation turns, preserving existing turns. It depends on 009 and 015; local PGlite tests passed, production status is unverified.
 
 `017_inventory_details.sql` adds owner-scoped structured details to existing Item memories, a composite owner/item foreign key and an item-kind guard. Deleting an Item cascades to its details. It depends on 001 and 003, was tested locally with PGlite, and has not been verified in production.
+
+`018_inventory_location_history.sql` adds owner-scoped location-change history and a hardened trigger on inventory details. It depends on 017, cascades on detail deletion, and does not backfill earlier locations. PGlite tests passed; production application remains unverified.
