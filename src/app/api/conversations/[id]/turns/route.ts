@@ -56,6 +56,6 @@ export function POST(req: Request, ctx: Context) {
     if (inserted.error) throw new HttpError(503, "Answer generated but could not be saved. Please retry.");
     // The turn is durable even if updating the list's ordering fails.
     await client.from("ai_conversations").update({ updated: new Date().toISOString() }).eq("id", id).eq("owner", user.id);
-    return { ...inserted.data, ai_proposals: result.aiProposals ?? [], ai_update_proposals: result.aiUpdateProposals ?? [], ai_deletion_proposals: result.aiDeletionProposals ?? [], ai_sources: result.aiSources ?? [], source_history_available: sourceHistoryAvailable };
+    return { ...inserted.data, ai_proposals: result.aiProposals ?? [], ai_update_proposals: result.aiUpdateProposals ?? [], ai_deletion_proposals: result.aiDeletionProposals ?? [], people_sources: result.peopleSources ?? [], ai_sources: result.aiSources ?? [], source_history_available: sourceHistoryAvailable };
   }, req);
 }

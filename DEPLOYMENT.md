@@ -23,3 +23,5 @@ Apply `database/012_people.sql` after 003 to enable managed People records. This
 Apply `database/013_people_interactions.sql` after 012 to enable managed interaction history. The device database upgrades in the browser; close other Memento tabs if they block the upgrade. Production migration application and isolation remain unverified.
 
 Apply `database/014_people_profile.sql` after 012 for extended people profiles. Without it, the app falls back to old fields and displays a setup notice; nonempty extended fields cannot be saved. Live schema-cache behavior and production application remain unverified.
+
+Apply `database/015_people_ai_consent.sql` after 012 for per-person AI recall approval. Until it is applied the UI shows a setup notice and older contact operations use a limited fallback. Verify account-level and per-person opt-in, RLS and provider data handling in an isolated environment.

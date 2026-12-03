@@ -19,7 +19,7 @@ test("non-destructive migration chain preserves records and isolates two users",
     await db.exec(await readFile("database/001_workspace.sql", "utf8"));
     await db.query("insert into auth.users(id,email) values ($1,'alice@example.test'),($2,'bob@example.test')", [alice,bob]);
     await db.query("insert into public.memories(owner,title,kind,collection,content) values ($1,'Existing record','Note','Personal','Kept safe')", [alice]);
-    for (const file of ["003_accounts", "004_search", "005_assistant_history", "006_conversations", "007_ai_memories", "008_conversation_search", "009_conversation_ai_sources", "010_ai_memory_versions", "011_ai_memory_search", "012_people", "013_people_interactions", "014_people_profile"])
+    for (const file of ["003_accounts", "004_search", "005_assistant_history", "006_conversations", "007_ai_memories", "008_conversation_search", "009_conversation_ai_sources", "010_ai_memory_versions", "011_ai_memory_search", "012_people", "013_people_interactions", "014_people_profile", "015_people_ai_consent"])
       await db.exec(await readFile(`database/${file}.sql`, "utf8"));
     await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({ sub: alice })]);
     await db.exec("set role authenticated");
@@ -36,6 +36,8 @@ test("non-destructive migration chain preserves records and isolates two users",
     await db.query("insert into public.people_interactions(owner,person_id,occurred_at,kind) values ($1,$2,now(),'Meeting')", [alice,person.id]);
     await assert.rejects(db.query("insert into public.people_interactions(owner,person_id,occurred_at,kind) values ($1,$2,now(),'Forbidden')", [bob,person.id]));
     await assert.rejects(db.query("insert into public.people(owner,name) values ($1,'Forbidden')", [bob]));
+    assert.equal((await db.query<{allow_ai: boolean}>("select allow_ai from public.people where id=$1", [person.id])).rows[0].allow_ai, false);
+    assert.equal((await db.query("update public.people set allow_ai=true where id=$1 returning id", [person.id])).rows.length, 1);
     await db.query("insert into public.assistant_history(owner,title,question,answer) values ($1,'Saved','Question','Answer')", [alice]);
     const conversation = (await db.query<{ id: string }>("insert into public.ai_conversations(owner,title) values ($1,'Private conversation') returning id", [alice])).rows[0];
     await db.query("insert into public.ai_conversation_turns(owner,conversation_id,question,answer) values ($1,$2,'Private question','Private answer')", [alice, conversation.id]);
@@ -59,6 +61,7 @@ test("non-destructive migration chain preserves records and isolates two users",
     assert.equal((await db.query("select * from public.people_interactions")).rows.length, 1);
     assert.equal((await db.query("delete from public.people_interactions returning id")).rows.length, 0);
     await assert.rejects(db.query("insert into public.people(owner,name) values ($1,'Blocked')", [alice]));
+    assert.equal((await db.query("update public.people set allow_ai=false returning id")).rows.length, 0);
     assert.equal((await db.query("delete from public.people returning id")).rows.length, 0);
     await db.exec("reset role");
     await db.query("delete from public.people where id=$1", [person.id]);

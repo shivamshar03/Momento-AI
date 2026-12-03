@@ -114,12 +114,12 @@ Managed accounts can manually maintain AI memories after `database/007_ai_memori
 
 In a connected writable workspace, Quick Capture can request an AI preview from the configured provider. Review, edit or remove suggested records and explicitly save the batch. Only text is supported; AI preview sends your text and browser time zone to the provider. Device mode continues to offer manual capture.
 
-The People page stores names, relationships, contact details, birthdays and notes. Connected accounts require migration `012_people.sql`; device-mode records remain in the browser. Automatic reminders and AI search for people are not yet available.
+The People page stores names, relationships, contact details, birthdays and notes. Connected accounts require migration `012_people.sql`; device-mode records remain in the browser. Automatic reminders are not yet available. With migration `015_people_ai_consent.sql`, users may separately opt in individual people and account-level AI recall.
 
 A saved birthday can be used to prepare a one-time reminder for user review. It defaults to 9:00 AM in the device time zone and uses February 28 for a February 29 birthday in non-leap years; it does not repeat automatically.
 
 A person can also be used to prepare a one-time follow-up reminder for review; no message is sent and the reminder does not repeat automatically.
 
-People profiles can also hold occupation, interests and an anniversary after migration `014_people_profile.sql` is applied. Existing contacts and old clients remain supported; these fields are still private and are not yet part of AI search or automatic reminders.
+People profiles can also hold occupation, interests and an anniversary after migration `014_people_profile.sql` is applied. Existing contacts and old clients remain supported; these fields are still private and are not currently sent to the AI provider or used in automatic reminders.
 
 Anniversary dates can also prepare reviewed one-time reminders using the same local-time and leap-day rules; they do not recur automatically.

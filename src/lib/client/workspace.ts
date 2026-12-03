@@ -165,7 +165,7 @@ export async function ask(
 ) {
   const { items, managed } = useWorkspace.getState();
   if (managed)
-    return json<{ answer: string; sources: Memory[]; aiSources?: { id: string; title: string }[]; aiProposals?: Input[]; aiDeletionProposals?: { id: string; title: string; kind: string }[]; aiUpdateProposals?: { id: string; title: string; updated: string; draft: Input }[] }>("/api/assistant", {
+    return json<{ answer: string; sources: Memory[]; aiSources?: { id: string; title: string }[]; aiProposals?: Input[]; aiDeletionProposals?: { id: string; title: string; kind: string }[]; aiUpdateProposals?: { id: string; title: string; updated: string; draft: Input }[]; peopleSources?: { id: string; name: string }[] }>("/api/assistant", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question, mode }),

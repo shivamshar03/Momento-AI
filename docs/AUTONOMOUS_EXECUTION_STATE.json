@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "reviewed_one_time_anniversary_reminders",
+  "current_feature": "consented_people_ai_recall",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -33,7 +33,8 @@
     "people_interaction_crud_managed_and_device",
     "reviewed_one_time_person_follow_up_reminder",
     "people_occupation_interests_anniversary_fields",
-    "reviewed_one_time_anniversary_reminder_draft"
+    "reviewed_one_time_anniversary_reminder_draft",
+    "managed_people_ai_recall_with_per_contact_consent"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -55,7 +56,8 @@
     "birthday_reminders_manual_one_time_no_recurrence",
     "people_interactions_latest_100_no_attachments_or_ai_search",
     "follow_up_reminders_manual_one_time_no_contact_link",
-    "anniversary_reminders_manual_one_time_no_recurrence"
+    "anniversary_reminders_manual_one_time_no_recurrence",
+    "people_recall_keyword_only_no_device_or_persisted_conversation_citations"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -70,10 +72,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "anniversary drafts: focused date tests, typecheck and lint passed; browser and production scheduling unverified",
-  "latest_commit_sha": "90a0deb57674f81db9f3bdcfcc4b5fe6da78db04",
-  "latest_confirmed_pushed_commit_sha": "90a0deb57674f81db9f3bdcfcc4b5fe6da78db04",
-  "checkpoint_note": "Last verified pushed SHA before pending anniversary reminder feature commit.",
+  "test_status": "People AI consent: focused preference, relevance, RLS/migration and compatibility tests, typecheck and lint passed; live provider/PostgREST unverified",
+  "latest_commit_sha": "e11a41ddf3f603b65eb87543e1176093a1d4dc42",
+  "latest_confirmed_pushed_commit_sha": "e11a41ddf3f603b65eb87543e1176093a1d4dc42",
+  "checkpoint_note": "Last verified pushed SHA before pending People AI consent feature commit; Phase 1 remains incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: not applied to production",
@@ -85,12 +87,13 @@
     "database/011_ai_memory_search.sql: not applied to production",
     "database/012_people.sql: not applied to production",
     "database/013_people_interactions.sql: not applied to production",
-    "database/014_people_profile.sql: not applied to production"
+    "database/014_people_profile.sql: not applied to production",
+    "database/015_people_ai_consent.sql: not applied to production"
   ],
   "external_dependencies": [
     "Supabase Auth, PostgreSQL and Storage for managed mode",
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push anniversary drafts; continue People and remaining Phase 2 work."
+  "next_executable_step": "Commit and push consented People recall; continue People source references, inventory and remaining roadmap."
 }

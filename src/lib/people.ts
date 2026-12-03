@@ -8,10 +8,11 @@ export const personInput = z.object({
   anniversary: z.iso.date().nullable().default(null),
   occupation: z.string().trim().max(150).default(""),
   interests: z.string().trim().max(1000).default(""),
+  allow_ai: z.boolean().default(false),
   notes: z.string().trim().max(4000),
 });
 // Stored data may predate API validation; read it without discarding legacy rows.
-export const personRecord = z.object({ id: z.string().uuid(), name: z.string(), relationship: z.string(), email: z.string(), phone: z.string(), birthday: z.string().nullable(), notes: z.string(), anniversary: z.string().nullable().default(null), occupation: z.string().default(""), interests: z.string().default(""), created: z.string(), updated: z.string() });
+export const personRecord = z.object({ id: z.string().uuid(), name: z.string(), relationship: z.string(), email: z.string(), phone: z.string(), birthday: z.string().nullable(), notes: z.string(), anniversary: z.string().nullable().default(null), occupation: z.string().default(""), interests: z.string().default(""), allow_ai: z.boolean().default(false), created: z.string(), updated: z.string() });
 export type PersonInput = z.infer<typeof personInput>;
 export type Person = PersonInput & { id: string; created: string; updated: string };
 
@@ -57,5 +58,14 @@ export function followUpReminder(person: Pick<Person, "name">, now = new Date())
 /** Distinguish omitted fields from explicit clearing by older clients. */
 export function personProfileChanges(raw: unknown, input: PersonInput) {
   const present = (key: string) => raw !== null && typeof raw === "object" && Object.prototype.hasOwnProperty.call(raw, key);
-  return { ...(present("anniversary") ? { anniversary: input.anniversary } : {}), ...(present("occupation") ? { occupation: input.occupation } : {}), ...(present("interests") ? { interests: input.interests } : {}) };
+  return { ...(present("anniversary") ? { anniversary: input.anniversary } : {}), ...(present("occupation") ? { occupation: input.occupation } : {}), ...(present("interests") ? { interests: input.interests } : {}), ...(present("allow_ai") ? { allow_ai: input.allow_ai } : {}) };
+}
+
+/** Select explicitly approved people relevant to the user's question. */
+export function selectRelevantPeople<T extends { allow_ai: boolean; name: string; relationship: string; notes: string }>(people: T[], question: string, brief = false): T[] {
+  const approved = people.filter((person) => person.allow_ai);
+  if (brief) return approved.slice(0, 5);
+  const common = new Set(["the", "and", "what", "where", "when", "have", "about", "does", "with", "from", "that", "this", "your", "which", "know", "tell"]);
+  const words = (question.toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu) || []).filter((word) => word.length >= 3 && !common.has(word));
+  return approved.filter((person) => { const text = `${person.name} ${person.relationship} ${person.notes}`.toLocaleLowerCase(); return words.some((word) => text.includes(word)); }).slice(0, 5);
 }

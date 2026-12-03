@@ -8,6 +8,7 @@ import { unseal } from "./secrets";
 import { HttpError } from "./auth";
 import { boundedContext } from "../conversations";
 import { inputSchema, type Memory, type Input } from "../memory";
+import { selectRelevantPeople } from "../people";
 import { selectRelevantAiMemories, rankSemanticAiMemories } from "../ai-memory";
 import { readOnlyToolDefinitions, reminderProposalDefinition, deletionProposalDefinition, updateProposalDefinition } from "../ai-tool-schema";
 import { executeReadOnlyTool, prepareReminderProposal, parseDeletionProposal, parseUpdateProposal } from "./ai-tools";
@@ -95,13 +96,17 @@ export async function recall(
       aiMemories = mergeSearchResults(lexicalAiMemories, rankSemanticAiMemories(query.value, pairs)).slice(0, 10);
     }
   }
+  const peopleCandidates = key && account.preferences?.peopleAiEnabled === true
+    ? await db()`select id,name,relationship,birthday,notes,allow_ai from public.people where owner=${owner} and allow_ai order by updated desc limit 100`
+    : [];
+  const people = selectRelevantPeople(peopleCandidates as { id: string; name: string; relationship: string; birthday: string | null; notes: string; allow_ai: boolean }[], question, mode === "brief");
   if (mode === "brief" && !key)
     throw new HttpError(
       409,
       "Connect an AI provider in Settings to generate a briefing.",
     );
   const useTools = account.preferences?.aiToolsEnabled === true;
-  if ((!sources.length && !history.length && !aiMemories.length && !useTools) || !key)
+  if ((!sources.length && !history.length && !aiMemories.length && !people.length && !useTools) || !key)
     return {
       answer: sources.length
         ? "Here’s what I found in your workspace."
@@ -117,6 +122,7 @@ export async function recall(
     { role: "user", content: JSON.stringify({
       question: mode === "brief" ? "Give a short briefing of these recent memories. Highlight open reminders and their due dates." : question,
       previousConversation: boundedContext(history),
+      approvedPeople: people.map(({ id, name, relationship, birthday, notes }) => ({ id, name, relationship, birthday, notes: notes.slice(0, 1200) })),
       approvedAiMemories: aiMemories.map(({ id, title, content, category, provenance, confidence }) => ({ id, title, content: String(content).slice(0, 1200), category, provenance, confidence })),
       memories: sources.map(({ id, title, content, url, due }) => ({ id, title, content: content.slice(0, 3000), url, due })),
     }) },
@@ -177,5 +183,5 @@ export async function recall(
   }
   const answer = z.string().trim().min(1).max(24000).safeParse(response.content);
   if (!answer.success) throw new HttpError(502, "The AI provider returned an invalid answer.");
-  return { answer: answer.data, sources, aiProposals: proposals, aiUpdateProposals: updateProposals, aiDeletionProposals: deletionProposals, aiSources: aiMemories.map(({ id, title }) => ({ id, title })) };
+  return { answer: answer.data, sources, aiProposals: proposals, aiUpdateProposals: updateProposals, aiDeletionProposals: deletionProposals, peopleSources: people.map(({ id, name }) => ({ id, name })), aiSources: aiMemories.map(({ id, title }) => ({ id, title })) };
 }

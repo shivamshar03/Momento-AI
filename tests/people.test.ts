@@ -1,10 +1,10 @@
 import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { personInput, personRecord, personProfileChanges, birthdayReminder, anniversaryReminder, followUpReminder, interactionInput } from "../src/lib/people";
+import { personInput, personRecord, personProfileChanges, selectRelevantPeople, birthdayReminder, anniversaryReminder, followUpReminder, interactionInput } from "../src/lib/people";
 import { devicePeople, deviceSavePerson, deviceRemovePerson } from "../src/lib/client/device-people";
 
-const person = { name: "Asha", relationship: "Friend", email: "asha@example.test", phone: "12345", birthday: "1990-02-28", anniversary: null, occupation: "", interests: "", notes: "Enjoys hiking" };
+const person = { name: "Asha", relationship: "Friend", email: "asha@example.test", phone: "12345", birthday: "1990-02-28", anniversary: null, occupation: "", interests: "", allow_ai: false, notes: "Enjoys hiking" };
 test("people inputs validate names, email and dates", () => {
   assert.equal(personInput.safeParse(person).success, true);
   assert.equal(personInput.safeParse({ ...person, name: " " }).success, false);
@@ -49,8 +49,8 @@ test("follow-up reminder prepares a one-time next-day draft", () => {
 
 
 test("legacy people edits preserve extended fields unless explicitly provided", () => {
-  const { anniversary: _anniversary, occupation: _occupation, interests: _interests, ...legacy } = person;
-  void _anniversary; void _occupation; void _interests;
+  const { anniversary: _anniversary, occupation: _occupation, interests: _interests, allow_ai: _allow, ...legacy } = person;
+  void _anniversary; void _occupation; void _interests; void _allow;
   const parsed = personInput.parse(legacy);
   assert.deepEqual(personProfileChanges(legacy, parsed), {});
   assert.deepEqual(personProfileChanges({ ...legacy, occupation: "" }, parsed), { occupation: "" });
@@ -68,4 +68,13 @@ test("anniversary draft uses the next local occurrence and does not repeat", () 
   assert.equal(date.getFullYear(), 2026); assert.equal(date.getMonth(), 1); assert.equal(date.getDate(), 28); assert.equal(date.getHours(), 9);
   assert.equal(draft.title, "Anniversary: Asha");
   assert.equal(anniversaryReminder({ name: "No date", anniversary: null }), null);
+});
+
+
+test("person AI recall selects only individually approved relevant records", () => {
+  const approved = { ...person, id: "a", allow_ai: true }, privatePerson = { ...person, id: "b", allow_ai: false };
+  assert.deepEqual(selectRelevantPeople([privatePerson, approved], "What do I know about Asha?").map((item) => item.id), ["a"]);
+  assert.deepEqual(selectRelevantPeople([approved], "Where is my passport?"), []);
+  assert.deepEqual(personProfileChanges({ name: "Asha" }, personInput.parse(person)), {});
+  assert.deepEqual(personProfileChanges({ allow_ai: false }, personInput.parse(person)), { allow_ai: false });
 });

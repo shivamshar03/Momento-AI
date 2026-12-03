@@ -15,3 +15,6 @@ export function missingAiMemorySearch(error: { code?: string; message?: string }
 export function missingPeopleProfileColumns(error: { code?: string; message?: string } | null | undefined) {
   return Boolean(error && ["PGRST204", "42703"].includes(error.code || "") && /\b(occupation|interests|anniversary)\b/i.test(error.message || ""));
 }
+export function missingPeopleAiConsentColumn(error: { code?: string; message?: string } | null | undefined) {
+  return Boolean(error && ["PGRST204", "42703"].includes(error.code || "") && /\ballow_ai\b/i.test(error.message || ""));
+}

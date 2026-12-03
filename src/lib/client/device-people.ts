@@ -23,7 +23,8 @@ export async function devicePeople(query: string, page: number) {
   return { items: matches.slice(page * 20, page * 20 + 20).map((person) => personRecord.parse(person)), nextPage: matches.length > (page + 1) * 20 ? page + 1 : null };
 }
 export async function deviceSavePerson(input: PersonInput, id?: string): Promise<Person> {
-  const value = personInput.parse(input), db = await database(), tx = db.transaction("people", "readwrite"), done = complete(tx), store = tx.objectStore("people");
+  // Device contacts are not sent to a provider by this feature.
+  const value = personInput.parse({ ...input, allow_ai: false }), db = await database(), tx = db.transaction("people", "readwrite"), done = complete(tx), store = tx.objectStore("people");
   const previous = id ? await read<Person | undefined>(store.get(id)) : undefined;
   if (id && !previous) { await done; throw new Error("Person not found."); }
   const now = new Date().toISOString(), person: Person = { ...value, id: id || crypto.randomUUID(), created: previous?.created || now, updated: now };

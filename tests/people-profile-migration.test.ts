@@ -16,10 +16,12 @@ test("extended people migration preserves old records and owner/write access", a
     await db.exec(await readFile("database/012_people.sql", "utf8"));
     await db.query("insert into public.people(owner,name,notes) values ($1,'Existing','Preserved')", [alice]);
     await db.exec(await readFile("database/014_people_profile.sql", "utf8"));
+    await db.exec(await readFile("database/015_people_ai_consent.sql", "utf8"));
     await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({sub: alice})]); await db.exec("set role authenticated");
     const row = (await db.query<{ name: string; notes: string; occupation: string; anniversary: string | null }>("select name,notes,occupation,anniversary from public.people")).rows[0];
     assert.deepEqual(row, { name: "Existing", notes: "Preserved", occupation: "", anniversary: null });
     assert.equal((await db.query("update public.people set occupation='Engineer' returning id")).rows.length, 1);
+    assert.equal((await db.query<{ allow_ai: boolean }>("select allow_ai from public.people")).rows[0].allow_ai, false);
     await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({sub: bob})]);
     assert.equal((await db.query("select * from public.people")).rows.length, 0);
     assert.equal((await db.query("update public.people set occupation='Other' returning id")).rows.length, 0);

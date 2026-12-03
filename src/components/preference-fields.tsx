@@ -9,6 +9,7 @@ export function readPreferences(data: FormData) {
     aiMemorySemanticEnabled: data.has("aiMemorySemanticEnabled"),
     aiToolsEnabled: data.has("aiToolsEnabled"),
     aiMemoryAutoSuggest: data.has("aiMemoryAutoSuggest"),
+    peopleAiEnabled: data.has("peopleAiEnabled"),
     snoozeMinutes: Number(data.get("snoozeMinutes")),
   });
 }
@@ -54,6 +55,10 @@ export function PreferenceFields({
         <input type="number" name="snoozeMinutes" min={1} max={1440} required defaultValue={preferences.snoozeMinutes} />
         <small>Choose 1 to 1,440 minutes. Applies to new notifications and in-app snooze.</small>
       </label>
+      {showAiMemoryConsent && managed && <label className="check-option">
+        <input type="checkbox" name="peopleAiEnabled" defaultChecked={preferences.peopleAiEnabled} />
+        Allow individually approved people names, relationships, birthdays and notes to be sent to your AI provider when relevant. Email addresses and phone fields are excluded; notes may contain sensitive information.
+      </label>}
       {showAiMemoryConsent && managed && <label className="check-option">
         <input type="checkbox" name="aiMemoryAutoSuggest" defaultChecked={preferences.aiMemoryAutoSuggest} />
         Automatically request an unsaved AI-memory suggestion after each managed conversation turn. This sends the exchange to your AI provider and may incur additional costs; saving still requires your review.

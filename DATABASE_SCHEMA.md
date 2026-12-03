@@ -21,3 +21,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `013_people_interactions.sql` adds owner-scoped dated people interactions and a composite foreign key to 012; deleting a person cascades to interactions. Local PGlite migration-chain and isolation tests passed. Production application has not been verified.
 
 `014_people_profile.sql` adds occupation, interests and anniversary fields to 012 with backward-compatible defaults and column update grants. PGlite migration and RLS tests passed. Production application has not been verified.
+
+`015_people_ai_consent.sql` adds per-person AI approval, default false, to 012. Local migration-chain and RLS tests passed; production application has not been verified.
