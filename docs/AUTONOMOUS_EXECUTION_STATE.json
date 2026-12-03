@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "bounded_habit_streaks",
+  "current_feature": "journal_text_search",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -53,7 +53,8 @@
     "plain_text_journal_entries_managed_and_device",
     "monthly_category_spending_per_currency",
     "monthly_currency_budgets_managed_and_device",
-    "bounded_habit_streaks_through_selected_date"
+    "bounded_habit_streaks_through_selected_date",
+    "journal_owner_scoped_paginated_text_search"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -92,7 +93,8 @@
     "journal_plain_text_mood_no_attachments_search_ai_or_private_vault",
     "finance_category_totals_top_20_plus_remainder_no_budget_or_chart",
     "budgets_monthly_per_currency_no_category_recurrence_or_alerts",
-    "habit_streaks_bounded_365_no_full_history_or_schedules"
+    "habit_streaks_bounded_365_no_full_history_or_schedules",
+    "journal_search_substring_no_index_tags_or_semantic_search"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -107,10 +109,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "habit streaks: focused calendar/leap-day, cap, device and isolation tests, typecheck and lint passed; live Supabase/browser unverified",
-  "latest_commit_sha": "9c6145513085a5e6ca76c55657826422c7c7778c",
-  "latest_confirmed_pushed_commit_sha": "9c6145513085a5e6ca76c55657826422c7c7778c",
-  "checkpoint_note": "Last verified pushed SHA before bounded habit streaks commit; phases remain incomplete.",
+  "test_status": "journal search: focused literal matching, pagination, device and isolation tests, typecheck and lint passed; live Supabase/browser unverified",
+  "latest_commit_sha": "d250d3c2a731a480c429246742dcb95154e3f8b0",
+  "latest_confirmed_pushed_commit_sha": "d250d3c2a731a480c429246742dcb95154e3f8b0",
+  "checkpoint_note": "Last verified pushed SHA before journal search commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -136,12 +138,13 @@
     "database/025_habits.sql: production application unverified",
     "database/026_journal.sql: production application unverified",
     "database/027_finance_category_summary.sql: production application unverified",
-    "database/028_finance_budgets.sql: production application unverified"
+    "database/028_finance_budgets.sql: production application unverified",
+    "database/029_journal_search.sql: production application unverified"
   ],
   "external_dependencies": [
     "Supabase Auth, PostgreSQL and Storage for managed mode",
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push bounded streaks, then continue remaining roadmap."
+  "next_executable_step": "Commit and push journal search, then continue remaining roadmap."
 }

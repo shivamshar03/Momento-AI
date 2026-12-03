@@ -53,3 +53,5 @@ Monthly category spending is grouped separately per currency and includes the to
 A monthly budget is keyed by month and currency. Its comparison uses the full monthly expense total in the same currency and arbitrary-precision integer arithmetic. Budgets do not block payments or recur.
 
 Habit streaks count consecutive checked-in calendar dates ending on the selected day, querying at most 365 days with an explicit lower-bound label. UTC arithmetic avoids daylight-saving shifts.
+
+Journal search uses literal case-insensitive substring matching and paginates in the database under invoker RLS, with query text in the POST body. Device searches operate locally; no AI is involved.

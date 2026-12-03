@@ -51,3 +51,5 @@ Apply `database/026_journal.sql` after 003 for managed journal entries. Producti
 Apply `database/027_finance_category_summary.sql` after 021 to enable managed spending by category. Ledger and monthly totals remain usable without it. Production application remains unverified.
 
 Apply `database/028_finance_budgets.sql` after 003 for managed budgets. Production application remains unverified. Device finance upgrades to IndexedDB version 2; close other tabs if the upgrade is blocked.
+
+Apply `database/029_journal_search.sql` after 026 for managed journal search. Journal browsing remains available without it. Production application and schema cache behavior are unverified.
