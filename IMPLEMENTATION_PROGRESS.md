@@ -287,3 +287,7 @@ A habit can show its checked or unchecked state for up to 30 calendar dates endi
 ### Goal milestones — Phase 2 increment
 
 Goals can have manually created, edited, completed, reopened and deleted milestones in managed and device modes. The first 100 milestones per goal are shown; the UI prevents creating more while that limit is reached. Milestone completion is independent of the goal's numeric progress and completion status. Goal deletion removes its milestones and the UI requires explicit confirmation. Managed milestones use owner RLS and a composite owner/goal foreign key; device storage upgrades the goals database to IndexedDB version 2 and deletes milestones atomically with their goal. `031_goal_milestones.sql` depends on 024 and remains unverified in production. Focused validation, device-upgrade/cascade, owner isolation and read-only tests, typecheck and lint passed; live Supabase and browser flows remain unverified.
+
+### Category spending bars — Phase 2 increment
+
+Monthly category spending now includes accessible progress bars showing each displayed category's percentage of expenses in its own currency, including the combined remainder. Percentages are rounded down and computed using exact integers; currencies are never mixed. This is a category breakdown for one selected month, not a multi-month spending chart. No new migration is required. Focused exact-arithmetic tests, typecheck and lint passed; browser layout remains unverified.

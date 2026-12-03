@@ -68,3 +68,12 @@ export function budgetDifference(limit: number, spent: string) {
   const difference = BigInt(limit) - BigInt(spent);
   return { exceeded: difference < BigInt(0), amount: (difference < BigInt(0) ? -difference : difference).toString() };
 }
+/** Percentages are per-currency shares of the displayed categories and combined remainder. */
+export function categoryShares(rows: CategorySummary[]) {
+  const totals = new Map<CategorySummary["currency"], bigint>();
+  for (const row of rows) {
+    if (!/^\d+$/.test(row.total_minor)) throw new Error("Invalid category total.");
+    totals.set(row.currency, (totals.get(row.currency) || BigInt(0)) + BigInt(row.total_minor));
+  }
+  return rows.map((row) => { const total = totals.get(row.currency) || BigInt(0); return { ...row, percent: total === BigInt(0) ? 0 : Number(BigInt(row.total_minor) * BigInt(100) / total) }; });
+}

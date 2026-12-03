@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "goal_milestones",
+  "current_feature": "finance_category_spending_bars",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -60,7 +60,8 @@
     "estimated_subscription_monthly_cost_per_currency",
     "overview_upcoming_renewals_and_estimates",
     "bounded_habit_checkin_history",
-    "goal_milestones_managed_and_device"
+    "goal_milestones_managed_and_device",
+    "monthly_category_spending_bars"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -105,7 +106,8 @@
     "subscription_estimate_average_not_payment_forecast_or_dashboard",
     "subscription_overview_next_30_days_manual_renewal_dates",
     "habit_history_last_30_dates_no_schedule_or_calendar_navigation",
-    "goal_milestones_first_100_no_reordering_or_progress_link"
+    "goal_milestones_first_100_no_reordering_or_progress_link",
+    "finance_chart_category_only_no_multi_month_trend"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -120,10 +122,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "goal milestones: focused validation, device upgrade/cascade and owner/read-only migration tests, typecheck and lint passed; live Supabase/browser unverified",
-  "latest_commit_sha": "4b3ed960c757a11df73d52b4afeebc904ad1fc65",
-  "latest_confirmed_pushed_commit_sha": "4b3ed960c757a11df73d52b4afeebc904ad1fc65",
-  "checkpoint_note": "Last verified pushed SHA before goal milestone commit; phases remain incomplete.",
+  "test_status": "category bars: focused exact-percentage tests, typecheck and lint passed; browser layout unverified",
+  "latest_commit_sha": "05d4fcc707b1c158345049163182d66589967858",
+  "latest_confirmed_pushed_commit_sha": "05d4fcc707b1c158345049163182d66589967858",
+  "checkpoint_note": "Last verified pushed SHA before category spending bars commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -159,5 +161,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push goal milestones, then continue remaining roadmap."
+  "next_executable_step": "Commit and push category spending bars, then continue remaining roadmap."
 }

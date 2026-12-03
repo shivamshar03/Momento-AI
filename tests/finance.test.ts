@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { transactionInput, parseAmount, formatAmount, monthBounds, formatMinorTotal, summarizeTransactions, summarizeCategories, budgetInput, budgetDifference } from "../src/lib/finance";
+import { transactionInput, parseAmount, formatAmount, monthBounds, formatMinorTotal, summarizeTransactions, summarizeCategories, budgetInput, budgetDifference, categoryShares } from "../src/lib/finance";
 import { deviceSaveTransaction, deviceTransactions, deviceRemoveTransaction } from "../src/lib/client/device-finance";
 
 test("amounts and transactions validate exact currency values", () => {
@@ -41,4 +41,10 @@ test("category summary bounds results while preserving exact totals and currency
 test("budgets compare exact totals without mixing currencies or losing large values", () => {
   assert.equal(budgetInput.safeParse({ currency: "INR", limit_minor: 100 }).success, true); assert.equal(budgetInput.safeParse({ currency: "INR", limit_minor: 0 }).success, false);
   assert.deepEqual(budgetDifference(100, "99"), { exceeded: false, amount: "1" }); assert.deepEqual(budgetDifference(100, "900719925474099312"), { exceeded: true, amount: "900719925474099212" }); assert.throws(() => budgetDifference(100, "-1"));
+});
+
+test("category chart percentages stay separate by currency and use exact large integer totals", () => {
+  const rows = [{ currency: "INR" as const, category: "Food", total_minor: "900719925474099300", is_other: false }, { currency: "INR" as const, category: "Travel", total_minor: "300239975158033100", is_other: false }, { currency: "USD" as const, category: "Food", total_minor: "99", is_other: false }];
+  assert.deepEqual(categoryShares(rows).map((row) => row.percent), [75, 25, 100]);
+  assert.throws(() => categoryShares([{ ...rows[0], total_minor: "-1" }]));
 });
