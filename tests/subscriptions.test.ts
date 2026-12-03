@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { subscriptionInput } from "../src/lib/subscriptions";
+import { subscriptionInput, subscriptionReminder } from "../src/lib/subscriptions";
 import { deviceSaveSubscription, deviceSubscriptions, deviceRemoveSubscription } from "../src/lib/client/device-subscriptions";
 const input = { name: "Internet", amount_minor: 999, currency: "INR" as const, frequency: "monthly" as const, renewal_date: "2027-01-01", cancelled: false, notes: "" };
 test("subscription data validates amounts, frequency, date and owner fields", () => {
@@ -13,4 +13,10 @@ test("device subscriptions persist, paginate, edit and delete", async () => {
   assert.equal((await deviceSubscriptions(0)).items.length, 25); assert.equal((await deviceSubscriptions(0)).nextPage, 1); assert.equal((await deviceSubscriptions(1)).items.length, 1);
   const changed = await deviceSaveSubscription({ ...input, cancelled: true }, first.id); assert.equal(changed.created, first.created); assert.equal(changed.cancelled, true);
   await deviceRemoveSubscription(first.id); await assert.rejects(deviceRemoveSubscription(first.id)); await assert.rejects(deviceSaveSubscription(input, first.id));
+});
+
+test("renewal reminders are reviewed one-time drafts only for active future subscriptions", () => {
+  const now = new Date(2026, 11, 1, 10), draft = subscriptionReminder(input, now); assert.ok(draft);
+  assert.equal(draft.title, "Renewal: Internet"); assert.equal(new Date(draft.due).getHours(), 9); assert.equal(draft.kind, "Reminder");
+  assert.equal(subscriptionReminder({ ...input, cancelled: true }, now), null); assert.equal(subscriptionReminder({ ...input, renewal_date: "2026-02-30" }, now), null); assert.equal(subscriptionReminder({ ...input, renewal_date: "2026-01-01" }, now), null);
 });

@@ -529,7 +529,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
           ) : view === "Finance" ? (
             <Finance managed={managed} writable={access.writable} />
           ) : view === "Subscriptions" ? (
-            <Subscriptions managed={managed} writable={access.writable} />
+            <Subscriptions managed={managed} writable={access.writable} reviewReminder={(draft) => setOverlay({ type: "editor", kind: "Reminder", draft })} />
           ) : view === "AI memories" && access.ai ? (
             <AiMemories managed={managed} writable={access.writable} initialSuggestion={memorySuggestion} initialDraft={memoryDraft} />
           ) : view === "Ask Memento" ? (
