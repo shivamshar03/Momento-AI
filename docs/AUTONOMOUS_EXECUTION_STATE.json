@@ -88,9 +88,9 @@
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
   "test_status": "People picker: typecheck, lint and existing People/lending tests passed; interactive browser and live Supabase unverified",
-  "latest_commit_sha": "0fb946b0bfc6e22e09c69e2b505a0e0ba61339ec",
-  "latest_confirmed_pushed_commit_sha": "0fb946b0bfc6e22e09c69e2b505a0e0ba61339ec",
-  "checkpoint_note": "Last verified pushed SHA before lending People picker commit; phases remain incomplete.",
+  "latest_commit_sha": "aff5f2e3c5b5ce792e02b8ed333dc2be6a309f3e",
+  "latest_confirmed_pushed_commit_sha": "aff5f2e3c5b5ce792e02b8ed333dc2be6a309f3e",
+  "checkpoint_note": "Last verified pushed feature SHA before this checkpoint commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: not applied to production",
@@ -115,5 +115,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push lending People picker; continue remaining Phase 2 features."
+  "next_executable_step": "Continue Phase 2 personal finance and subscriptions, then remaining roadmap; verify pending migrations and live integrations when credentials are available."
 }
