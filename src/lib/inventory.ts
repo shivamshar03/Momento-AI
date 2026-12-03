@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Memory } from "./memory";
 export const inventoryInput = z.object({
   location: z.string().trim().max(500),
   purchase_date: z.iso.date().nullable(),
@@ -18,3 +19,12 @@ export function parseRupees(value: string): number | null {
 }
 export function formatRupees(paise: number | null) { return paise === null ? "" : `${Math.floor(paise / 100)}.${String(paise % 100).padStart(2, "0")}`; }
 export type InventoryLocationHistory = { id: string; old_location: string; new_location: string; changed_at: string };
+
+/** Prepare a one-time expiry reminder; the user must review and save it. */
+export function warrantyReminder(item: Pick<Memory, "title" | "collection">, expiry: string | null, now = new Date()) {
+  if (!expiry || !z.iso.date().safeParse(expiry).success || !Number.isFinite(now.getTime()) || !item.title.trim()) return null;
+  const [year, month, day] = expiry.split("-").map(Number);
+  const due = new Date(0); due.setFullYear(year, month - 1, day); due.setHours(9, 0, 0, 0);
+  if (!Number.isFinite(due.getTime()) || due <= now) return null;
+  return { title: `Warranty expires: ${item.title.trim()}`.slice(0, 150), kind: "Reminder" as const, collection: item.collection, content: "One-time warranty expiry reminder. Review the date and time before saving.", url: "", due: due.toISOString(), done: false, pinned: false };
+}

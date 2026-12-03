@@ -328,11 +328,13 @@ export function Detail({
   close,
   edit,
   report,
+  reviewReminder,
 }: {
   id: string;
   close: () => void;
   edit: (m: Memory) => void;
   report: (s: string) => void;
+  reviewReminder: (draft: Input) => void;
 }) {
   const { items, save, remove, managed, access } = useWorkspace();
   const item = items.find((m) => m.id === id);
@@ -386,7 +388,7 @@ export function Detail({
             {item.filename}
           </Button>
         )}
-        {item.kind === "Item" && <InventoryDetails id={item.id} managed={managed} writable={access.writable} />}
+        {item.kind === "Item" && <InventoryDetails item={item} managed={managed} writable={access.writable} reviewReminder={reviewReminder} />}
         <small>
           Saved{" "}
           {new Date(item.created).toLocaleDateString("en-US", {
