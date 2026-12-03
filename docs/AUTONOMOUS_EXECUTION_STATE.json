@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "reviewed_one_time_follow_up_reminders",
+  "current_feature": "people_extended_profiles",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -31,7 +31,8 @@
     "people_core_crud_managed_and_device",
     "reviewed_one_time_birthday_reminder_draft",
     "people_interaction_crud_managed_and_device",
-    "reviewed_one_time_person_follow_up_reminder"
+    "reviewed_one_time_person_follow_up_reminder",
+    "people_occupation_interests_anniversary_fields"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -67,10 +68,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "follow-up drafts: focused date-boundary tests, typecheck and lint passed; browser layout and production delivery unverified",
-  "latest_commit_sha": "b1460f6d6c5372c2d45b3a6a735a809d09264498",
-  "latest_confirmed_pushed_commit_sha": "b1460f6d6c5372c2d45b3a6a735a809d09264498",
-  "checkpoint_note": "Last verified pushed SHA before pending follow-up reminder feature commit.",
+  "test_status": "extended people: focused migration/RLS, compatibility, legacy client and IndexedDB tests, typecheck and lint passed; live PostgREST and browser unverified",
+  "latest_commit_sha": "0c90178469fa8137c6fe32f51928e24d84eb3746",
+  "latest_confirmed_pushed_commit_sha": "0c90178469fa8137c6fe32f51928e24d84eb3746",
+  "checkpoint_note": "Last verified pushed SHA before pending extended profile feature commit; Phase 1 remains incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: not applied to production",
@@ -81,12 +82,13 @@
     "database/010_ai_memory_versions.sql: not applied to production",
     "database/011_ai_memory_search.sql: not applied to production",
     "database/012_people.sql: not applied to production",
-    "database/013_people_interactions.sql: not applied to production"
+    "database/013_people_interactions.sql: not applied to production",
+    "database/014_people_profile.sql: not applied to production"
   ],
   "external_dependencies": [
     "Supabase Auth, PostgreSQL and Storage for managed mode",
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push follow-up drafts; continue People Manager and remaining Phase 2 features."
+  "next_executable_step": "Commit and push extended profiles; add reviewed anniversary reminders and continue Phase 2."
 }

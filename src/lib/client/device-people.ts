@@ -1,4 +1,4 @@
-import { personInput, interactionInput, type Person, type PersonInput, type Interaction, type InteractionInput } from "../people";
+import { personInput, personRecord, interactionInput, type Person, type PersonInput, type Interaction, type InteractionInput } from "../people";
 let connection: Promise<IDBDatabase> | undefined;
 function database() {
   if (!connection) connection = new Promise((resolve, reject) => {
@@ -20,7 +20,7 @@ function complete(tx: IDBTransaction): Promise<void> { return new Promise((resol
 export async function devicePeople(query: string, page: number) {
   const db = await database(), people = await read<Person[]>(db.transaction("people").objectStore("people").getAll());
   const matches = people.filter((person) => person.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).sort((a, b) => b.updated.localeCompare(a.updated) || a.id.localeCompare(b.id));
-  return { items: matches.slice(page * 20, page * 20 + 20), nextPage: matches.length > (page + 1) * 20 ? page + 1 : null };
+  return { items: matches.slice(page * 20, page * 20 + 20).map((person) => personRecord.parse(person)), nextPage: matches.length > (page + 1) * 20 ? page + 1 : null };
 }
 export async function deviceSavePerson(input: PersonInput, id?: string): Promise<Person> {
   const value = personInput.parse(input), db = await database(), tx = db.transaction("people", "readwrite"), done = complete(tx), store = tx.objectStore("people");

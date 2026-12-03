@@ -10,7 +10,10 @@ test("device people upgrade preserves existing records and cascades interactions
     request.onupgradeneeded = () => request.result.createObjectStore("people", { keyPath: "id" }).add({ id, name: "Existing", relationship: "", email: "", phone: "", birthday: null, notes: "", created: now, updated: now });
     request.onerror = () => reject(request.error); request.onsuccess = () => { request.result.close(); resolve(); };
   });
-  assert.equal((await devicePeople("Existing", 0)).items[0].id, id);
+  const existing = (await devicePeople("Existing", 0)).items[0];
+  assert.equal(existing.id, id);
+  assert.equal(existing.occupation, "");
+  assert.equal(existing.anniversary, null);
   const interaction = await deviceSaveInteraction(id, { kind: "Meeting", notes: "Discussed project", occurred_at: now });
   assert.equal((await deviceInteractions(id))[0].id, interaction.id);
   await deviceRemovePerson(id);

@@ -1,10 +1,10 @@
 import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { personInput, birthdayReminder, followUpReminder, interactionInput } from "../src/lib/people";
+import { personInput, personRecord, personProfileChanges, birthdayReminder, followUpReminder, interactionInput } from "../src/lib/people";
 import { devicePeople, deviceSavePerson, deviceRemovePerson } from "../src/lib/client/device-people";
 
-const person = { name: "Asha", relationship: "Friend", email: "asha@example.test", phone: "12345", birthday: "1990-02-28", notes: "Enjoys hiking" };
+const person = { name: "Asha", relationship: "Friend", email: "asha@example.test", phone: "12345", birthday: "1990-02-28", anniversary: null, occupation: "", interests: "", notes: "Enjoys hiking" };
 test("people inputs validate names, email and dates", () => {
   assert.equal(personInput.safeParse(person).success, true);
   assert.equal(personInput.safeParse({ ...person, name: " " }).success, false);
@@ -45,4 +45,17 @@ test("follow-up reminder prepares a one-time next-day draft", () => {
   assert.equal(date.getFullYear(), 2027); assert.equal(date.getMonth(), 0); assert.equal(date.getDate(), 1); assert.equal(date.getHours(), 9);
   assert.equal(draft.title, "Follow up with Asha");
   assert.equal(followUpReminder({ name: " " }), null);
+});
+
+
+test("legacy people edits preserve extended fields unless explicitly provided", () => {
+  const { anniversary: _anniversary, occupation: _occupation, interests: _interests, ...legacy } = person;
+  void _anniversary; void _occupation; void _interests;
+  const parsed = personInput.parse(legacy);
+  assert.deepEqual(personProfileChanges(legacy, parsed), {});
+  assert.deepEqual(personProfileChanges({ ...legacy, occupation: "" }, parsed), { occupation: "" });
+  const stored = personRecord.parse({ ...legacy, id: crypto.randomUUID(), created: "2026-01-01", updated: "2026-01-01", email: "legacy-invalid-address" });
+  assert.equal(stored.email, "legacy-invalid-address");
+  assert.equal(stored.anniversary, null);
+  assert.equal(stored.occupation, "");
 });

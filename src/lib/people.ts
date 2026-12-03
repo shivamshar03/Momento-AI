@@ -5,8 +5,13 @@ export const personInput = z.object({
   email: z.union([z.literal(""), z.email().max(254)]),
   phone: z.string().trim().max(80),
   birthday: z.iso.date().nullable(),
+  anniversary: z.iso.date().nullable().default(null),
+  occupation: z.string().trim().max(150).default(""),
+  interests: z.string().trim().max(1000).default(""),
   notes: z.string().trim().max(4000),
 });
+// Stored data may predate API validation; read it without discarding legacy rows.
+export const personRecord = z.object({ id: z.string().uuid(), name: z.string(), relationship: z.string(), email: z.string(), phone: z.string(), birthday: z.string().nullable(), notes: z.string(), anniversary: z.string().nullable().default(null), occupation: z.string().default(""), interests: z.string().default(""), created: z.string(), updated: z.string() });
 export type PersonInput = z.infer<typeof personInput>;
 export type Person = PersonInput & { id: string; created: string; updated: string };
 
@@ -39,4 +44,11 @@ export function followUpReminder(person: Pick<Person, "name">, now = new Date())
   due.setDate(due.getDate() + 1);
   due.setHours(9, 0, 0, 0);
   return { title: `Follow up with ${person.name.trim()}`.slice(0, 150), kind: "Reminder" as const, collection: "Personal" as const, content: "One-time follow-up reminder. Review the date and time before saving.", url: "", due: due.toISOString(), done: false, pinned: false };
+}
+
+
+/** Distinguish omitted fields from explicit clearing by older clients. */
+export function personProfileChanges(raw: unknown, input: PersonInput) {
+  const present = (key: string) => raw !== null && typeof raw === "object" && Object.prototype.hasOwnProperty.call(raw, key);
+  return { ...(present("anniversary") ? { anniversary: input.anniversary } : {}), ...(present("occupation") ? { occupation: input.occupation } : {}), ...(present("interests") ? { interests: input.interests } : {}) };
 }

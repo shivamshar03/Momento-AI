@@ -12,3 +12,6 @@ export function legacyPage<T>(rows: T[], page: number) {
 export function missingAiMemorySearch(error: { code?: string; message?: string } | null | undefined) {
   return Boolean(error && ["PGRST202", "42883"].includes(error.code || "") && error.message?.toLowerCase().includes("memento_search_ai_memories"));
 }
+export function missingPeopleProfileColumns(error: { code?: string; message?: string } | null | undefined) {
+  return Boolean(error && ["PGRST204", "42703"].includes(error.code || "") && /\b(occupation|interests|anniversary)\b/i.test(error.message || ""));
+}

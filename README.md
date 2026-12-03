@@ -119,3 +119,5 @@ The People page stores names, relationships, contact details, birthdays and note
 A saved birthday can be used to prepare a one-time reminder for user review. It defaults to 9:00 AM in the device time zone and uses February 28 for a February 29 birthday in non-leap years; it does not repeat automatically.
 
 A person can also be used to prepare a one-time follow-up reminder for review; no message is sent and the reminder does not repeat automatically.
+
+People profiles can also hold occupation, interests and an anniversary after migration `014_people_profile.sql` is applied. Existing contacts and old clients remain supported; these fields are still private and are not yet part of AI search or automatic reminders.

@@ -21,3 +21,5 @@ Apply `database/011_ai_memory_search.sql` after 007 for full AI-memory paginatio
 Apply `database/012_people.sql` after 003 to enable managed People records. This migration has not been applied or verified in production. Device-mode people use local IndexedDB and need no database migration.
 
 Apply `database/013_people_interactions.sql` after 012 to enable managed interaction history. The device database upgrades in the browser; close other Memento tabs if they block the upgrade. Production migration application and isolation remain unverified.
+
+Apply `database/014_people_profile.sql` after 012 for extended people profiles. Without it, the app falls back to old fields and displays a setup notice; nonempty extended fields cannot be saved. Live schema-cache behavior and production application remain unverified.
