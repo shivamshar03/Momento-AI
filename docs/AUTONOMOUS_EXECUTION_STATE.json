@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "consistent_calendar_date_validation",
+  "current_feature": "subscription_monthly_estimates",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -56,7 +56,8 @@
     "bounded_habit_streaks_through_selected_date",
     "journal_owner_scoped_paginated_text_search",
     "reviewed_one_time_goal_target_reminder",
-    "postgres_compatible_calendar_validation_new_personal_modules"
+    "postgres_compatible_calendar_validation_new_personal_modules",
+    "estimated_subscription_monthly_cost_per_currency"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -97,7 +98,8 @@
     "budgets_monthly_per_currency_no_category_recurrence_or_alerts",
     "habit_streaks_bounded_365_no_full_history_or_schedules",
     "journal_search_substring_no_index_tags_or_semantic_search",
-    "goal_target_reminder_manual_one_time_unlinked"
+    "goal_target_reminder_manual_one_time_unlinked",
+    "subscription_estimate_average_not_payment_forecast_or_dashboard"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -112,10 +114,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "calendar validation: 16 focused tests, typecheck and lint passed; no migration required",
-  "latest_commit_sha": "40d34e51abea5995caa883a8baf3f2be351675ab",
-  "latest_confirmed_pushed_commit_sha": "40d34e51abea5995caa883a8baf3f2be351675ab",
-  "checkpoint_note": "Last verified pushed SHA before calendar validation fix; phases remain incomplete.",
+  "test_status": "subscription estimate: focused exact rounding, cancellation, currency and isolation tests, typecheck and lint passed; live Supabase/browser unverified",
+  "latest_commit_sha": "7a5dc57f83f6c18eefa5bd7bbd118834e5bde31a",
+  "latest_confirmed_pushed_commit_sha": "7a5dc57f83f6c18eefa5bd7bbd118834e5bde31a",
+  "checkpoint_note": "Last verified pushed SHA before subscription estimate commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -142,12 +144,13 @@
     "database/026_journal.sql: production application unverified",
     "database/027_finance_category_summary.sql: production application unverified",
     "database/028_finance_budgets.sql: production application unverified",
-    "database/029_journal_search.sql: production application unverified"
+    "database/029_journal_search.sql: production application unverified",
+    "database/030_subscription_estimate.sql: production application unverified"
   ],
   "external_dependencies": [
     "Supabase Auth, PostgreSQL and Storage for managed mode",
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push date validation fix; continue remaining roadmap."
+  "next_executable_step": "Commit and push subscription estimates, then continue remaining roadmap."
 }

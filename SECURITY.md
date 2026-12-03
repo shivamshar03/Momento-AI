@@ -67,3 +67,5 @@ Category spending uses only owner-visible transactions in managed mode and local
 Managed budgets use owner RLS and account write restrictions; device budgets are unencrypted browser-profile data. Budget data is not sent to an AI provider.
 
 Journal search is owner scoped. Search terms are sent in request bodies rather than URL query strings, although server or network infrastructure may have its own logging policies. This feature does not send journal searches to an AI provider.
+
+Subscription estimates aggregate owner-visible records only and are not sent to an AI provider.

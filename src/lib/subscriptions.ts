@@ -12,3 +12,15 @@ export function subscriptionReminder(subscription: Pick<Subscription, "name" | "
   if (!due || subscription.cancelled || !subscription.name.trim()) return null;
   return { title: `Renewal: ${subscription.name.trim()}`.slice(0, 150), kind: "Reminder" as const, collection: "Personal" as const, content: "One-time subscription renewal reminder. Review the date and time before saving.", url: "", due: due.toISOString(), done: false, pinned: false };
 }
+
+export type SubscriptionEstimate = { currency: Subscription["currency"]; monthly_minor: string; subscription_count: number };
+/** Annualize then divide by 12 once, rounding half up to a minor unit. */
+export function monthlyEstimates(subscriptions: Subscription[]): SubscriptionEstimate[] {
+  const totals = new Map<Subscription["currency"], { annual: bigint; count: number }>();
+  for (const item of subscriptions) {
+    if (item.cancelled) continue;
+    const previous = totals.get(item.currency) || { annual: BigInt(0), count: 0 }, multiplier = item.frequency === "weekly" ? 52 : item.frequency === "monthly" ? 12 : 1;
+    totals.set(item.currency, { annual: previous.annual + BigInt(item.amount_minor) * BigInt(multiplier), count: previous.count + 1 });
+  }
+  return Array.from(totals.entries()).map(([currency, value]) => ({ currency, monthly_minor: ((value.annual + BigInt(6)) / BigInt(12)).toString(), subscription_count: value.count })).sort((a, b) => a.currency.localeCompare(b.currency));
+}

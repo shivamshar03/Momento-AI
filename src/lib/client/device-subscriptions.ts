@@ -1,4 +1,4 @@
-import { subscriptionInput, type Subscription, type SubscriptionInput } from "../subscriptions";
+import { subscriptionInput, monthlyEstimates, type Subscription, type SubscriptionInput } from "../subscriptions";
 let connection: Promise<IDBDatabase> | undefined;
 function database() {
   if (!connection) connection = new Promise((resolve, reject) => {
@@ -24,4 +24,8 @@ export async function deviceSaveSubscription(input: SubscriptionInput, id?: stri
 export async function deviceRemoveSubscription(id: string) {
   const db = await database(), tx = db.transaction("subscriptions", "readwrite"), done = complete(tx), store = tx.objectStore("subscriptions"), old = await read<Subscription | undefined>(store.get(id));
   if (!old) { await done; throw new Error("Subscription not found."); } store.delete(id); await done;
+}
+
+export async function deviceSubscriptionEstimates() {
+  const db = await database(), rows = await read<Subscription[]>(db.transaction("subscriptions").objectStore("subscriptions").getAll()); return monthlyEstimates(rows);
 }

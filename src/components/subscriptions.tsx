@@ -7,6 +7,7 @@ import { currencies, formatAmount, parseAmount } from "@/lib/finance";
 import type { Input } from "@/lib/memory";
 import { message } from "./dialogs";
 import { Button } from "./ui/button";
+import { SubscriptionEstimates } from "./subscription-estimates";
 export function Subscriptions({ managed, writable, reviewReminder }: { managed: boolean; writable: boolean; reviewReminder: (draft: Input) => void }) {
   const [items, setItems] = useState<Subscription[]>([]), [page, setPage] = useState(0), [next, setNext] = useState<number | null>(null), [reload, setReload] = useState(0);
   const [editing, setEditing] = useState<Subscription | null>(null), [creating, setCreating] = useState(false), [confirm, setConfirm] = useState<string | null>(null), [loading, setLoading] = useState(true), [failed, setFailed] = useState(false), [busy, setBusy] = useState(false), [status, setStatus] = useState("");
@@ -20,6 +21,7 @@ export function Subscriptions({ managed, writable, reviewReminder }: { managed: 
     setEditing(null); setCreating(false); setPage(0); setReload((n) => n + 1); setStatus("Subscription saved.");
   }); }
   return <section className="list-panel" style={{ padding: 20 }}><h2>Subscriptions</h2><p>Track subscription details manually. Renewal dates do not advance automatically, and marking a record cancelled does not cancel the service. No payments or notifications are sent automatically. Reminder drafts use 9:00 AM on the renewal date in your device time zone and must be reviewed and saved. {managed ? "Records are private to your account." : "Records stay in this browser profile and are not synchronized."}</p>
+    <SubscriptionEstimates managed={managed} reload={reload} />
     {status && <p role="status">{status}</p>}{loading && <p role="status">Loading subscriptions…</p>}
     {writable && !failed && !creating && !editing && <Button disabled={loading} onClick={() => setCreating(true)}>Add subscription</Button>}
     {(creating || editing) && <form className="editor" key={editing?.id || "new"} onSubmit={submit}>

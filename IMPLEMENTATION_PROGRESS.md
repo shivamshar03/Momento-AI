@@ -271,3 +271,7 @@ An incomplete goal with a future target date can prepare a one-time reminder at 
 ### Consistent calendar-date validation — bug fix
 
 New finance transaction, subscription, goal, habit and journal date inputs now reject year 0000 in both device and managed modes, matching PostgreSQL's supported calendar dates. Browser date inputs specify the same lower bound. This does not rewrite existing device data. Focused date-validation and storage tests, typecheck and lint passed; no migration is required.
+
+### Estimated subscription cost — Phase 2 increment
+
+The subscription view estimates monthly cost across all active records, separately per currency. Weekly amounts are annualized at 52 weeks, yearly amounts divided by 12, and each currency's combined result rounded once to the nearest minor unit (half up). This is an average, not an actual payment schedule; renewal dates and future price changes are not considered, and cancelled records are excluded. Managed aggregation uses an owner-RLS invoker function; device aggregation is local with exact integer arithmetic. Missing migration 030 produces an estimate error without blocking the subscription list. Dashboard integration and actual payment forecasting remain pending. `030_subscription_estimate.sql` depends on 023 and is unverified in production. Focused rounding, cancellation, currency separation and isolation tests, typecheck and lint passed; live Supabase and browser behavior remain unverified.

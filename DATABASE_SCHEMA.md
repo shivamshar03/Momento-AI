@@ -51,3 +51,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `028_finance_budgets.sql` creates owner-scoped monthly spending limits, unique per currency and month. It depends on 003 and has local migration/RLS tests; production application is unverified.
 
 `029_journal_search.sql` adds invoker-security owner-scoped paginated title/body substring search. It depends on 026, passed local migration/isolation tests, and is unverified in production.
+
+`030_subscription_estimate.sql` adds an owner-RLS invoker function for approximate monthly subscription costs per currency. It depends on 023, passed local tests, and is unverified in production.

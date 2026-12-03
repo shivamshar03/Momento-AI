@@ -55,3 +55,5 @@ A monthly budget is keyed by month and currency. Its comparison uses the full mo
 Habit streaks count consecutive checked-in calendar dates ending on the selected day, querying at most 365 days with an explicit lower-bound label. UTC arithmetic avoids daylight-saving shifts.
 
 Journal search uses literal case-insensitive substring matching and paginates in the database under invoker RLS, with query text in the POST body. Device searches operate locally; no AI is involved.
+
+Subscription monthly estimates annualize weekly and monthly charges, add annual charges, then divide by 12 and round once per currency. They exclude cancelled records and are not a forecast of actual payment dates.

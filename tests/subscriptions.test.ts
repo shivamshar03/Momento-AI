@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { subscriptionInput, subscriptionReminder } from "../src/lib/subscriptions";
+import { subscriptionInput, subscriptionReminder, monthlyEstimates, type Subscription } from "../src/lib/subscriptions";
 import { deviceSaveSubscription, deviceSubscriptions, deviceRemoveSubscription } from "../src/lib/client/device-subscriptions";
 const input = { name: "Internet", amount_minor: 999, currency: "INR" as const, frequency: "monthly" as const, renewal_date: "2027-01-01", cancelled: false, notes: "" };
 test("subscription data validates amounts, frequency, date and owner fields", () => {
@@ -19,4 +19,11 @@ test("renewal reminders are reviewed one-time drafts only for active future subs
   const now = new Date(2026, 11, 1, 10), draft = subscriptionReminder(input, now); assert.ok(draft);
   assert.equal(draft.title, "Renewal: Internet"); assert.equal(new Date(draft.due).getHours(), 9); assert.equal(draft.kind, "Reminder");
   assert.equal(subscriptionReminder({ ...input, cancelled: true }, now), null); assert.equal(subscriptionReminder({ ...input, renewal_date: "2026-02-30" }, now), null); assert.equal(subscriptionReminder({ ...input, renewal_date: "2026-01-01" }, now), null);
+});
+
+test("monthly estimates annualize and round once per currency without combining or including cancelled records", () => {
+  const base: Subscription = { ...input, id: "1", created: "", updated: "" };
+  const rows = [base, { ...base, currency: "USD" as const, frequency: "weekly" as const, amount_minor: 100 }, { ...base, currency: "USD" as const, frequency: "yearly" as const, amount_minor: 6 }, { ...base, currency: "USD" as const, amount_minor: 900, cancelled: true }];
+  assert.equal(monthlyEstimates([{ ...base, frequency: "yearly", amount_minor: 6 }])[0].monthly_minor, "1");
+  assert.deepEqual(monthlyEstimates(rows), [{ currency: "INR", monthly_minor: "999", subscription_count: 1 }, { currency: "USD", monthly_minor: "434", subscription_count: 2 }]);
 });
