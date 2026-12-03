@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { transactionInput, transactionFilters, parseAmount, formatAmount, monthBounds, formatMinorTotal, summarizeTransactions, summarizeCategories, budgetInput, budgetDifference, categoryShares } from "../src/lib/finance";
+import { transactionInput, transactionFilters, parseAmount, formatAmount, monthBounds, formatMinorTotal, summarizeTransactions, summarizeCategories, budgetInput, budgetDifference, categoryShares, trendWindow, expenseTrend, trendBars } from "../src/lib/finance";
 import { deviceSaveTransaction, deviceTransactions, deviceRemoveTransaction } from "../src/lib/client/device-finance";
 
 test("amounts and transactions validate exact currency values", () => {
@@ -51,4 +51,13 @@ test("category chart percentages stay separate by currency and use exact large i
   const rows = [{ currency: "INR" as const, category: "Food", total_minor: "900719925474099300", is_other: false }, { currency: "INR" as const, category: "Travel", total_minor: "300239975158033100", is_other: false }, { currency: "USD" as const, category: "Food", total_minor: "99", is_other: false }];
   assert.deepEqual(categoryShares(rows).map((row) => row.percent), [75, 25, 100]);
   assert.throws(() => categoryShares([{ ...rows[0], total_minor: "-1" }]));
+});
+
+test("six-month expense trends use calendar boundaries and separate currencies", () => {
+  assert.deepEqual(trendWindow("2027-01"), { start: "2026-08-01", end: "2027-02-01" });
+  assert.deepEqual(trendWindow("2024-02"), { start: "2023-09-01", end: "2024-03-01" }); assert.throws(() => trendWindow("0001-01"));
+  const base = { id: "1", kind: "expense" as const, description: "Item", amount_minor: 100, currency: "INR" as const, category: "Food", transaction_date: "2026-08-01", notes: "", created: "", updated: "" };
+  const rows = [base, { ...base, transaction_date: "2027-01-31", amount_minor: 300 }, { ...base, transaction_date: "2026-07-31" }, { ...base, transaction_date: "2027-02-01" }, { ...base, kind: "income" as const }, { ...base, currency: "USD" as const }];
+  const trend = expenseTrend(rows, "2027-01"); assert.deepEqual(trend, [{ month: "2026-08", currency: "INR", total_minor: "100" }, { month: "2026-08", currency: "USD", total_minor: "100" }, { month: "2027-01", currency: "INR", total_minor: "300" }]);
+  assert.deepEqual(trendBars(trend).map((row) => row.percent), [33, 100, 100]);
 });

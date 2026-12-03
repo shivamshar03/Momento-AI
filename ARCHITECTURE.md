@@ -73,3 +73,5 @@ Habit schedules use a seven-bit weekday mask and serve as guidance; users can ch
 Scheduled habit streaks apply the current weekday mask retrospectively over at most 365 calendar days, starting at the last scheduled day on or before the selected date. Schedule edits can change the displayed history.
 
 Finance list type/currency filters are applied before managed pagination or locally in device mode; monthly summaries remain unfiltered.
+
+The six-month expense trend aggregates owner-visible expenses per month and currency; bars are relative to the highest month within that currency. Device aggregation uses exact local integers.

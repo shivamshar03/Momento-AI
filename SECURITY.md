@@ -77,3 +77,5 @@ Journal mood filtering is owner scoped and sends search/filter criteria in a req
 Goal priority and time horizon use the existing owner-scoped goal policies and are not sent to AI by this feature.
 
 Habit schedules use the existing owner-scoped habit policies and are not sent to AI by this feature.
+
+Expense trends aggregate only owner-visible transactions and are not sent to an AI provider.

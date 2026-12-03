@@ -311,3 +311,7 @@ Habits now offer a second streak count across scheduled weekdays. It starts at t
 ### Transaction list filters — Phase 2 increment
 
 The transaction list can filter by income/expense and currency, individually or together. Managed filters are applied before database pagination under owner RLS; device filters run locally before pagination. Monthly totals, category breakdown and budgets still cover all transactions in the selected month, which is stated in the interface. No new migration is required. Focused filtering, device pagination and isolation tests, typecheck and lint passed; live Supabase and browser behavior remain unverified.
+
+### Six-month expense trend — Phase 2 increment
+
+Finance shows expense totals for the six calendar months ending with the selected month, with bars scaled against the highest month in each currency. Months without expenses are omitted; income and conversion are excluded. Managed aggregation covers all owner-visible transactions through an invoker-security function; device aggregation is local and uses exact integers. Missing migration 035 leaves the ledger and other summaries usable while the trend reports unavailable. `035_finance_trend.sql` depends on 021 and is unverified in production. Focused calendar, currency, aggregation and isolation tests, typecheck and lint passed; browser and live Supabase behavior remain unverified.

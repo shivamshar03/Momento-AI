@@ -61,3 +61,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `033_goal_classification.sql` adds optional priority and time-horizon fields to goals with backward-compatible defaults and column update grants. It depends on 024, passed local tests and is unverified in production.
 
 `034_habit_schedule.sql` adds a nonempty weekday bitmask to habits, defaulting to all seven days. It depends on 025 and has local migration/RLS tests; production application is unverified.
+
+`035_finance_trend.sql` adds an invoker-security six-month expense trend grouped by month and currency. It depends on 021, passed local isolation tests, and is unverified in production.

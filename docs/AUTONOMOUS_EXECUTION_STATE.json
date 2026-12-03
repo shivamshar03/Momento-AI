@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "transaction_list_filters",
+  "current_feature": "six_month_expense_trend",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -66,7 +66,8 @@
     "goal_priority_horizon_with_compatibility_fallback",
     "habit_weekday_schedules_with_compatibility_fallback",
     "bounded_scheduled_habit_streak",
-    "finance_transaction_type_and_currency_filters"
+    "finance_transaction_type_and_currency_filters",
+    "six_month_expense_trend_per_currency"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -117,7 +118,8 @@
     "goal_priority_horizon_no_task_links_or_ai_breakdown",
     "habit_schedules_guidance_only_no_scheduled_streaks_or_reminders",
     "scheduled_streak_current_schedule_applied_retroactively_365_day_cap",
-    "finance_filters_type_currency_only_no_text_search"
+    "finance_filters_type_currency_only_no_text_search",
+    "expense_trend_six_months_no_zero_month_rows_or_forecast"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -132,10 +134,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "transaction filters: focused validation, device filtering/pagination and migration/RLS tests, typecheck and lint passed; live Supabase/browser unverified",
-  "latest_commit_sha": "b7f56a54aa9128df7c639ee5a5b31260dd55e30d",
-  "latest_confirmed_pushed_commit_sha": "b7f56a54aa9128df7c639ee5a5b31260dd55e30d",
-  "checkpoint_note": "Last verified pushed SHA before transaction filters commit; phases remain incomplete.",
+  "test_status": "expense trend: focused calendar, aggregation, currency and isolation tests, typecheck and lint passed; live Supabase/browser unverified",
+  "latest_commit_sha": "00be0d3612308cf52f3df89110d754e4e825da66",
+  "latest_confirmed_pushed_commit_sha": "00be0d3612308cf52f3df89110d754e4e825da66",
+  "checkpoint_note": "Last verified pushed SHA before expense trend commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -167,12 +169,13 @@
     "database/031_goal_milestones.sql: production application unverified",
     "database/032_journal_mood_search.sql: production application unverified",
     "database/033_goal_classification.sql: production application unverified",
-    "database/034_habit_schedule.sql: production application unverified"
+    "database/034_habit_schedule.sql: production application unverified",
+    "database/035_finance_trend.sql: production application unverified"
   ],
   "external_dependencies": [
     "Supabase Auth, PostgreSQL and Storage for managed mode",
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push transaction list filters, then continue remaining roadmap."
+  "next_executable_step": "Commit and push expense trend, then continue remaining roadmap."
 }

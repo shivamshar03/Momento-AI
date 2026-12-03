@@ -1,4 +1,4 @@
-import { transactionInput, summarizeTransactions, summarizeCategories, budgetInput, monthBounds, transactionFilters, type TransactionFilters, type FinanceBudget, type FinanceTransaction, type TransactionInput } from "../finance";
+import { transactionInput, summarizeTransactions, summarizeCategories, expenseTrend, budgetInput, monthBounds, transactionFilters, type TransactionFilters, type FinanceBudget, type FinanceTransaction, type TransactionInput } from "../finance";
 let connection: Promise<IDBDatabase> | undefined;
 function database() {
   if (!connection) connection = new Promise((resolve, reject) => {
@@ -45,4 +45,8 @@ export async function deviceSaveBudget(month: string, input: { currency: string;
 }
 export async function deviceRemoveBudget(month: string, currency: string) {
   const value = budgetInput.shape.currency.parse(currency), { start } = monthBounds(month), db = await database(), tx = db.transaction("budgets", "readwrite"), done = complete(tx); tx.objectStore("budgets").delete([start, value]); await done;
+}
+
+export async function deviceFinanceTrend(month: string) {
+  const db = await database(), rows = await read<FinanceTransaction[]>(db.transaction("transactions").objectStore("transactions").getAll()); return expenseTrend(rows, month);
 }

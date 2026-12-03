@@ -79,3 +79,24 @@ export function categoryShares(rows: CategorySummary[]) {
   }
   return rows.map((row) => { const total = totals.get(row.currency) || BigInt(0); return { ...row, percent: total === BigInt(0) ? 0 : Number(BigInt(row.total_minor) * BigInt(100) / total) }; });
 }
+export type FinanceTrend = { month: string; currency: (typeof currencies)[number]; total_minor: string };
+export function trendWindow(month: string) {
+  const { end } = monthBounds(month), date = new Date(`${end}T00:00:00.000Z`);
+  if (date.getUTCFullYear() < 2) throw new Error("Trends require a year from 0002 onward.");
+  date.setUTCMonth(date.getUTCMonth() - 6);
+  return { start: date.toISOString().slice(0, 10), end };
+}
+export function expenseTrend(rows: FinanceTransaction[], month: string): FinanceTrend[] {
+  const { start, end } = trendWindow(month), grouped = new Map<string, { month: string; currency: FinanceTrend["currency"]; total: bigint }>();
+  for (const row of rows) {
+    if (row.kind !== "expense" || row.transaction_date < start || row.transaction_date >= end) continue;
+    const month = row.transaction_date.slice(0, 7), key = `${month}:${row.currency}`, prior = grouped.get(key);
+    grouped.set(key, { month, currency: row.currency, total: (prior?.total || BigInt(0)) + BigInt(row.amount_minor) });
+  }
+  return Array.from(grouped.values()).map(({ month, currency, total }) => ({ month, currency, total_minor: total.toString() })).sort((a, b) => a.month.localeCompare(b.month) || a.currency.localeCompare(b.currency));
+}
+export function trendBars(rows: FinanceTrend[]) {
+  const maxima = new Map<FinanceTrend["currency"], bigint>();
+  for (const row of rows) { if (!/^\d+$/.test(row.total_minor)) throw new Error("Invalid trend total."); const amount = BigInt(row.total_minor); if (amount > (maxima.get(row.currency) || BigInt(0))) maxima.set(row.currency, amount); }
+  return rows.map((row) => { const max = maxima.get(row.currency) || BigInt(0); return { ...row, percent: max === BigInt(0) ? 0 : Number(BigInt(row.total_minor) * BigInt(100) / max) }; });
+}
