@@ -39,3 +39,5 @@ Apply `database/020_inventory_loans.sql` after 017 and 018 to enable managed len
 Apply `database/021_finance_transactions.sql` after 003 to enable the managed transaction ledger. Production application and live RLS remain unverified. Device mode stores ledger data locally and needs no database migration.
 
 Apply `database/022_finance_monthly_summary.sql` after 021 for managed monthly totals. The ledger remains available without it, but summaries show an error. Production application and schema-cache behavior are unverified.
+
+Apply `database/023_subscriptions.sql` after 003 to enable managed subscriptions. Production application remains unverified. Device subscriptions use local IndexedDB.

@@ -39,3 +39,5 @@ Lending records are attached to structured item details in an owner-scoped manag
 The finance ledger stores manually entered transactions in an owner-scoped managed table or a separate local IndexedDB database. Amounts are integer minor units in a supported two-decimal currency. It does not connect to banks, convert currencies or send transactions to AI.
 
 Monthly finance totals aggregate the selected calendar month across all transactions, with separate currency and income/expense groups. Managed aggregation is invoker-security and device aggregation uses exact integers locally; no currency conversion is performed.
+
+Subscription records use owner-scoped managed storage or a separate device IndexedDB database. Renewal dates and cancellation status are manually maintained; the application does not contact billing providers or create payment transactions.

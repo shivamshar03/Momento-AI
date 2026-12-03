@@ -53,3 +53,5 @@ Lending records may include personal names and notes. Managed records use owner 
 Financial transactions can reveal sensitive information. Managed records use owner RLS and account access restrictions; device records are unencrypted in the browser profile. Transactions are not included in AI retrieval or automatically transmitted to a bank.
 
 Managed monthly finance summaries use the caller’s RLS-visible transactions and do not pass financial data to an AI provider. Device totals are calculated locally.
+
+Subscriptions may reveal spending patterns. Managed records are owner-scoped; device records are unencrypted in the browser profile. They are not sent to AI or billing providers by this feature.
