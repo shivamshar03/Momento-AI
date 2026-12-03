@@ -59,3 +59,5 @@ Apply `database/030_subscription_estimate.sql` after 023 for managed subscriptio
 Apply `database/031_goal_milestones.sql` after 024 for managed goal milestones. Device goals upgrade their IndexedDB database to version 2; close other tabs if the upgrade is blocked. Production application remains unverified.
 
 Apply `database/032_journal_mood_search.sql` after 026 for managed journal mood filtering. Text search and ordinary browsing remain available without it. Production application is unverified.
+
+Apply `database/033_goal_classification.sql` after 024 for goal priority and time horizon. Until then, goal operations use a limited fallback with a setup notice; nonempty new fields cannot be saved. Production application and live schema-cache behavior are unverified.

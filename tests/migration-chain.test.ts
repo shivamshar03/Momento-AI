@@ -19,7 +19,7 @@ test("non-destructive migration chain preserves records and isolates two users",
     await db.exec(await readFile("database/001_workspace.sql", "utf8"));
     await db.query("insert into auth.users(id,email) values ($1,'alice@example.test'),($2,'bob@example.test')", [alice,bob]);
     await db.query("insert into public.memories(owner,title,kind,collection,content) values ($1,'Existing record','Note','Personal','Kept safe')", [alice]);
-    for (const file of ["003_accounts", "004_search", "005_assistant_history", "006_conversations", "007_ai_memories", "008_conversation_search", "009_conversation_ai_sources", "010_ai_memory_versions", "011_ai_memory_search", "012_people", "013_people_interactions", "014_people_profile", "015_people_ai_consent", "016_conversation_people_sources", "017_inventory_details", "018_inventory_location_history", "019_locations", "020_inventory_loans", "021_finance_transactions", "022_finance_monthly_summary", "023_subscriptions", "024_goals", "025_habits", "026_journal", "027_finance_category_summary", "028_finance_budgets", "029_journal_search", "030_subscription_estimate", "031_goal_milestones", "032_journal_mood_search"])
+    for (const file of ["003_accounts", "004_search", "005_assistant_history", "006_conversations", "007_ai_memories", "008_conversation_search", "009_conversation_ai_sources", "010_ai_memory_versions", "011_ai_memory_search", "012_people", "013_people_interactions", "014_people_profile", "015_people_ai_consent", "016_conversation_people_sources", "017_inventory_details", "018_inventory_location_history", "019_locations", "020_inventory_loans", "021_finance_transactions", "022_finance_monthly_summary", "023_subscriptions", "024_goals", "025_habits", "026_journal", "027_finance_category_summary", "028_finance_budgets", "029_journal_search", "030_subscription_estimate", "031_goal_milestones", "032_journal_mood_search", "033_goal_classification"])
       await db.exec(await readFile(`database/${file}.sql`, "utf8"));
     await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({ sub: alice })]);
     await db.exec("set role authenticated");
@@ -91,6 +91,11 @@ test("non-destructive migration chain preserves records and isolates two users",
     assert.equal((await db.query("select * from public.memento_filter_journal('private','low',0,26)")).rows.length, 0);
     assert.equal((await db.query("select * from public.memento_filter_journal('50%','',25,26)")).rows.length, 1);
     await db.query("delete from public.journal_entries where title like 'Match %'");
+    assert.deepEqual((await db.query<{priority: string; horizon: string}>("select priority,horizon from public.goals where id=$1", [goal.id])).rows[0], { priority: "", horizon: "" });
+    await db.query("update public.goals set priority='high',horizon='long' where id=$1", [goal.id]);
+    await db.query("update public.goals set title='Read more' where id=$1", [goal.id]);
+    assert.deepEqual((await db.query<{priority: string; horizon: string}>("select priority,horizon from public.goals where id=$1", [goal.id])).rows[0], { priority: "high", horizon: "long" });
+    await assert.rejects(db.query("update public.goals set priority='urgent' where id=$1", [goal.id]));
     const milestone = (await db.query<{id: string}>("insert into public.goal_milestones(owner,goal_id,title) values ($1,$2,'Chapter one') returning id", [alice,goal.id])).rows[0];
     await db.query("update public.goal_milestones set completed=true where id=$1", [milestone.id]);
     await assert.rejects(db.query("insert into public.goal_milestones(owner,goal_id,title) values ($1,$2,'Forbidden')", [bob,goal.id]));

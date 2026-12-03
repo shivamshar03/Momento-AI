@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { missingConversationSearch, missingAiSourceColumn, missingAiMemorySearch, missingPeopleProfileColumns, missingPeopleAiConsentColumn, missingPeopleSourceColumn, legacyPage } from "../src/lib/schema-compat";
+import { missingConversationSearch, missingAiSourceColumn, missingAiMemorySearch, missingPeopleProfileColumns, missingPeopleAiConsentColumn, missingPeopleSourceColumn, missingGoalClassification, legacyPage } from "../src/lib/schema-compat";
 
 test("migration compatibility only handles the specific missing objects", () => {
   assert.equal(missingConversationSearch({ code: "PGRST202", message: "Could not find public.memento_search_conversations in schema cache" }), true);
@@ -26,4 +26,11 @@ test("legacy fallback reports bounded pages without fabricating more results", (
   const rows = Array.from({ length: 25 }, (_, i) => i);
   assert.deepEqual(legacyPage(rows, 0), { items: rows.slice(0, 20), nextPage: 1, limited: true });
   assert.deepEqual(legacyPage(rows, 1), { items: rows.slice(20), nextPage: null, limited: true });
+});
+
+test("goal classification fallback recognizes only missing classification columns", () => {
+  assert.equal(missingGoalClassification({ code: "PGRST204", message: "Could not find the 'priority' column" }), true);
+  assert.equal(missingGoalClassification({ code: "42703", message: "column goals.horizon does not exist" }), true);
+  assert.equal(missingGoalClassification({ code: "42501", message: "permission denied for priority" }), false);
+  assert.equal(missingGoalClassification({ code: "42703", message: "column goals.title does not exist" }), false);
 });

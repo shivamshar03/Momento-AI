@@ -73,3 +73,5 @@ Subscription estimates aggregate owner-visible records only and are not sent to 
 Managed goal milestones are owner-scoped; device milestones are unencrypted browser-profile data. They are not sent to AI by this feature.
 
 Journal mood filtering is owner scoped and sends search/filter criteria in a request body, not a URL. Journal content is not sent to an AI provider by this feature.
+
+Goal priority and time horizon use the existing owner-scoped goal policies and are not sent to AI by this feature.

@@ -21,3 +21,7 @@ export function missingPeopleAiConsentColumn(error: { code?: string; message?: s
 export function missingPeopleSourceColumn(error: { code?: string; message?: string } | null | undefined) {
   return Boolean(error && ["PGRST204", "42703"].includes(error.code || "") && error.message?.toLowerCase().includes("people_source_ids"));
 }
+
+export function missingGoalClassification(error: { code?: string; message?: string } | null | undefined) {
+  return Boolean(error && ["PGRST204", "42703"].includes(error.code || "") && /\b(priority|horizon)\b/i.test(error.message || ""));
+}

@@ -13,12 +13,12 @@ function read<T>(request: IDBRequest<T>) { return new Promise<T>((resolve, rejec
 function complete(tx: IDBTransaction) { return new Promise<void>((resolve, reject) => { tx.oncomplete = () => resolve(); tx.onabort = () => reject(tx.error ?? new Error("Goal storage failed.")); }); }
 export async function deviceGoals(page: number) {
   const db = await database(), rows = await read<Goal[]>(db.transaction("goals").objectStore("goals").getAll()); rows.sort((a, b) => b.updated.localeCompare(a.updated) || b.id.localeCompare(a.id));
-  return { items: rows.slice(page * 25, page * 25 + 25), nextPage: rows.length > (page + 1) * 25 ? page + 1 : null };
+  return { items: rows.slice(page * 25, page * 25 + 25).map((row) => ({ ...row, priority: row.priority ?? "", horizon: row.horizon ?? "" })), nextPage: rows.length > (page + 1) * 25 ? page + 1 : null };
 }
 export async function deviceSaveGoal(input: GoalInput, id?: string) {
   const value = goalInput.parse(input), db = await database(), tx = db.transaction("goals", "readwrite"), done = complete(tx), store = tx.objectStore("goals"), old = id ? await read<Goal | undefined>(store.get(id)) : undefined;
   if (id && !old) { await done; throw new Error("Goal not found."); }
-  const now = new Date().toISOString(), item: Goal = { ...value, id: id || crypto.randomUUID(), created: old?.created || now, updated: now }; store.put(item); await done; return item;
+  const now = new Date().toISOString(), item: Goal = { ...value, priority: value.priority ?? old?.priority ?? "", horizon: value.horizon ?? old?.horizon ?? "", id: id || crypto.randomUUID(), created: old?.created || now, updated: now }; store.put(item); await done; return item;
 }
 export async function deviceRemoveGoal(id: string) {
   const db = await database(), tx = db.transaction(["goals", "milestones"], "readwrite"), done = complete(tx), store = tx.objectStore("goals"), old = await read<Goal | undefined>(store.get(id));
