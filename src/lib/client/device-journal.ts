@@ -1,5 +1,5 @@
 import { calendarDate } from "../calendar-date";
-import { journalInput, type JournalEntry, type JournalInput } from "../journal";
+import { journalInput, journalCalendarCounts, type JournalEntry, type JournalInput } from "../journal";
 let connection: Promise<IDBDatabase> | undefined;
 function database() {
   if (!connection) connection = new Promise((resolve, reject) => {
@@ -27,4 +27,8 @@ export async function deviceRemoveJournal(id: string) {
 export async function deviceJournalDay(day: string, page: number) {
   calendarDate.parse(day); const db = await database(), all = await read<JournalEntry[]>(db.transaction("entries").objectStore("entries").getAll()), rows = all.filter((row) => row.entry_date === day).sort((a, b) => b.id.localeCompare(a.id));
   return { items: rows.slice(page * 25, page * 25 + 25), nextPage: rows.length > (page + 1) * 25 ? page + 1 : null };
+}
+
+export async function deviceJournalCalendarCounts(month: string) {
+  const db = await database(), rows = await read<JournalEntry[]>(db.transaction("entries").objectStore("entries").getAll()); return journalCalendarCounts(rows, month);
 }

@@ -80,4 +80,4 @@ Subscription expense drafts are transferred to the finance editor in the current
 
 A proposed next subscription renewal is calculated from the saved calendar date and billing frequency, then reviewed in the edit form. Month-end dates clamp; no renewal or payment occurs automatically.
 
-The journal calendar selects a day and reads owner-scoped paginated entries or local device entries; its date grid does not preload entry counts.
+The journal calendar selects a day and reads owner-scoped paginated entries or local device entries; its date grid can load owner-scoped per-day counts for the displayed month.

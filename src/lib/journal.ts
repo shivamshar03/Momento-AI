@@ -10,3 +10,9 @@ export function journalCalendar(month: string) {
   const { start, end } = monthBounds(month), first = new Date(`${start}T00:00:00.000Z`), after = new Date(`${end}T00:00:00.000Z`), days = Math.round((after.getTime() - first.getTime()) / 86400000);
   return { weekday: first.getUTCDay(), days: Array.from({ length: days }, (_, i) => `${month}-${String(i + 1).padStart(2, "0")}`) };
 }
+export type JournalDayCount = { day: string; entry_count: number };
+export function journalCalendarCounts(entries: JournalEntry[], month: string): JournalDayCount[] {
+  const { start, end } = monthBounds(month), counts = new Map<string, number>();
+  for (const entry of entries) if (entry.entry_date >= start && entry.entry_date < end) counts.set(entry.entry_date, (counts.get(entry.entry_date) || 0) + 1);
+  return Array.from(counts.entries()).map(([day, entry_count]) => ({ day, entry_count })).sort((a, b) => a.day.localeCompare(b.day));
+}

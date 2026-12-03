@@ -79,3 +79,5 @@ Goal priority and time horizon use the existing owner-scoped goal policies and a
 Habit schedules use the existing owner-scoped habit policies and are not sent to AI by this feature.
 
 Expense trends aggregate only owner-visible transactions and are not sent to an AI provider.
+
+Journal calendar counts are owner scoped. The calendar does not send entries to AI.

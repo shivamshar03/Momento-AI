@@ -65,3 +65,5 @@ Apply `database/033_goal_classification.sql` after 024 for goal priority and tim
 Apply `database/034_habit_schedule.sql` after 025 for managed habit weekday schedules. Before then, existing habit operations use a daily fallback and display a setup notice. Production application and live schema-cache behavior remain unverified.
 
 Apply `database/035_finance_trend.sql` after 021 for managed expense trends. Other finance features remain available without it. Production application remains unverified.
+
+Apply `database/036_journal_calendar_counts.sql` after 026 for managed calendar entry counts. Selecting dates remains available without it. Production application remains unverified.
