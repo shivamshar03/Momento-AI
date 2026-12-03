@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
 import { readFile } from "node:fs/promises";
-import { boundedContext, conversationTitle, conversationQuestion, conversationSearchPattern, conversationSearch, resolveAiSourceTitles, conversationMemoryText } from "../src/lib/conversations";
+import { boundedContext, conversationTitle, conversationQuestion, conversationSearchPattern, conversationSearch, resolveAiSourceTitles, resolvePeopleSourceNames, conversationMemoryText } from "../src/lib/conversations";
 
 test("conversation context retains only eight bounded complete turns", () => {
   const turns = Array.from({length: 10}, (_, i) => ({ question: `${i}`.repeat(700), answer: "a".repeat(3000) }));
@@ -79,4 +79,16 @@ test("conversation-to-memory input is bounded and marks the answer unverified", 
   assert.equal(text.length, 12000);
   assert.match(text, /User question:\nQuestion\?/);
   assert.match(text, /Assistant response \(unverified\)/);
+});
+
+
+test("people source migration preserves older turns and resolves only visible people", async () => {
+  const db = new PGlite();
+  try {
+    await db.exec("create table public.ai_conversation_turns (question text); insert into public.ai_conversation_turns values ('Existing');");
+    const migration = await readFile("database/016_conversation_people_sources.sql", "utf8");
+    await db.exec(migration); await db.exec(migration);
+    assert.deepEqual((await db.query("select question,people_source_ids from public.ai_conversation_turns")).rows, [{ question: "Existing", people_source_ids: [] }]);
+    assert.deepEqual(resolvePeopleSourceNames(["private", "visible"], [{ id: "visible", name: "Asha" }]), [{ id: "visible", name: "Asha" }]);
+  } finally { await db.close(); }
 });

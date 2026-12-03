@@ -18,3 +18,6 @@ export function missingPeopleProfileColumns(error: { code?: string; message?: st
 export function missingPeopleAiConsentColumn(error: { code?: string; message?: string } | null | undefined) {
   return Boolean(error && ["PGRST204", "42703"].includes(error.code || "") && /\ballow_ai\b/i.test(error.message || ""));
 }
+export function missingPeopleSourceColumn(error: { code?: string; message?: string } | null | undefined) {
+  return Boolean(error && ["PGRST204", "42703"].includes(error.code || "") && error.message?.toLowerCase().includes("people_source_ids"));
+}

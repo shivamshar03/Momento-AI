@@ -25,3 +25,5 @@ Apply `database/013_people_interactions.sql` after 012 to enable managed interac
 Apply `database/014_people_profile.sql` after 012 for extended people profiles. Without it, the app falls back to old fields and displays a setup notice; nonempty extended fields cannot be saved. Live schema-cache behavior and production application remain unverified.
 
 Apply `database/015_people_ai_consent.sql` after 012 for per-person AI recall approval. Until it is applied the UI shows a setup notice and older contact operations use a limited fallback. Verify account-level and per-person opt-in, RLS and provider data handling in an isolated environment.
+
+Apply `database/016_conversation_people_sources.sql` after 009 and 015 for persistent People references in new conversation turns. Missing-column compatibility preserves conversation access but cannot record those references until the migration is applied. Live deployment remains unverified.

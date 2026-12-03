@@ -23,3 +23,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `014_people_profile.sql` adds occupation, interests and anniversary fields to 012 with backward-compatible defaults and column update grants. PGlite migration and RLS tests passed. Production application has not been verified.
 
 `015_people_ai_consent.sql` adds per-person AI approval, default false, to 012. Local migration-chain and RLS tests passed; production application has not been verified.
+
+`016_conversation_people_sources.sql` adds People source IDs to conversation turns, preserving existing turns. It depends on 009 and 015; local PGlite tests passed, production status is unverified.

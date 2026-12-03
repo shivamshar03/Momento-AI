@@ -37,3 +37,5 @@ Device AI-memory recall requires both the device preference and per-record appro
 People records can contain personal contact information. Managed records are owner-scoped by RLS and account write restrictions. Device records are unencrypted in the browser profile and are not synchronized. With separate account-level and per-person approval, relevant names, relationships, birthdays and notes may be sent to the configured AI provider. Email and phone fields are excluded, but notes can contain sensitive information. People are not indexed for semantic search.
 
 People interactions are private, owner-scoped records and are not sent to the person or included in AI retrieval. Deleting a person deletes associated interactions. In device mode, contacts and interactions are stored unencrypted in the same browser-profile database.
+
+New managed conversation turns can retain IDs of People records supplied to the provider; current names are resolved through owner-scoped RLS. Deleted contacts disappear from the reference list, but earlier generated answers can still contain their information and must be deleted separately if desired.
