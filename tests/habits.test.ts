@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { habitInput, habitScheduled } from "../src/lib/habits";
-import { deviceSaveHabit, deviceHabits, deviceSetHabitCheckin, deviceRemoveHabit, deviceHabitStreak, deviceHabitHistory } from "../src/lib/client/device-habits";
+import { deviceSaveHabit, deviceHabits, deviceSetHabitCheckin, deviceRemoveHabit, deviceHabitStreak, deviceHabitHistory, deviceHabitScheduledStreak } from "../src/lib/client/device-habits";
 const input = { title: "Walk", notes: "", archived: false };
 test("habit validation rejects invalid and owner-controlled data", () => {
   assert.equal(habitInput.safeParse(input).success, true); assert.equal(habitInput.safeParse({ ...input, schedule_mask: 0 }).success, false); assert.equal(Object.hasOwn(habitInput.parse(input), "schedule_mask"), false); assert.equal(habitInput.safeParse({ ...input, title: " " }).success, false); assert.equal(habitInput.safeParse({ ...input, owner: crypto.randomUUID() }).success, false);
@@ -39,4 +39,14 @@ test("history exposes only the selected date and 29 preceding calendar dates", a
 
 test("habit schedules use selected calendar weekdays without blocking other check-ins", () => {
   assert.equal(habitScheduled(2, "2026-12-07"), true); assert.equal(habitScheduled(2, "2026-12-06"), false); assert.equal(habitScheduled(127, "2024-02-29"), true); assert.throws(() => habitScheduled(0, "2026-12-07"));
+});
+
+test("scheduled streaks use the current weekdays through the selected date", async () => {
+  const { habitScheduledStreak } = await import("../src/lib/habits"); const days = ["2024-03-04", "2024-03-06", "2024-03-11", "2024-03-12"];
+  assert.deepEqual(habitScheduledStreak(days, "2024-03-12", 10), { count: 3, atLeast: false });
+  assert.deepEqual(habitScheduledStreak(["2024-03-06"], "2024-03-12", 10), { count: 0, atLeast: false });
+  const all = Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2026, 11, 31 - i)).toISOString().slice(0, 10));
+  const bounded = habitScheduledStreak(all, "2026-12-31", 2); assert.equal(bounded.atLeast, true); assert.ok(bounded.count >= 52 && bounded.count <= 53);
+  const habit = await deviceSaveHabit({ ...input, schedule_mask: 10 }); for (const day of days) await deviceSetHabitCheckin(habit.id, day, true);
+  assert.deepEqual(await deviceHabitScheduledStreak(habit.id, "2024-03-12"), { count: 3, atLeast: false }); await deviceRemoveHabit(habit.id);
 });

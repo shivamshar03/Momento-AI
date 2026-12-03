@@ -36,3 +36,14 @@ export function habitScheduled(mask: number, day: string) {
   habitDay.parse(day); if (!Number.isInteger(mask) || mask < 1 || mask > 127) throw new Error("Invalid habit schedule.");
   return Boolean(mask & (1 << new Date(`${day}T00:00:00.000Z`).getUTCDay()));
 }
+/** Apply the current schedule retrospectively over at most 365 calendar dates. */
+export function habitScheduledStreak(days: string[], day: string, mask: number) {
+  habitDay.parse(day); if (!Number.isInteger(mask) || mask < 1 || mask > 127) throw new Error("Invalid habit schedule.");
+  const seen = new Set(days), date = new Date(`${day}T00:00:00.000Z`); let count = 0, examined = 0;
+  while (examined < 365 && date.getUTCFullYear() >= 1) {
+    const value = date.toISOString().slice(0, 10);
+    if (mask & (1 << date.getUTCDay())) { if (!seen.has(value)) return { count, atLeast: false }; count++; }
+    examined++; date.setUTCDate(date.getUTCDate() - 1);
+  }
+  return { count, atLeast: examined === 365 };
+}

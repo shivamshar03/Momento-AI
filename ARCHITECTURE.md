@@ -69,3 +69,5 @@ Journal mood filters combine with optional literal text search under owner RLS; 
 Goal priority and time horizon are optional metadata. Older edits preserve omitted fields, and a narrow missing-column fallback keeps base goal operations available before migration 033.
 
 Habit schedules use a seven-bit weekday mask and serve as guidance; users can check in on any date. Existing streaks count consecutive calendar days, not scheduled occurrences. Older edits preserve omitted schedules.
+
+Scheduled habit streaks apply the current weekday mask retrospectively over at most 365 calendar days, starting at the last scheduled day on or before the selected date. Schedule edits can change the displayed history.
