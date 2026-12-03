@@ -28,6 +28,6 @@ test("device inventory upgrade preserves old records and files and deletes detai
   await deviceSave({ ...base, title: "Watch", kind: "Item" }, id);
   await deviceSaveInventory(id, input);
   await deviceRemove(id); await assert.rejects(deviceInventory(id));
-  const count = await new Promise<number>((resolve, reject) => { const request = indexedDB.open("memento-workspace-v1", 4); request.onerror = () => reject(request.error); request.onsuccess = () => { const db = request.result, query = db.transaction("inventory").objectStore("inventory").count(); query.onsuccess = () => { resolve(query.result); db.close(); }; query.onerror = () => reject(query.error); }; });
+  const count = await new Promise<number>((resolve, reject) => { const request = indexedDB.open("memento-workspace-v1", 5); request.onerror = () => reject(request.error); request.onsuccess = () => { const db = request.result, query = db.transaction("inventory").objectStore("inventory").count(); query.onsuccess = () => { resolve(query.result); db.close(); }; query.onerror = () => reject(query.error); }; });
   assert.equal(count, 0);
 });

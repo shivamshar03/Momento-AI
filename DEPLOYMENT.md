@@ -33,3 +33,5 @@ Apply `database/017_inventory_details.sql` after 001 and 003 to enable managed s
 Apply `database/018_inventory_location_history.sql` after 017 to record managed item-location changes. Earlier changes are not reconstructed. Device mode upgrades its workspace database; close other tabs if the upgrade is blocked. Production application and real-browser upgrades remain unverified.
 
 Apply `database/019_locations.sql` after 001 and 003 to enable the managed location directory. It remains unverified in production. Device mode upgrades the workspace IndexedDB database to version 4; close other tabs if they block the upgrade. Item location text continues to work when the directory is unavailable.
+
+Apply `database/020_inventory_loans.sql` after 017 and 018 to enable managed lending records; production application is unverified. Device mode upgrades workspace IndexedDB to version 5. Removing item details removes lending history.

@@ -33,3 +33,5 @@ Structured inventory details extend existing Item memories through an owner-scop
 Inventory location history is written by a hardened database trigger in managed mode and by the same IndexedDB transaction as item-detail updates in device mode. History is deleted with structured details and is not currently indexed for AI.
 
 The nested location directory uses an owner-scoped managed tree or workspace IndexedDB store. Item details copy a directory path as independent text, preserving historical snapshots when the directory changes. Parents are immutable and directory display is bounded to 500 entries.
+
+Lending records are attached to structured item details in an owner-scoped managed table or the device workspace database. Deleting item details deletes loans. Person names are independent text; no messaging or automatic reminder is performed.

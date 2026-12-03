@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "reviewed_warranty_expiry_reminder",
+  "current_feature": "item_lending_history",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -40,7 +40,8 @@
     "structured_item_details_managed_and_device",
     "inventory_location_history_managed_and_device",
     "nested_location_directory_with_item_path_copy",
-    "reviewed_one_time_warranty_expiry_reminder"
+    "reviewed_one_time_warranty_expiry_reminder",
+    "item_lending_history_managed_and_device"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -66,7 +67,8 @@
     "people_recall_keyword_only_no_interaction_or_semantic_search",
     "inventory_location_directory_snapshot_paths_no_live_item_link_qr_or_ai_search",
     "inventory_history_last_50_no_ai_search",
-    "warranty_reminders_one_time_manual_no_live_item_link"
+    "warranty_reminders_one_time_manual_no_live_item_link",
+    "lending_per_item_latest_100_no_people_link_reminders_or_dashboard"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -81,10 +83,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "warranty reminder: focused date and draft tests, typecheck and lint passed; browser review and production delivery unverified",
-  "latest_commit_sha": "b18bce4205cef58b672a8bac5cd50239589d2532",
-  "latest_confirmed_pushed_commit_sha": "b18bce4205cef58b672a8bac5cd50239589d2532",
-  "checkpoint_note": "Last verified pushed SHA before warranty reminder commit; phases remain incomplete.",
+  "test_status": "lending: full typecheck, lint, 82 tests and production build passed; live Supabase/browser unverified",
+  "latest_commit_sha": "336cb669217e4bbcd0d7c33885074e8b5966ccff",
+  "latest_confirmed_pushed_commit_sha": "336cb669217e4bbcd0d7c33885074e8b5966ccff",
+  "checkpoint_note": "Last verified pushed SHA before lending history commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: not applied to production",
@@ -101,12 +103,13 @@
     "database/016_conversation_people_sources.sql: not applied to production",
     "database/017_inventory_details.sql: not applied to production",
     "database/018_inventory_location_history.sql: not applied to production",
-    "database/019_locations.sql: production application unverified"
+    "database/019_locations.sql: production application unverified",
+    "database/020_inventory_loans.sql: production application unverified"
   ],
   "external_dependencies": [
     "Supabase Auth, PostgreSQL and Storage for managed mode",
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push warranty reminder; continue remaining Phase 2 features."
+  "next_executable_step": "Commit and push lending history; continue remaining Phase 2 features."
 }

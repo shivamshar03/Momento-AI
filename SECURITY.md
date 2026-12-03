@@ -47,3 +47,5 @@ Structured inventory details may contain serial numbers and purchase information
 Inventory location history stores old and new location text and is not currently included in AI retrieval. Managed history is owner-scoped and users cannot directly insert it; deleting structured details or the item removes its history. Device history is unencrypted in the browser profile.
 
 Managed location directories are owner-scoped and subject to account write restrictions. Device locations are unencrypted browser-profile data. Directory names and paths are not currently included in AI retrieval.
+
+Lending records may include personal names and notes. Managed records use owner RLS; device records are unencrypted in the browser profile. They are not currently sent to an AI provider.
