@@ -215,3 +215,7 @@ Managed and device users can record items lent or borrowed, the other person's n
 ### Reviewed lending return reminders — Phase 2 increment
 
 An outstanding lending record with a future expected date can prepare a one-time reminder at 9:00 AM on that date in the device time zone. The existing editor requires explicit review and save. The reminder includes the person's name in its notes and is not linked to the lending record; later edits, return or deletion do not change it. Dates whose 9:00 AM has passed require manual reminder creation. No new migration or service is required. Focused draft, date and IndexedDB tests, typecheck and lint passed; browser review and production notification delivery are unverified.
+
+### People name picker for lending — Phase 2 increment
+
+The lending form can search the existing managed or device People directory and copy a selected name, with pagination and manual entry still available. The name is a snapshot, not a contact reference: subsequent changes or deletion in People do not modify lending records. The search does not send information to the contact or an AI provider. It uses existing owner-scoped People access and does not require a migration. Typecheck, lint and existing People/lending tests passed; interactive browser and live Supabase flows remain unverified.
