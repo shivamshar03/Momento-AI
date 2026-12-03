@@ -43,3 +43,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `024_goals.sql` creates owner-scoped manual goals with bounded integer target/progress, optional target date and completion status. It depends on 003 and passed local migration/RLS tests; production application is unverified.
 
 `025_habits.sql` adds owner-scoped habits and date-based check-ins with a composite owner/habit foreign key and cascade deletion. Check-ins are unique per owner, habit and day. It depends on 003 and has local migration/RLS tests; production application remains unverified.
+
+`026_journal.sql` creates owner-scoped dated journal entries with plain text and optional mood. It depends on 003 and passed local migration/RLS tests; production application is unverified.

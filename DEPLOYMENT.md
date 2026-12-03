@@ -45,3 +45,5 @@ Apply `database/023_subscriptions.sql` after 003 to enable managed subscriptions
 Apply `database/024_goals.sql` after 003 for managed goals. Production application remains unverified. Device goals use local IndexedDB.
 
 Apply `database/025_habits.sql` after 003 for managed habits and check-ins. Production application and live API behavior are unverified. Device habits use local IndexedDB.
+
+Apply `database/026_journal.sql` after 003 for managed journal entries. Production application is unverified. Device journal entries use local IndexedDB and are unencrypted.

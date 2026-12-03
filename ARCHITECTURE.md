@@ -45,3 +45,5 @@ Subscription records use owner-scoped managed storage or a separate device Index
 Goals use an owner-scoped managed table or separate device IndexedDB storage. Progress and completion are user maintained; this increment does not create reminders or link to habits.
 
 Habit check-ins are keyed by habit and an explicit calendar date. Managed storage uses owner RLS and a composite parent foreign key; device storage uses an IndexedDB transaction. Archive preserves history and delete cascades it. No scheduling or streak computation is included.
+
+Journal entries use an owner-scoped managed table or separate device IndexedDB database. The editor stores plain text, and entries are not included in AI retrieval. There is no per-entry lock or end-to-end encryption.

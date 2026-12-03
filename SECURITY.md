@@ -59,3 +59,5 @@ Subscriptions may reveal spending patterns. Managed records are owner-scoped; de
 Goals may contain personal information. Managed records use owner RLS; device records are unencrypted in the browser profile. Goals are not sent to AI by this feature.
 
 Habits and check-ins may reveal personal routines. Managed records use owner RLS; device records are unencrypted in the browser profile. They are not sent to AI by this feature.
+
+Journal entries can be sensitive. Managed entries rely on account authorization and RLS; they do not have separate password protection or end-to-end encryption. Device entries are unencrypted in the browser profile. This feature does not transmit journal text to AI providers.
