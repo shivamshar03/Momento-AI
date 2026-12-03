@@ -45,3 +45,5 @@ Device People recall requires both the local preference and per-person approval.
 Structured inventory details may contain serial numbers and purchase information. Managed details are owner-scoped and are not currently sent to AI or embedded. Device details reside unencrypted in the browser profile. Deleting the item or explicitly removing its details deletes the structured row; original item notes are separate.
 
 Inventory location history stores old and new location text and is not currently included in AI retrieval. Managed history is owner-scoped and users cannot directly insert it; deleting structured details or the item removes its history. Device history is unencrypted in the browser profile.
+
+Managed location directories are owner-scoped and subject to account write restrictions. Device locations are unencrypted browser-profile data. Directory names and paths are not currently included in AI retrieval.

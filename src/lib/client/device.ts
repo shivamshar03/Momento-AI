@@ -1,5 +1,6 @@
 import { fileLimit, inputSchema, type Input, type Memory } from "../memory";
 import { starterMemories } from "../seed";
+import { locationCreate, locationName, type Location } from "../locations";
 import { inventoryInput, type Inventory, type InventoryInput, type InventoryLocationHistory } from "../inventory";
 
 let connection: Promise<IDBDatabase> | undefined;
@@ -7,7 +8,7 @@ function open() {
   if (!connection)
     connection = new Promise<IDBDatabase>((resolve, reject) => {
       let blocked = false;
-      const opening = indexedDB.open("memento-workspace-v1", 3);
+      const opening = indexedDB.open("memento-workspace-v1", 4);
       opening.onupgradeneeded = () => {
         const db = opening.result;
         if (!db.objectStoreNames.contains("memories")) {
@@ -17,6 +18,7 @@ function open() {
         if (!db.objectStoreNames.contains("files")) db.createObjectStore("files");
         if (!db.objectStoreNames.contains("inventory")) db.createObjectStore("inventory", { keyPath: "memory_id" });
         if (!db.objectStoreNames.contains("inventory_history")) db.createObjectStore("inventory_history", { keyPath: "id" }).createIndex("memory", "memory_id");
+        if (!db.objectStoreNames.contains("locations")) db.createObjectStore("locations", { keyPath: "id" }).createIndex("parent", "parent_id");
       };
       opening.onblocked = () => { blocked = true; connection = undefined; reject(new Error("Close other Memento tabs to upgrade local workspace storage, then retry.")); };
       opening.onsuccess = () => { if (blocked) { opening.result.close(); return; } opening.result.onversionchange = () => { opening.result.close(); connection = undefined; }; resolve(opening.result); };
@@ -124,4 +126,28 @@ export async function deviceInventoryHistory(id: string): Promise<InventoryLocat
   if (!memory || memory.kind !== "Item") throw new Error("Item not found.");
   const rows = await read<(InventoryLocationHistory & { memory_id: string })[]>(tx.objectStore("inventory_history").index("memory").getAll(id));
   return rows.sort((a, b) => b.changed_at.localeCompare(a.changed_at) || b.id.localeCompare(a.id)).slice(0, 50).map(({ memory_id: _memoryId, ...history }) => { void _memoryId; return history; });
+}
+
+export async function deviceLocations(): Promise<Location[]> {
+  const db = await open(), rows = await read<Location[]>(db.transaction("locations").objectStore("locations").getAll());
+  return rows.sort((a, b) => a.created.localeCompare(b.created) || a.id.localeCompare(b.id)).slice(0, 500);
+}
+export async function deviceCreateLocation(input: { name: string; parent_id: string | null }): Promise<Location> {
+  const value = locationCreate.parse(input), db = await open(), tx = db.transaction("locations", "readwrite"), done = completed(tx), store = tx.objectStore("locations");
+  if (value.parent_id && !(await read<Location | undefined>(store.get(value.parent_id)))) { await done; throw new Error("Parent location is unavailable."); }
+  const now = new Date().toISOString(), item = { ...value, id: crypto.randomUUID(), created: now, updated: now };
+  store.add(item); await done; return item;
+}
+export async function deviceRenameLocation(id: string, name: string): Promise<Location> {
+  const value = locationName.parse(name), db = await open(), tx = db.transaction("locations", "readwrite"), done = completed(tx), store = tx.objectStore("locations"), item = await read<Location | undefined>(store.get(id));
+  if (!item) { await done; throw new Error("Location not found."); }
+  const updated = { ...item, name: value, updated: new Date().toISOString() }; store.put(updated); await done; return updated;
+}
+export async function deviceRemoveLocation(id: string): Promise<void> {
+  const db = await open(), tx = db.transaction("locations", "readwrite"), done = completed(tx), store = tx.objectStore("locations");
+  const item = await read<Location | undefined>(store.get(id));
+  if (!item) { await done; throw new Error("Location not found."); }
+  const children = await read<number>(store.index("parent").count(IDBKeyRange.only(id)));
+  if (children) { await done; throw new Error("Delete child locations first."); }
+  store.delete(id); await done;
 }

@@ -31,3 +31,5 @@ Apply `database/016_conversation_people_sources.sql` after 009 and 015 for persi
 Apply `database/017_inventory_details.sql` after 001 and 003 to enable managed structured item details. It is unverified in production. Device mode upgrades the workspace IndexedDB database; close other tabs if they block the upgrade. Existing notes and files should be verified in an isolated environment before production rollout.
 
 Apply `database/018_inventory_location_history.sql` after 017 to record managed item-location changes. Earlier changes are not reconstructed. Device mode upgrades its workspace database; close other tabs if the upgrade is blocked. Production application and real-browser upgrades remain unverified.
+
+Apply `database/019_locations.sql` after 001 and 003 to enable the managed location directory. It remains unverified in production. Device mode upgrades the workspace IndexedDB database to version 4; close other tabs if they block the upgrade. Item location text continues to work when the directory is unavailable.
