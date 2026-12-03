@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "reviewed_goal_target_reminder",
+  "current_feature": "consistent_calendar_date_validation",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -55,7 +55,8 @@
     "monthly_currency_budgets_managed_and_device",
     "bounded_habit_streaks_through_selected_date",
     "journal_owner_scoped_paginated_text_search",
-    "reviewed_one_time_goal_target_reminder"
+    "reviewed_one_time_goal_target_reminder",
+    "postgres_compatible_calendar_validation_new_personal_modules"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -111,10 +112,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "goal reminder: focused tests, typecheck and lint passed; browser review and production delivery unverified",
-  "latest_commit_sha": "8a2f8070ada14c95188b062ae52f7cdc171df522",
-  "latest_confirmed_pushed_commit_sha": "8a2f8070ada14c95188b062ae52f7cdc171df522",
-  "checkpoint_note": "Last verified pushed SHA before goal reminder commit; phases remain incomplete.",
+  "test_status": "calendar validation: 16 focused tests, typecheck and lint passed; no migration required",
+  "latest_commit_sha": "40d34e51abea5995caa883a8baf3f2be351675ab",
+  "latest_confirmed_pushed_commit_sha": "40d34e51abea5995caa883a8baf3f2be351675ab",
+  "checkpoint_note": "Last verified pushed SHA before calendar validation fix; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -148,5 +149,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push goal reminders; continue remaining roadmap."
+  "next_executable_step": "Commit and push date validation fix; continue remaining roadmap."
 }

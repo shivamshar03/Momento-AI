@@ -29,7 +29,7 @@ export function Finance({ managed, writable }: { managed: boolean; writable: boo
       <label>Amount<input name="amount" inputMode="decimal" required defaultValue={editing ? formatAmount(editing.amount_minor) : ""} placeholder="0.00" /></label>
       <label>Currency<select name="currency" defaultValue={editing?.currency || "INR"}>{currencies.map((currency) => <option key={currency} value={currency}>{currency}</option>)}</select></label>
       <label>Category<input name="category" maxLength={100} required defaultValue={editing?.category || ""} placeholder="Food, salary, travel…" /></label>
-      <label>Date<input name="transaction_date" type="date" required defaultValue={editing?.transaction_date || today()} /></label>
+      <label>Date<input name="transaction_date" type="date" min="0001-01-01" required defaultValue={editing?.transaction_date || today()} /></label>
       <label>Notes<textarea name="notes" maxLength={2000} defaultValue={editing?.notes || ""} /></label>
       <footer><Button type="button" variant="outline" disabled={busy} onClick={() => { setCreating(false); setEditing(null); }}>Cancel</Button><Button disabled={busy}>{busy ? "Saving…" : "Save transaction"}</Button></footer>
     </form>}

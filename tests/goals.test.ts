@@ -5,7 +5,7 @@ import { goalInput, goalPercent, goalReminder } from "../src/lib/goals";
 import { deviceSaveGoal, deviceGoals, deviceRemoveGoal } from "../src/lib/client/device-goals";
 const input = { title: "Read books", description: "", target: 12, progress: 1, unit: "books", target_date: "2027-01-01", completed: false };
 test("goals validate integer progress and display bounded progress", () => {
-  assert.equal(goalInput.safeParse(input).success, true); for (const value of [{ ...input, target: 0 }, { ...input, progress: -1 }, { ...input, progress: 1.5 }, { ...input, target_date: "2026-02-30" }, { ...input, owner: crypto.randomUUID() }]) assert.equal(goalInput.safeParse(value).success, false);
+  assert.equal(goalInput.safeParse(input).success, true); for (const value of [{ ...input, target: 0 }, { ...input, progress: -1 }, { ...input, progress: 1.5 }, { ...input, target_date: "2026-02-30" }, { ...input, target_date: "0000-01-01" }, { ...input, owner: crypto.randomUUID() }]) assert.equal(goalInput.safeParse(value).success, false);
   assert.equal(goalPercent(input), 8); assert.equal(goalPercent({ target: 2, progress: 3 }), 100);
 });
 test("device goals persist, paginate, edit and delete", async () => {

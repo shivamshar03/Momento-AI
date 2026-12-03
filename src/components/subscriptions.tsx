@@ -26,7 +26,7 @@ export function Subscriptions({ managed, writable, reviewReminder }: { managed: 
       <label>Name<input name="name" maxLength={150} required defaultValue={editing?.name || ""} /></label><label>Amount<input name="amount" inputMode="decimal" required defaultValue={editing ? formatAmount(editing.amount_minor) : ""} placeholder="0.00" /></label>
       <label>Currency<select name="currency" defaultValue={editing?.currency || "INR"}>{currencies.map((currency) => <option key={currency} value={currency}>{currency}</option>)}</select></label>
       <label>Billing frequency<select name="frequency" defaultValue={editing?.frequency || "monthly"}><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></label>
-      <label>Next renewal date<input name="renewal_date" type="date" required defaultValue={editing?.renewal_date || ""} /></label>
+      <label>Next renewal date<input name="renewal_date" type="date" min="0001-01-01" required defaultValue={editing?.renewal_date || ""} /></label>
       <label className="check-option"><input name="cancelled" type="checkbox" defaultChecked={editing?.cancelled || false} /> Mark as cancelled in Memento</label>
       <label>Notes<textarea name="notes" maxLength={2000} defaultValue={editing?.notes || ""} /></label>
       <footer><Button type="button" variant="outline" disabled={busy} onClick={() => { setCreating(false); setEditing(null); }}>Cancel</Button><Button disabled={busy}>{busy ? "Saving…" : "Save subscription"}</Button></footer>

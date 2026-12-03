@@ -8,7 +8,7 @@ test("amounts and transactions validate exact currency values", () => {
   assert.equal(parseAmount("2500.05"), 250005); assert.equal(parseAmount("0.1"), 10); assert.equal(formatAmount(250005), "2500.05");
   for (const value of ["0", "-1", "1.001", "1e3", "10000000000"]) assert.throws(() => parseAmount(value));
   const input = { kind: "expense", description: "Lunch", amount_minor: 1234, currency: "INR", category: "Food", transaction_date: "2026-12-01", notes: "" };
-  assert.equal(transactionInput.safeParse(input).success, true); assert.equal(transactionInput.safeParse({ ...input, currency: "JPY" }).success, false); assert.equal(transactionInput.safeParse({ ...input, transaction_date: "2026-02-30" }).success, false); assert.equal(transactionInput.safeParse({ ...input, owner: crypto.randomUUID() }).success, false);
+  assert.equal(transactionInput.safeParse(input).success, true); assert.equal(transactionInput.safeParse({ ...input, currency: "JPY" }).success, false); assert.equal(transactionInput.safeParse({ ...input, transaction_date: "2026-02-30" }).success, false); assert.equal(transactionInput.safeParse({ ...input, transaction_date: "0000-01-01" }).success, false); assert.equal(transactionInput.safeParse({ ...input, owner: crypto.randomUUID() }).success, false);
 });
 
 test("device finance persists, paginates, edits and deletes without mixing stores", async () => {

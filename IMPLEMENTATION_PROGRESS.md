@@ -267,3 +267,7 @@ The journal can search entry titles and plain-text bodies case-insensitively, wi
 ### Reviewed goal target reminders — Phase 2 increment
 
 An incomplete goal with a future target date can prepare a one-time reminder at 9:00 AM on that date in the device time zone. The existing reminder editor requires explicit review and save. If that time has passed, a reminder can be created manually. The saved reminder is independent of the goal and is not updated or removed if the goal changes or is completed. No new migration or service is needed. Focused date/draft and device tests, typecheck and lint passed; browser review and production notification delivery remain unverified.
+
+### Consistent calendar-date validation — bug fix
+
+New finance transaction, subscription, goal, habit and journal date inputs now reject year 0000 in both device and managed modes, matching PostgreSQL's supported calendar dates. Browser date inputs specify the same lower bound. This does not rewrite existing device data. Focused date-validation and storage tests, typecheck and lint passed; no migration is required.

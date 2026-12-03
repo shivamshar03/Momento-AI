@@ -6,7 +6,7 @@ import { deviceJournal, deviceSaveJournal, deviceRemoveJournal } from "../src/li
 const input = { title: "Today", entry_date: "2026-12-04", content: "Private thoughts\nSecond line", mood: "good" as const };
 test("journal entries validate content, dates, moods and ownership input", () => {
   assert.equal(journalInput.safeParse(input).success, true);
-  for (const value of [{ ...input, content: " " }, { ...input, entry_date: "2026-02-30" }, { ...input, mood: "unknown" }, { ...input, owner: crypto.randomUUID() }]) assert.equal(journalInput.safeParse(value).success, false);
+  for (const value of [{ ...input, content: " " }, { ...input, entry_date: "2026-02-30" }, { ...input, entry_date: "0000-01-01" }, { ...input, mood: "unknown" }, { ...input, owner: crypto.randomUUID() }]) assert.equal(journalInput.safeParse(value).success, false);
 });
 test("device journal persists, paginates, edits and deletes entries", async () => {
   const first = await deviceSaveJournal(input); for (let i = 0; i < 25; i++) await deviceSaveJournal({ ...input, title: `Entry ${i}` });

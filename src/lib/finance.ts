@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { calendarDate } from "./calendar-date";
 export const currencies = ["INR", "USD", "EUR", "GBP"] as const;
 export const transactionInput = z.object({
   kind: z.enum(["income", "expense"]), description: z.string().trim().min(1).max(150),
   amount_minor: z.number().int().min(1).max(999999999999), currency: z.enum(currencies),
-  category: z.string().trim().min(1).max(100), transaction_date: z.iso.date(), notes: z.string().trim().max(2000),
+  category: z.string().trim().min(1).max(100), transaction_date: calendarDate, notes: z.string().trim().max(2000),
 }).strict();
 export type TransactionInput = z.infer<typeof transactionInput>;
 export type FinanceTransaction = TransactionInput & { id: string; created: string; updated: string };

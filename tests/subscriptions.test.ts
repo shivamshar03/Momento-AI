@@ -6,7 +6,7 @@ import { deviceSaveSubscription, deviceSubscriptions, deviceRemoveSubscription }
 const input = { name: "Internet", amount_minor: 999, currency: "INR" as const, frequency: "monthly" as const, renewal_date: "2027-01-01", cancelled: false, notes: "" };
 test("subscription data validates amounts, frequency, date and owner fields", () => {
   assert.equal(subscriptionInput.safeParse(input).success, true);
-  for (const bad of [{ ...input, amount_minor: 0 }, { ...input, renewal_date: "2026-02-30" }, { ...input, frequency: "daily" }, { ...input, owner: crypto.randomUUID() }]) assert.equal(subscriptionInput.safeParse(bad).success, false);
+  for (const bad of [{ ...input, amount_minor: 0 }, { ...input, renewal_date: "2026-02-30" }, { ...input, renewal_date: "0000-01-01" }, { ...input, frequency: "daily" }, { ...input, owner: crypto.randomUUID() }]) assert.equal(subscriptionInput.safeParse(bad).success, false);
 });
 test("device subscriptions persist, paginate, edit and delete", async () => {
   const first = await deviceSaveSubscription(input); for (let i = 0; i < 25; i++) await deviceSaveSubscription({ ...input, name: `Service ${i}` });

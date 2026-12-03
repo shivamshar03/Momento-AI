@@ -1,10 +1,11 @@
 import { z } from "zod";
+import { calendarDate } from "./calendar-date";
 export const habitInput = z.object({ title: z.string().trim().min(1).max(150), notes: z.string().trim().max(2000), archived: z.boolean() }).strict();
 export type HabitInput = z.infer<typeof habitInput>;
 export type Habit = HabitInput & { id: string; created: string; updated: string; checked: boolean };
 
 /** PostgreSQL calendar dates start at year 0001; days are interpreted without a time zone. */
-export const habitDay = z.iso.date().refine((day) => day >= "0001-01-01", "Enter a supported calendar date.");
+export const habitDay = calendarDate;
 export function streakWindow(day: string) {
   habitDay.parse(day); const date = new Date(`${day}T00:00:00.000Z`); date.setUTCDate(date.getUTCDate() - 364);
   return { start: date.getUTCFullYear() < 1 ? "0001-01-01" : date.toISOString().slice(0, 10), end: day };

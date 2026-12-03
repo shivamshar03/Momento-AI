@@ -24,7 +24,7 @@ export function Goals({ managed, writable, reviewReminder }: { managed: boolean;
     {(creating || editing) && <form className="editor" key={editing?.id || "new"} onSubmit={submit}>
       <label>Goal<input name="title" maxLength={150} required defaultValue={editing?.title || ""} /></label><label>Description<textarea name="description" maxLength={2000} defaultValue={editing?.description || ""} /></label>
       <label>Target<input name="target" type="number" min="1" max="1000000000" step="1" required defaultValue={editing?.target || 1} /></label><label>Current progress<input name="progress" type="number" min="0" max="1000000000" step="1" required defaultValue={editing?.progress ?? 0} /></label>
-      <label>Unit (optional)<input name="unit" maxLength={40} defaultValue={editing?.unit || ""} placeholder="books, sessions…" /></label><label>Target date (optional)<input name="target_date" type="date" defaultValue={editing?.target_date || ""} /></label>
+      <label>Unit (optional)<input name="unit" maxLength={40} defaultValue={editing?.unit || ""} placeholder="books, sessions…" /></label><label>Target date (optional)<input name="target_date" type="date" min="0001-01-01" defaultValue={editing?.target_date || ""} /></label>
       <label className="check-option"><input name="completed" type="checkbox" defaultChecked={editing?.completed || false} /> Mark goal completed</label>
       <footer><Button type="button" variant="outline" disabled={busy} onClick={() => { setCreating(false); setEditing(null); }}>Cancel</Button><Button disabled={busy}>{busy ? "Saving…" : "Save goal"}</Button></footer>
     </form>}
