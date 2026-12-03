@@ -1,4 +1,4 @@
-import { habitInput, habitDay, streakWindow, habitStreak, type Habit, type HabitInput } from "../habits";
+import { habitInput, habitDay, streakWindow, habitStreak, historyWindow, habitHistory, type Habit, type HabitInput } from "../habits";
 type StoredHabit = Omit<Habit, "checked">;
 type Checkin = { habit_id: string; day: string };
 let connection: Promise<IDBDatabase> | undefined;
@@ -37,4 +37,11 @@ export async function deviceHabitStreak(id: string, day: string) {
   if (!habit) throw new Error("Habit not found.");
   const checks = await read<Checkin[]>(tx.objectStore("checkins").getAll(IDBKeyRange.bound([id, start], [id, end])));
   return habitStreak(checks.map((row) => row.day), day);
+}
+
+export async function deviceHabitHistory(id: string, day: string) {
+  const { start, end } = historyWindow(day), db = await database(), tx = db.transaction(["habits", "checkins"]), habit = await read<StoredHabit | undefined>(tx.objectStore("habits").get(id));
+  if (!habit) throw new Error("Habit not found.");
+  const checks = await read<Checkin[]>(tx.objectStore("checkins").getAll(IDBKeyRange.bound([id, start], [id, end])));
+  return habitHistory(checks.map((row) => row.day), day);
 }

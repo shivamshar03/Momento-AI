@@ -59,3 +59,5 @@ Journal search uses literal case-insensitive substring matching and paginates in
 Subscription monthly estimates annualize weekly and monthly charges, add annual charges, then divide by 12 and round once per currency. They exclude cancelled records and are not a forecast of actual payment dates.
 
 The workspace overview retrieves up to five active renewals in a 30-calendar-day window and reuses the per-currency estimated subscription cost. The date originates from the device and no automatic renewal scheduling occurs.
+
+Habit history reads at most 30 calendar dates ending at the user-selected date under owner RLS or from local IndexedDB, and does not infer a schedule.

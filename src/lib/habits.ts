@@ -18,3 +18,15 @@ export function habitStreak(days: string[], day: string) {
   }
   return { count, atLeast: count === 365 };
 }
+
+/** Most recent 30 dates through the selected day, with no assumptions about earlier history. */
+export function habitHistory(days: string[], day: string) {
+  habitDay.parse(day); const seen = new Set(days), date = new Date(`${day}T00:00:00.000Z`), result: { day: string; checked: boolean }[] = [];
+  while (result.length < 30 && date.getUTCFullYear() >= 1) {
+    const value = date.toISOString().slice(0, 10); result.push({ day: value, checked: seen.has(value) }); date.setUTCDate(date.getUTCDate() - 1);
+  }
+  return result;
+}
+export function historyWindow(day: string) {
+  const rows = habitHistory([], day); return { start: rows[rows.length - 1].day, end: day };
+}

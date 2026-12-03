@@ -279,3 +279,7 @@ The subscription view estimates monthly cost across all active records, separate
 ### Subscription overview — Phase 2 increment
 
 The workspace overview shows up to five active subscription renewals in the next 30 calendar days starting on the device's current date, with a link to the full subscription list. Cancelled and past-dated records are excluded; renewal dates remain manual and are not automatically advanced. It also shows the existing estimated monthly cost per currency. The managed upcoming query returns only the fields needed for the card and is owner scoped; device mode reads locally. If required migrations are missing, the card reports unavailable rather than affecting the rest of the overview. The estimate needs 030; upcoming records need 023. Both remain unverified in production. Focused calendar-boundary, cancellation, result-limit and isolation tests, typecheck and lint passed; browser layout and live Supabase remain unverified.
+
+### Habit check-in history — Phase 2 increment
+
+A habit can show its checked or unchecked state for up to 30 calendar dates ending on the selected day, including leap days. This view reports recorded check-ins and does not infer that an unchecked day was a scheduled obligation. Managed reads use owner-scoped queries; device history reads locally. Read-only accounts can view history. No migration beyond 025 is required. Focused calendar, device and owner-isolation tests, typecheck and lint passed; browser and live Supabase behavior remain unverified.

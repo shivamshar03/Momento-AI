@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { habitInput } from "../src/lib/habits";
-import { deviceSaveHabit, deviceHabits, deviceSetHabitCheckin, deviceRemoveHabit, deviceHabitStreak } from "../src/lib/client/device-habits";
+import { deviceSaveHabit, deviceHabits, deviceSetHabitCheckin, deviceRemoveHabit, deviceHabitStreak, deviceHabitHistory } from "../src/lib/client/device-habits";
 const input = { title: "Walk", notes: "", archived: false };
 test("habit validation rejects invalid and owner-controlled data", () => {
   assert.equal(habitInput.safeParse(input).success, true); assert.equal(habitInput.safeParse({ ...input, title: " " }).success, false); assert.equal(habitInput.safeParse({ ...input, owner: crypto.randomUUID() }).success, false);
@@ -13,7 +13,8 @@ test("device check-ins are date-specific, idempotent and cascade with habit", as
   await deviceSaveHabit({ ...input, archived: true }, habit.id); await assert.rejects(deviceSetHabitCheckin(habit.id, "2026-12-05", true));
   await deviceSetHabitCheckin(habit.id, "2026-12-04", false); assert.equal((await deviceHabits(0, "2026-12-04")).items[0].checked, false);
   await deviceSaveHabit(input, habit.id); await deviceSetHabitCheckin(habit.id, "2026-12-05", true);
-  assert.deepEqual(await deviceHabitStreak(habit.id, "2026-12-05"), { count: 1, atLeast: false }); await deviceRemoveHabit(habit.id);
+  assert.deepEqual(await deviceHabitStreak(habit.id, "2026-12-05"), { count: 1, atLeast: false });
+  const history = await deviceHabitHistory(habit.id, "2026-12-05"); assert.equal(history.length, 30); assert.deepEqual(history[0], { day: "2026-12-05", checked: true }); assert.deepEqual(history[1], { day: "2026-12-04", checked: false }); await deviceRemoveHabit(habit.id);
   assert.equal((await deviceHabits(0, "2026-12-05")).items.length, 0); await assert.rejects(deviceSetHabitCheckin(habit.id, "2026-12-05", true));
   await new Promise<void>((resolve, reject) => { const req = indexedDB.open("memento-habits-v1", 1); req.onsuccess = () => { const db = req.result, query = db.transaction("checkins").objectStore("checkins").count(); query.onsuccess = () => { assert.equal(query.result, 0); db.close(); resolve(); }; query.onerror = () => reject(query.error); }; req.onerror = () => reject(req.error); });
 });
@@ -26,4 +27,12 @@ test("streaks count consecutive dates ending on the selected day, including leap
   assert.equal(streakWindow("0001-01-01").start, "0001-01-01"); assert.equal(habitDay.safeParse("0000-01-01").success, false);
   const days = Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2026, 11, 31 - i)).toISOString().slice(0, 10));
   assert.deepEqual(habitStreak(days, "2026-12-31"), { count: 365, atLeast: true });
+});
+
+test("history exposes only the selected date and 29 preceding calendar dates", async () => {
+  const { habitHistory, historyWindow } = await import("../src/lib/habits");
+  assert.deepEqual(historyWindow("2024-03-01"), { start: "2024-02-01", end: "2024-03-01" });
+  const history = habitHistory(["2024-02-29", "2024-01-31"], "2024-03-01"); assert.equal(history.length, 30);
+  assert.deepEqual(history[1], { day: "2024-02-29", checked: true }); assert.equal(history.some((row) => row.day === "2024-01-31"), false);
+  assert.deepEqual(habitHistory(["0001-01-01"], "0001-01-01"), [{ day: "0001-01-01", checked: true }]);
 });
