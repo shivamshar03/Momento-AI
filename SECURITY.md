@@ -57,3 +57,5 @@ Managed monthly finance summaries use the caller’s RLS-visible transactions an
 Subscriptions may reveal spending patterns. Managed records are owner-scoped; device records are unencrypted in the browser profile. They are not sent to AI or billing providers by this feature.
 
 Goals may contain personal information. Managed records use owner RLS; device records are unencrypted in the browser profile. Goals are not sent to AI by this feature.
+
+Habits and check-ins may reveal personal routines. Managed records use owner RLS; device records are unencrypted in the browser profile. They are not sent to AI by this feature.

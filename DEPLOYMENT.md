@@ -43,3 +43,5 @@ Apply `database/022_finance_monthly_summary.sql` after 021 for managed monthly t
 Apply `database/023_subscriptions.sql` after 003 to enable managed subscriptions. Production application remains unverified. Device subscriptions use local IndexedDB.
 
 Apply `database/024_goals.sql` after 003 for managed goals. Production application remains unverified. Device goals use local IndexedDB.
+
+Apply `database/025_habits.sql` after 003 for managed habits and check-ins. Production application and live API behavior are unverified. Device habits use local IndexedDB.

@@ -43,3 +43,5 @@ Monthly finance totals aggregate the selected calendar month across all transact
 Subscription records use owner-scoped managed storage or a separate device IndexedDB database. Renewal dates and cancellation status are manually maintained; the application does not contact billing providers or create payment transactions.
 
 Goals use an owner-scoped managed table or separate device IndexedDB storage. Progress and completion are user maintained; this increment does not create reminders or link to habits.
+
+Habit check-ins are keyed by habit and an explicit calendar date. Managed storage uses owner RLS and a composite parent foreign key; device storage uses an IndexedDB transaction. Archive preserves history and delete cascades it. No scheduling or streak computation is included.

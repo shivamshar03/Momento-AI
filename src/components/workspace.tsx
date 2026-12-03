@@ -13,6 +13,7 @@ import {
   Wallet,
   Repeat,
   Target,
+  CheckCircle2,
   LayoutGrid,
   Menu,
   PanelLeft,
@@ -48,6 +49,7 @@ import { Locations } from "./locations";
 import { Finance } from "./finance";
 import { Subscriptions } from "./subscriptions";
 import { Goals } from "./goals";
+import { Habits } from "./habits";
 import type { AiMemoryInput } from "@/lib/ai-memory";
 import { Button } from "./ui/button";
 
@@ -61,6 +63,7 @@ const navigation: [string, LucideIcon][] = [
   ["Finance", Wallet],
   ["Subscriptions", Repeat],
   ["Goals", Target],
+  ["Habits", CheckCircle2],
   ["Ask Memento", Sparkles],
   ["AI memories", Brain],
 ];
@@ -75,6 +78,7 @@ const descriptions: Record<string, string> = {
   Finance: "Keep track of income and spending.",
   Subscriptions: "Keep track of services and renewals.",
   Goals: "Make progress toward what matters to you.",
+  Habits: "Build a record of daily routines.",
   "Ask Memento": "Find answers across your saved memories.",
   "AI memories": "Manage what the assistant may remember.",
 };
@@ -463,7 +467,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
                   "Memories in your " + view.toLowerCase() + " collection."}
               </p>
             </div>
-            {access.writable && view !== "People" && view !== "Locations" && view !== "Finance" && view !== "Subscriptions" && view !== "Goals" && view !== "AI memories" && (
+            {access.writable && view !== "People" && view !== "Locations" && view !== "Finance" && view !== "Subscriptions" && view !== "Goals" && view !== "Habits" && view !== "AI memories" && (
               <Button
                 onClick={() =>
                   create(view === "Reminders" ? "Reminder" : "Note")
@@ -536,6 +540,8 @@ export default function Workspace({ managed }: { managed: boolean }) {
             <Subscriptions managed={managed} writable={access.writable} reviewReminder={(draft) => setOverlay({ type: "editor", kind: "Reminder", draft })} />
           ) : view === "Goals" ? (
             <Goals managed={managed} writable={access.writable} />
+          ) : view === "Habits" ? (
+            <Habits managed={managed} writable={access.writable} />
           ) : view === "AI memories" && access.ai ? (
             <AiMemories managed={managed} writable={access.writable} initialSuggestion={memorySuggestion} initialDraft={memoryDraft} />
           ) : view === "Ask Memento" ? (
