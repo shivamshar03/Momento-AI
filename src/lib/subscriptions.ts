@@ -35,3 +35,8 @@ export function upcomingSubscriptions(subscriptions: Subscription[], day: string
   const { start, end } = renewalWindow(day), rows = subscriptions.filter((item) => !item.cancelled && item.renewal_date >= start && item.renewal_date < end).sort((a, b) => a.renewal_date.localeCompare(b.renewal_date) || a.id.localeCompare(b.id));
   return { items: rows.slice(0, 5).map(({ id, name, renewal_date, amount_minor, currency, frequency }) => ({ id, name, renewal_date, amount_minor, currency, frequency })), more: rows.length > 5 };
 }
+/** Prepare a standalone expense for explicit review, never an automatic charge. */
+export function subscriptionExpenseDraft(subscription: Pick<Subscription, "name" | "renewal_date" | "cancelled" | "amount_minor" | "currency">) {
+  if (subscription.cancelled || !subscription.name.trim()) return null;
+  return { kind: "expense" as const, description: subscription.name.trim(), amount_minor: subscription.amount_minor, currency: subscription.currency, category: "Subscriptions", transaction_date: subscription.renewal_date, notes: "Prepared from a subscription. Confirm the date and amount before saving." };
+}

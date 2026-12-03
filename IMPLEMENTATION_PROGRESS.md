@@ -315,3 +315,7 @@ The transaction list can filter by income/expense and currency, individually or 
 ### Six-month expense trend — Phase 2 increment
 
 Finance shows expense totals for the six calendar months ending with the selected month, with bars scaled against the highest month in each currency. Months without expenses are omitted; income and conversion are excluded. Managed aggregation covers all owner-visible transactions through an invoker-security function; device aggregation is local and uses exact integers. Missing migration 035 leaves the ledger and other summaries usable while the trend reports unavailable. `035_finance_trend.sql` depends on 021 and is unverified in production. Focused calendar, currency, aggregation and isolation tests, typecheck and lint passed; browser and live Supabase behavior remain unverified.
+
+### Reviewed subscription expense drafts — Phase 2 increment
+
+An active subscription can prepare a standalone expense draft in the finance editor using its name, amount, currency and renewal date. The user must review and explicitly save the entry. No payment, transaction or recurring charge is created automatically, and the saved expense does not remain linked to the subscription; repeating the action can create duplicates if the user saves twice. No new migration is required. Focused draft validation and finance/subscription tests, typecheck and lint passed; the browser navigation and review flow remain unverified.

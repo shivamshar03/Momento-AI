@@ -1,7 +1,8 @@
 import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { subscriptionInput, subscriptionReminder, monthlyEstimates, renewalWindow, upcomingSubscriptions, type Subscription } from "../src/lib/subscriptions";
+import { subscriptionInput, subscriptionReminder, monthlyEstimates, renewalWindow, upcomingSubscriptions, subscriptionExpenseDraft, type Subscription } from "../src/lib/subscriptions";
+import { transactionInput } from "../src/lib/finance";
 import { deviceSaveSubscription, deviceSubscriptions, deviceRemoveSubscription } from "../src/lib/client/device-subscriptions";
 const input = { name: "Internet", amount_minor: 999, currency: "INR" as const, frequency: "monthly" as const, renewal_date: "2027-01-01", cancelled: false, notes: "" };
 test("subscription data validates amounts, frequency, date and owner fields", () => {
@@ -35,4 +36,10 @@ test("upcoming renewals use a 30-day calendar window, exclude cancelled entries 
   const result = upcomingSubscriptions([...rows, { ...base, id: "cancelled", renewal_date: "2024-03-01", cancelled: true }, { ...base, id: "past", renewal_date: "2024-02-28" }, { ...base, id: "end", renewal_date: "2024-03-30" }], "2024-02-29");
   assert.equal(result.items.length, 5); assert.equal(result.more, true); assert.deepEqual(result.items.map((row) => row.id), ["0", "1", "2", "3", "4"]); assert.equal("notes" in result.items[0], false);
   assert.throws(() => renewalWindow("0000-01-01"));
+});
+
+test("subscription expense is a valid unsaved draft and cancelled records produce none", () => {
+  const draft = subscriptionExpenseDraft(input); assert.ok(draft); assert.equal(transactionInput.safeParse(draft).success, true);
+  assert.equal(draft.amount_minor, input.amount_minor); assert.equal(draft.currency, "INR"); assert.equal(draft.transaction_date, input.renewal_date); assert.equal(draft.kind, "expense");
+  assert.equal(subscriptionExpenseDraft({ ...input, cancelled: true }), null); assert.equal(subscriptionExpenseDraft({ ...input, name: " " }), null);
 });

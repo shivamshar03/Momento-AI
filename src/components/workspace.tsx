@@ -52,6 +52,7 @@ import { Subscriptions } from "./subscriptions";
 import { Goals } from "./goals";
 import { Habits } from "./habits";
 import { Journal } from "./journal";
+import type { TransactionInput } from "@/lib/finance";
 import type { AiMemoryInput } from "@/lib/ai-memory";
 import { Button } from "./ui/button";
 
@@ -114,6 +115,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
     access,
   } = useWorkspace();
   const install = useInstall();
+  const [financeDraft, setFinanceDraft] = useState<TransactionInput | undefined>();
   const [memorySuggestion, setMemorySuggestion] = useState<string | undefined>();
   const [memoryDraft, setMemoryDraft] = useState<AiMemoryInput | undefined>();
   const [view, setView] = useState("Overview"),
@@ -205,6 +207,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
     const query = params.toString();
     window.history.replaceState(null, "", window.location.pathname + (query ? `?${query}` : "") + window.location.hash);
   }, [ready, login, items]);
+  useEffect(() => { if (view !== "Finance") setFinanceDraft(undefined); }, [view]);
   useEffect(() => {
     if (view === "AI memories") { setMemorySuggestion(undefined); setMemoryDraft(undefined); }
   }, [view]);
@@ -539,9 +542,9 @@ export default function Workspace({ managed }: { managed: boolean }) {
           ) : view === "Locations" ? (
             <Locations managed={managed} writable={access.writable} />
           ) : view === "Finance" ? (
-            <Finance managed={managed} writable={access.writable} />
+            <Finance managed={managed} writable={access.writable} initialDraft={financeDraft} />
           ) : view === "Subscriptions" ? (
-            <Subscriptions managed={managed} writable={access.writable} reviewReminder={(draft) => setOverlay({ type: "editor", kind: "Reminder", draft })} />
+            <Subscriptions managed={managed} writable={access.writable} reviewReminder={(draft) => setOverlay({ type: "editor", kind: "Reminder", draft })} reviewExpense={(draft) => { setFinanceDraft(draft); go("Finance"); }} />
           ) : view === "Goals" ? (
             <Goals managed={managed} writable={access.writable} reviewReminder={(draft) => setOverlay({ type: "editor", kind: "Reminder", draft })} />
           ) : view === "Habits" ? (

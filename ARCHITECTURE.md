@@ -75,3 +75,5 @@ Scheduled habit streaks apply the current weekday mask retrospectively over at m
 Finance list type/currency filters are applied before managed pagination or locally in device mode; monthly summaries remain unfiltered.
 
 The six-month expense trend aggregates owner-visible expenses per month and currency; bars are relative to the highest month within that currency. Device aggregation uses exact local integers.
+
+Subscription expense drafts are transferred to the finance editor in the current browser session; they are not persisted until the user saves and are not linked to the source subscription.
