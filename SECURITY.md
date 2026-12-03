@@ -41,3 +41,5 @@ People interactions are private, owner-scoped records and are not sent to the pe
 New managed conversation turns can retain IDs of People records supplied to the provider; current names are resolved through owner-scoped RLS. Deleted contacts disappear from the reference list, but earlier generated answers can still contain their information and must be deleted separately if desired.
 
 Device People recall requires both the local preference and per-person approval. It uses local keyword search only, excludes the dedicated email and phone fields, and never sends contacts to a provider. Notes may still contain sensitive information. Existing conversation answers can retain previous contact details after deletion; delete those conversations separately if needed.
+
+Structured inventory details may contain serial numbers and purchase information. Managed details are owner-scoped and are not currently sent to AI or embedded. Device details reside unencrypted in the browser profile. Deleting the item or explicitly removing its details deletes the structured row; original item notes are separate.

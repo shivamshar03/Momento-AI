@@ -25,6 +25,7 @@ import {
 } from "@/lib/memory";
 import { useWorkspace, download, json } from "@/lib/client/workspace";
 import { Button } from "./ui/button";
+import { InventoryDetails } from "./inventory-details";
 import { prepareCapture } from "@/lib/capture";
 import { captureBatch } from "@/lib/capture-batch";
 import { dueLabel, MemoryIcon, Tag } from "./visuals";
@@ -385,6 +386,7 @@ export function Detail({
             {item.filename}
           </Button>
         )}
+        {item.kind === "Item" && <InventoryDetails id={item.id} managed={managed} writable={access.writable} />}
         <small>
           Saved{" "}
           {new Date(item.created).toLocaleDateString("en-US", {

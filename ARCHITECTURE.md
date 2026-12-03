@@ -27,3 +27,5 @@ Device-mode AI-memory management stores manual records and edit history in a sep
 People records have a separate owner-scoped table and route handlers in managed mode and a separate IndexedDB store in device mode. Managed people can be included in assistant recall only after account-level and per-person approval; a later increment added reviewed one-time reminder drafts. Device contacts can be used in local keyword recall only with separate global and per-person approval; they are never sent to a provider by device mode.
 
 People interactions use an owner-scoped table with a person/owner foreign key in managed mode. Device mode upgrades its people IndexedDB database to version 2, keeping contacts and interactions together so person deletion can remove both atomically.
+
+Structured inventory details extend existing Item memories through an owner-scoped dependent table; they are not a replacement for notes and are not currently indexed for AI. Device mode stores details alongside existing memories and attachments in an upgraded IndexedDB database.

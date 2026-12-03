@@ -27,3 +27,5 @@ Apply `database/014_people_profile.sql` after 012 for extended people profiles. 
 Apply `database/015_people_ai_consent.sql` after 012 for per-person AI recall approval. Until it is applied the UI shows a setup notice and older contact operations use a limited fallback. Verify account-level and per-person opt-in, RLS and provider data handling in an isolated environment.
 
 Apply `database/016_conversation_people_sources.sql` after 009 and 015 for persistent People references in new conversation turns. Missing-column compatibility preserves conversation access but cannot record those references until the migration is applied. Live deployment remains unverified.
+
+Apply `database/017_inventory_details.sql` after 001 and 003 to enable managed structured item details. It is unverified in production. Device mode upgrades the workspace IndexedDB database; close other tabs if they block the upgrade. Existing notes and files should be verified in an isolated environment before production rollout.

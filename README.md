@@ -123,3 +123,5 @@ A person can also be used to prepare a one-time follow-up reminder for review; n
 People profiles can also hold occupation, interests and an anniversary after migration `014_people_profile.sql` is applied. Existing contacts and old clients remain supported; these fields are still private and are not currently sent to the AI provider or used in automatic reminders.
 
 Anniversary dates can also prepare reviewed one-time reminders using the same local-time and leap-day rules; they do not recur automatically.
+
+Open an Item to add structured location, purchase, INR price, serial number and warranty details. Connected workspaces require `database/017_inventory_details.sql`; the fields are separate from notes and not currently used in AI search. Device mode stores them locally.
