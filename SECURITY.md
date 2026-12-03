@@ -71,3 +71,5 @@ Journal search is owner scoped. Search terms are sent in request bodies rather t
 Subscription estimates aggregate owner-visible records only and are not sent to an AI provider.
 
 Managed goal milestones are owner-scoped; device milestones are unencrypted browser-profile data. They are not sent to AI by this feature.
+
+Journal mood filtering is owner scoped and sends search/filter criteria in a request body, not a URL. Journal content is not sent to an AI provider by this feature.

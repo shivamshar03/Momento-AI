@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "migration_status_documentation_correction",
+  "current_feature": "journal_mood_filter",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -61,7 +61,8 @@
     "overview_upcoming_renewals_and_estimates",
     "bounded_habit_checkin_history",
     "goal_milestones_managed_and_device",
-    "monthly_category_spending_bars"
+    "monthly_category_spending_bars",
+    "journal_mood_filter_managed_and_device"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -107,7 +108,8 @@
     "subscription_overview_next_30_days_manual_renewal_dates",
     "habit_history_last_30_dates_no_schedule_or_calendar_navigation",
     "goal_milestones_first_100_no_reordering_or_progress_link",
-    "finance_chart_category_only_no_multi_month_trend"
+    "finance_chart_category_only_no_multi_month_trend",
+    "journal_mood_filter_no_calendar_tags_or_ai"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -122,10 +124,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "documentation-only correction; prior typecheck, lint, 102 tests and production build passed before later focused features",
-  "latest_commit_sha": "78be26cdf65a64938e9bb154d742770fd504d67a",
-  "latest_confirmed_pushed_commit_sha": "78be26cdf65a64938e9bb154d742770fd504d67a",
-  "checkpoint_note": "Last verified pushed SHA before migration status documentation correction; phases remain incomplete.",
+  "test_status": "journal mood filter: focused filtering, pagination, device and isolation tests, typecheck and lint passed; live Supabase/browser unverified",
+  "latest_commit_sha": "5f9376622ca4501e9e2cc204bf5836c040f09b42",
+  "latest_confirmed_pushed_commit_sha": "5f9376622ca4501e9e2cc204bf5836c040f09b42",
+  "checkpoint_note": "Last verified pushed SHA before journal mood filter commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -154,12 +156,13 @@
     "database/028_finance_budgets.sql: production application unverified",
     "database/029_journal_search.sql: production application unverified",
     "database/030_subscription_estimate.sql: production application unverified",
-    "database/031_goal_milestones.sql: production application unverified"
+    "database/031_goal_milestones.sql: production application unverified",
+    "database/032_journal_mood_search.sql: production application unverified"
   ],
   "external_dependencies": [
     "Supabase Auth, PostgreSQL and Storage for managed mode",
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push the migration-status correction, then continue remaining roadmap."
+  "next_executable_step": "Commit and push journal mood filtering, then continue remaining roadmap."
 }

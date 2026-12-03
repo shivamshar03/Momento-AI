@@ -57,3 +57,5 @@ Apply `database/029_journal_search.sql` after 026 for managed journal search. Jo
 Apply `database/030_subscription_estimate.sql` after 023 for managed subscription estimates. The subscription list remains available without it. Production application is unverified.
 
 Apply `database/031_goal_milestones.sql` after 024 for managed goal milestones. Device goals upgrade their IndexedDB database to version 2; close other tabs if the upgrade is blocked. Production application remains unverified.
+
+Apply `database/032_journal_mood_search.sql` after 026 for managed journal mood filtering. Text search and ordinary browsing remain available without it. Production application is unverified.

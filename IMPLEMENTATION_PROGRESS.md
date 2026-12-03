@@ -291,3 +291,7 @@ Goals can have manually created, edited, completed, reopened and deleted milesto
 ### Category spending bars — Phase 2 increment
 
 Monthly category spending now includes accessible progress bars showing each displayed category's percentage of expenses in its own currency, including the combined remainder. Percentages are rounded down and computed using exact integers; currencies are never mixed. This is a category breakdown for one selected month, not a multi-month spending chart. No new migration is required. Focused exact-arithmetic tests, typecheck and lint passed; browser layout remains unverified.
+
+### Journal mood filtering — Phase 2 increment
+
+Journal entries can be filtered by an optional mood, alone or combined with title/body substring search. Managed filtering is paginated under owner RLS; device filtering is local. Existing text-only search still uses migration 029, and unfiltered browsing still uses the original journal list. If 032 is unavailable, mood filtering reports an error without blocking those older paths. No AI is involved and search/filter parameters are sent in a request body. `032_journal_mood_search.sql` depends on 026 and is unverified in production. Focused filter, pagination, local and isolation tests, typecheck and lint passed; live Supabase and browser behavior remain unverified.

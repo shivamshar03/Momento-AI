@@ -63,3 +63,5 @@ The workspace overview retrieves up to five active renewals in a 30-calendar-day
 Habit history reads at most 30 calendar dates ending at the user-selected date under owner RLS or from local IndexedDB, and does not infer a schedule.
 
 Goal milestones are independently completed records linked to a goal; they do not change numeric goal progress. Goal deletion cascades milestones in managed and device modes.
+
+Journal mood filters combine with optional literal text search under owner RLS; device filtering runs locally and no AI provider is involved.
