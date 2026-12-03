@@ -77,3 +77,5 @@ Finance list type/currency filters are applied before managed pagination or loca
 The six-month expense trend aggregates owner-visible expenses per month and currency; bars are relative to the highest month within that currency. Device aggregation uses exact local integers.
 
 Subscription expense drafts are transferred to the finance editor in the current browser session; they are not persisted until the user saves and are not linked to the source subscription.
+
+A proposed next subscription renewal is calculated from the saved calendar date and billing frequency, then reviewed in the edit form. Month-end dates clamp; no renewal or payment occurs automatically.

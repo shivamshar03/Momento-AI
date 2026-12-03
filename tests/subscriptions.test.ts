@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { subscriptionInput, subscriptionReminder, monthlyEstimates, renewalWindow, upcomingSubscriptions, subscriptionExpenseDraft, type Subscription } from "../src/lib/subscriptions";
+import { subscriptionInput, subscriptionReminder, monthlyEstimates, renewalWindow, upcomingSubscriptions, subscriptionExpenseDraft, nextRenewalDate, type Subscription } from "../src/lib/subscriptions";
 import { transactionInput } from "../src/lib/finance";
 import { deviceSaveSubscription, deviceSubscriptions, deviceRemoveSubscription } from "../src/lib/client/device-subscriptions";
 const input = { name: "Internet", amount_minor: 999, currency: "INR" as const, frequency: "monthly" as const, renewal_date: "2027-01-01", cancelled: false, notes: "" };
@@ -42,4 +42,12 @@ test("subscription expense is a valid unsaved draft and cancelled records produc
   const draft = subscriptionExpenseDraft(input); assert.ok(draft); assert.equal(transactionInput.safeParse(draft).success, true);
   assert.equal(draft.amount_minor, input.amount_minor); assert.equal(draft.currency, "INR"); assert.equal(draft.transaction_date, input.renewal_date); assert.equal(draft.kind, "expense");
   assert.equal(subscriptionExpenseDraft({ ...input, cancelled: true }), null); assert.equal(subscriptionExpenseDraft({ ...input, name: " " }), null);
+});
+
+test("next renewal is a reviewable date with explicit month-end and leap-year handling", () => {
+  assert.equal(nextRenewalDate({ ...input, renewal_date: "2024-01-31" }), "2024-02-29");
+  assert.equal(nextRenewalDate({ ...input, renewal_date: "2025-01-31" }), "2025-02-28");
+  assert.equal(nextRenewalDate({ ...input, frequency: "yearly", renewal_date: "2024-02-29" }), "2025-02-28");
+  assert.equal(nextRenewalDate({ ...input, frequency: "weekly", renewal_date: "2026-12-29" }), "2027-01-05");
+  assert.equal(nextRenewalDate({ ...input, cancelled: true }), null); assert.equal(nextRenewalDate({ ...input, renewal_date: "9999-12-31" }), null);
 });

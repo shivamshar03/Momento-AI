@@ -40,3 +40,19 @@ export function subscriptionExpenseDraft(subscription: Pick<Subscription, "name"
   if (subscription.cancelled || !subscription.name.trim()) return null;
   return { kind: "expense" as const, description: subscription.name.trim(), amount_minor: subscription.amount_minor, currency: subscription.currency, category: "Subscriptions", transaction_date: subscription.renewal_date, notes: "Prepared from a subscription. Confirm the date and amount before saving." };
 }
+/** Calculate one proposed renewal; monthly/yearly dates clamp to the target month's last day. */
+export function nextRenewalDate(subscription: Pick<Subscription, "renewal_date" | "frequency" | "cancelled">) {
+  if (subscription.cancelled || !calendarDate.safeParse(subscription.renewal_date).success) return null;
+  const [year, month, day] = subscription.renewal_date.split("-").map(Number);
+  if (subscription.frequency === "weekly") {
+    const date = new Date(`${subscription.renewal_date}T00:00:00.000Z`); date.setUTCDate(date.getUTCDate() + 7);
+    return date.getUTCFullYear() <= 9999 ? date.toISOString().slice(0, 10) : null;
+  }
+  let targetYear = year, targetMonth = month;
+  if (subscription.frequency === "monthly") { targetMonth++; if (targetMonth === 13) { targetMonth = 1; targetYear++; } }
+  else if (subscription.frequency === "yearly") targetYear++;
+  else return null;
+  if (targetYear > 9999) return null;
+  const leap = targetYear % 4 === 0 && (targetYear % 100 !== 0 || targetYear % 400 === 0), days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return `${String(targetYear).padStart(4, "0")}-${String(targetMonth).padStart(2, "0")}-${String(Math.min(day, days[targetMonth - 1])).padStart(2, "0")}`;
+}

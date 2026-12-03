@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "reviewed_subscription_expense_draft",
+  "current_feature": "reviewed_next_subscription_renewal",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -68,7 +68,8 @@
     "bounded_scheduled_habit_streak",
     "finance_transaction_type_and_currency_filters",
     "six_month_expense_trend_per_currency",
-    "reviewed_subscription_expense_draft"
+    "reviewed_subscription_expense_draft",
+    "reviewed_next_subscription_renewal_date"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -121,7 +122,8 @@
     "scheduled_streak_current_schedule_applied_retroactively_365_day_cap",
     "finance_filters_type_currency_only_no_text_search",
     "expense_trend_six_months_no_zero_month_rows_or_forecast",
-    "subscription_expense_manual_unlinked_no_dedup_or_recurrence"
+    "subscription_expense_manual_unlinked_no_dedup_or_recurrence",
+    "subscription_next_renewal_manual_clamp_no_anchor_or_automatic_billing"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -136,10 +138,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "subscription expense draft: focused validation, finance/subscription tests, typecheck and lint passed; browser review flow unverified",
-  "latest_commit_sha": "124ebd97ca8f50fbd3ee04b87faa360ae0b27164",
-  "latest_confirmed_pushed_commit_sha": "124ebd97ca8f50fbd3ee04b87faa360ae0b27164",
-  "checkpoint_note": "Last verified pushed SHA before subscription expense draft commit; phases remain incomplete.",
+  "test_status": "next renewal: focused calendar/edge tests, typecheck and lint passed; browser edit flow unverified. Earlier isolated browser test confirmed subscription expense draft prefill without saving.",
+  "latest_commit_sha": "c859002d42bbf2c53bce47fc0ce1c30d17bac7f1",
+  "latest_confirmed_pushed_commit_sha": "c859002d42bbf2c53bce47fc0ce1c30d17bac7f1",
+  "checkpoint_note": "Last verified pushed SHA before reviewed renewal-date commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -179,5 +181,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push subscription expense drafts, then continue remaining roadmap."
+  "next_executable_step": "Commit and push reviewed renewal dates, then continue remaining roadmap."
 }
