@@ -283,3 +283,7 @@ The workspace overview shows up to five active subscription renewals in the next
 ### Habit check-in history — Phase 2 increment
 
 A habit can show its checked or unchecked state for up to 30 calendar dates ending on the selected day, including leap days. This view reports recorded check-ins and does not infer that an unchecked day was a scheduled obligation. Managed reads use owner-scoped queries; device history reads locally. Read-only accounts can view history. No migration beyond 025 is required. Focused calendar, device and owner-isolation tests, typecheck and lint passed; browser and live Supabase behavior remain unverified.
+
+### Goal milestones — Phase 2 increment
+
+Goals can have manually created, edited, completed, reopened and deleted milestones in managed and device modes. The first 100 milestones per goal are shown; the UI prevents creating more while that limit is reached. Milestone completion is independent of the goal's numeric progress and completion status. Goal deletion removes its milestones and the UI requires explicit confirmation. Managed milestones use owner RLS and a composite owner/goal foreign key; device storage upgrades the goals database to IndexedDB version 2 and deletes milestones atomically with their goal. `031_goal_milestones.sql` depends on 024 and remains unverified in production. Focused validation, device-upgrade/cascade, owner isolation and read-only tests, typecheck and lint passed; live Supabase and browser flows remain unverified.

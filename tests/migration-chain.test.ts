@@ -19,7 +19,7 @@ test("non-destructive migration chain preserves records and isolates two users",
     await db.exec(await readFile("database/001_workspace.sql", "utf8"));
     await db.query("insert into auth.users(id,email) values ($1,'alice@example.test'),($2,'bob@example.test')", [alice,bob]);
     await db.query("insert into public.memories(owner,title,kind,collection,content) values ($1,'Existing record','Note','Personal','Kept safe')", [alice]);
-    for (const file of ["003_accounts", "004_search", "005_assistant_history", "006_conversations", "007_ai_memories", "008_conversation_search", "009_conversation_ai_sources", "010_ai_memory_versions", "011_ai_memory_search", "012_people", "013_people_interactions", "014_people_profile", "015_people_ai_consent", "016_conversation_people_sources", "017_inventory_details", "018_inventory_location_history", "019_locations", "020_inventory_loans", "021_finance_transactions", "022_finance_monthly_summary", "023_subscriptions", "024_goals", "025_habits", "026_journal", "027_finance_category_summary", "028_finance_budgets", "029_journal_search", "030_subscription_estimate"])
+    for (const file of ["003_accounts", "004_search", "005_assistant_history", "006_conversations", "007_ai_memories", "008_conversation_search", "009_conversation_ai_sources", "010_ai_memory_versions", "011_ai_memory_search", "012_people", "013_people_interactions", "014_people_profile", "015_people_ai_consent", "016_conversation_people_sources", "017_inventory_details", "018_inventory_location_history", "019_locations", "020_inventory_loans", "021_finance_transactions", "022_finance_monthly_summary", "023_subscriptions", "024_goals", "025_habits", "026_journal", "027_finance_category_summary", "028_finance_budgets", "029_journal_search", "030_subscription_estimate", "031_goal_milestones"])
       await db.exec(await readFile(`database/${file}.sql`, "utf8"));
     await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({ sub: alice })]);
     await db.exec("set role authenticated");
@@ -87,6 +87,9 @@ test("non-destructive migration chain preserves records and isolates two users",
     assert.equal((await db.query("select * from public.memento_search_journal('50_',0,26)")).rows.length, 0);
     assert.equal((await db.query("select * from public.memento_search_journal('50%',25,26)")).rows.length, 1);
     await db.query("delete from public.journal_entries where title like 'Match %'");
+    const milestone = (await db.query<{id: string}>("insert into public.goal_milestones(owner,goal_id,title) values ($1,$2,'Chapter one') returning id", [alice,goal.id])).rows[0];
+    await db.query("update public.goal_milestones set completed=true where id=$1", [milestone.id]);
+    await assert.rejects(db.query("insert into public.goal_milestones(owner,goal_id,title) values ($1,$2,'Forbidden')", [bob,goal.id]));
     const root = (await db.query<{id: string}>("insert into public.inventory_locations(owner,name) values ($1,'Home') returning id", [alice])).rows[0];
     const child = (await db.query<{id: string}>("insert into public.inventory_locations(owner,parent_id,name) values ($1,$2,'Desk') returning id", [alice,root.id])).rows[0];
     await assert.rejects(db.query("delete from public.inventory_locations where id=$1", [root.id]));
@@ -110,9 +113,10 @@ test("non-destructive migration chain preserves records and isolates two users",
     assert.equal((await db.query("select * from public.memento_search_ai_memories('50%',20,20)")).rows.length, 4);
     assert.equal((await db.query("select * from public.memento_search_ai_memories('50_',0,20)")).rows.length, 0);
     await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({ sub: bob })]);
-    for (const table of ["memories", "assistant_history", "ai_conversations", "ai_conversation_turns", "ai_memories", "ai_memory_versions", "people", "people_interactions", "inventory_details", "inventory_location_history", "inventory_locations", "inventory_loans", "finance_transactions", "subscriptions", "goals", "habits", "habit_checkins", "journal_entries", "finance_budgets"])
+    for (const table of ["memories", "assistant_history", "ai_conversations", "ai_conversation_turns", "ai_memories", "ai_memory_versions", "people", "people_interactions", "inventory_details", "inventory_location_history", "inventory_locations", "inventory_loans", "finance_transactions", "subscriptions", "goals", "habits", "habit_checkins", "journal_entries", "finance_budgets", "goal_milestones"])
       assert.equal((await db.query(`select * from public.${table}`)).rows.length, 0, table);
     assert.equal((await db.query("select * from public.memento_search_journal('Private',0,26)")).rows.length, 0);
+    await assert.rejects(db.query("insert into public.goal_milestones(owner,goal_id,title) values ($1,$2,'Forbidden')", [bob,goal.id]));
     await assert.rejects(db.query("insert into public.habit_checkins(owner,habit_id,day) values ($1,$2,'2026-12-04')", [bob,habit.id]));
     assert.equal((await db.query("select * from public.memento_subscription_monthly_estimate()")).rows.length, 0);
     assert.equal((await db.query("select * from public.memento_finance_category_summary('2026-12-01','2027-01-01')")).rows.length, 0);
@@ -135,6 +139,9 @@ test("non-destructive migration chain preserves records and isolates two users",
     assert.equal((await db.query("select * from public.habits")).rows.length, 1);
     assert.equal((await db.query("delete from public.habit_checkins returning habit_id")).rows.length, 0);
     await assert.rejects(db.query("insert into public.habit_checkins(owner,habit_id,day) values ($1,$2,'2026-12-06')", [alice,habit.id]));
+    assert.equal((await db.query("select * from public.goal_milestones")).rows.length, 1);
+    assert.equal((await db.query("delete from public.goal_milestones returning id")).rows.length, 0);
+    await assert.rejects(db.query("insert into public.goal_milestones(owner,goal_id,title) values ($1,$2,'No')", [alice,goal.id]));
     assert.equal((await db.query("select * from public.goals")).rows.length, 1);
     assert.equal((await db.query("update public.goals set progress=2 returning id")).rows.length, 0);
     assert.equal((await db.query("delete from public.goals returning id")).rows.length, 0);
@@ -163,6 +170,7 @@ test("non-destructive migration chain preserves records and isolates two users",
     assert.equal((await db.query("select * from public.finance_transactions")).rows.length, 0);
     assert.equal((await db.query("select * from public.subscriptions")).rows.length, 0);
     assert.equal((await db.query("select * from public.goals")).rows.length, 0);
+    assert.equal((await db.query("select * from public.goal_milestones")).rows.length, 0);
     assert.equal((await db.query("select * from public.habits")).rows.length, 0);
     assert.equal((await db.query("select * from public.habit_checkins")).rows.length, 0);
     assert.equal((await db.query("select * from public.journal_entries")).rows.length, 0);

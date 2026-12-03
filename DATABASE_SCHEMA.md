@@ -53,3 +53,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `029_journal_search.sql` adds invoker-security owner-scoped paginated title/body substring search. It depends on 026, passed local migration/isolation tests, and is unverified in production.
 
 `030_subscription_estimate.sql` adds an owner-RLS invoker function for approximate monthly subscription costs per currency. It depends on 023, passed local tests, and is unverified in production.
+
+`031_goal_milestones.sql` adds owner-scoped milestones linked by a composite owner/goal foreign key, cascading on goal deletion. It depends on 024, passed local migration/RLS tests and is unverified in production.

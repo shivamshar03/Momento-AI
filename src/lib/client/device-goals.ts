@@ -1,9 +1,9 @@
-import { goalInput, type Goal, type GoalInput } from "../goals";
+import { goalInput, milestoneInput, type Goal, type GoalInput, type Milestone, type MilestoneInput } from "../goals";
 let connection: Promise<IDBDatabase> | undefined;
 function database() {
   if (!connection) connection = new Promise((resolve, reject) => {
-    let blocked = false; const request = indexedDB.open("memento-goals-v1", 1);
-    request.onupgradeneeded = () => { if (!request.result.objectStoreNames.contains("goals")) request.result.createObjectStore("goals", { keyPath: "id" }); };
+    let blocked = false; const request = indexedDB.open("memento-goals-v1", 2);
+    request.onupgradeneeded = () => { if (!request.result.objectStoreNames.contains("goals")) request.result.createObjectStore("goals", { keyPath: "id" }); if (!request.result.objectStoreNames.contains("milestones")) request.result.createObjectStore("milestones", { keyPath: "id" }).createIndex("goal", "goal_id"); };
     request.onblocked = () => { blocked = true; connection = undefined; reject(new Error("Close other Memento tabs to upgrade goals storage.")); };
     request.onsuccess = () => { if (blocked) { request.result.close(); return; } request.result.onversionchange = () => { request.result.close(); connection = undefined; }; resolve(request.result); };
     request.onerror = () => { connection = undefined; reject(request.error); };
@@ -21,6 +21,19 @@ export async function deviceSaveGoal(input: GoalInput, id?: string) {
   const now = new Date().toISOString(), item: Goal = { ...value, id: id || crypto.randomUUID(), created: old?.created || now, updated: now }; store.put(item); await done; return item;
 }
 export async function deviceRemoveGoal(id: string) {
-  const db = await database(), tx = db.transaction("goals", "readwrite"), done = complete(tx), store = tx.objectStore("goals"), old = await read<Goal | undefined>(store.get(id));
-  if (!old) { await done; throw new Error("Goal not found."); } store.delete(id); await done;
+  const db = await database(), tx = db.transaction(["goals", "milestones"], "readwrite"), done = complete(tx), store = tx.objectStore("goals"), old = await read<Goal | undefined>(store.get(id));
+  if (!old) { await done; throw new Error("Goal not found."); } store.delete(id); const milestones = tx.objectStore("milestones"), cursor = milestones.index("goal").openKeyCursor(IDBKeyRange.only(id)); cursor.onsuccess = () => { const row = cursor.result; if (row) { milestones.delete(row.primaryKey); row.continue(); } }; await done;
+}
+
+export async function deviceMilestones(goalId: string) {
+  const db = await database(), rows = await read<Milestone[]>(db.transaction("milestones").objectStore("milestones").index("goal").getAll(goalId)); return rows.sort((a, b) => a.created.localeCompare(b.created) || a.id.localeCompare(b.id)).slice(0, 100);
+}
+export async function deviceSaveMilestone(goalId: string, input: MilestoneInput, id?: string) {
+  const value = milestoneInput.parse(input), db = await database(), tx = db.transaction(["goals", "milestones"], "readwrite"), done = complete(tx), store = tx.objectStore("milestones"), goal = await read<Goal | undefined>(tx.objectStore("goals").get(goalId)), old = id ? await read<Milestone | undefined>(store.get(id)) : undefined;
+  if (!goal || (id && (!old || old.goal_id !== goalId))) { await done; throw new Error("Goal or milestone not found."); }
+  const now = new Date().toISOString(), item: Milestone = { ...value, id: id || crypto.randomUUID(), goal_id: goalId, created: old?.created || now, updated: now }; store.put(item); await done; return item;
+}
+export async function deviceRemoveMilestone(goalId: string, id: string) {
+  const db = await database(), tx = db.transaction("milestones", "readwrite"), done = complete(tx), store = tx.objectStore("milestones"), old = await read<Milestone | undefined>(store.get(id));
+  if (!old || old.goal_id !== goalId) { await done; throw new Error("Milestone not found."); } store.delete(id); await done;
 }

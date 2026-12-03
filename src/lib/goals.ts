@@ -12,3 +12,6 @@ export function goalReminder(goal: Pick<Goal, "title" | "target_date" | "complet
   if (!due || goal.completed || !goal.title.trim()) return null;
   return { title: `Goal target: ${goal.title.trim()}`.slice(0, 150), kind: "Reminder" as const, collection: "Personal" as const, content: "One-time goal target reminder. Review the date and time before saving.", url: "", due: due.toISOString(), done: false, pinned: false };
 }
+export const milestoneInput = z.object({ title: z.string().trim().min(1).max(150), completed: z.boolean() }).strict();
+export type MilestoneInput = z.infer<typeof milestoneInput>;
+export type Milestone = MilestoneInput & { id: string; goal_id: string; created: string; updated: string };

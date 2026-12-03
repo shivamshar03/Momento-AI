@@ -55,3 +55,5 @@ Apply `database/028_finance_budgets.sql` after 003 for managed budgets. Producti
 Apply `database/029_journal_search.sql` after 026 for managed journal search. Journal browsing remains available without it. Production application and schema cache behavior are unverified.
 
 Apply `database/030_subscription_estimate.sql` after 023 for managed subscription estimates. The subscription list remains available without it. Production application is unverified.
+
+Apply `database/031_goal_milestones.sql` after 024 for managed goal milestones. Device goals upgrade their IndexedDB database to version 2; close other tabs if the upgrade is blocked. Production application remains unverified.

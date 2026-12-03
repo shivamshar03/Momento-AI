@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "habit_checkin_history",
+  "current_feature": "goal_milestones",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -59,7 +59,8 @@
     "postgres_compatible_calendar_validation_new_personal_modules",
     "estimated_subscription_monthly_cost_per_currency",
     "overview_upcoming_renewals_and_estimates",
-    "bounded_habit_checkin_history"
+    "bounded_habit_checkin_history",
+    "goal_milestones_managed_and_device"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -103,7 +104,8 @@
     "goal_target_reminder_manual_one_time_unlinked",
     "subscription_estimate_average_not_payment_forecast_or_dashboard",
     "subscription_overview_next_30_days_manual_renewal_dates",
-    "habit_history_last_30_dates_no_schedule_or_calendar_navigation"
+    "habit_history_last_30_dates_no_schedule_or_calendar_navigation",
+    "goal_milestones_first_100_no_reordering_or_progress_link"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -118,10 +120,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "habit history: focused calendar, device and ownership tests, typecheck and lint passed; live Supabase/browser unverified",
-  "latest_commit_sha": "548c6d7145446e75f4876d32579d015ce7979b26",
-  "latest_confirmed_pushed_commit_sha": "548c6d7145446e75f4876d32579d015ce7979b26",
-  "checkpoint_note": "Last verified pushed SHA before habit history commit; phases remain incomplete.",
+  "test_status": "goal milestones: focused validation, device upgrade/cascade and owner/read-only migration tests, typecheck and lint passed; live Supabase/browser unverified",
+  "latest_commit_sha": "4b3ed960c757a11df73d52b4afeebc904ad1fc65",
+  "latest_confirmed_pushed_commit_sha": "4b3ed960c757a11df73d52b4afeebc904ad1fc65",
+  "checkpoint_note": "Last verified pushed SHA before goal milestone commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -149,12 +151,13 @@
     "database/027_finance_category_summary.sql: production application unverified",
     "database/028_finance_budgets.sql: production application unverified",
     "database/029_journal_search.sql: production application unverified",
-    "database/030_subscription_estimate.sql: production application unverified"
+    "database/030_subscription_estimate.sql: production application unverified",
+    "database/031_goal_milestones.sql: production application unverified"
   ],
   "external_dependencies": [
     "Supabase Auth, PostgreSQL and Storage for managed mode",
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push habit history, then continue remaining roadmap."
+  "next_executable_step": "Commit and push goal milestones, then continue remaining roadmap."
 }
