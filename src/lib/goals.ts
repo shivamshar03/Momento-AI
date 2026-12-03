@@ -1,5 +1,13 @@
 import { z } from "zod";
+import { futureDateAtNine } from "./inventory";
 export const goalInput = z.object({ title: z.string().trim().min(1).max(150), description: z.string().trim().max(2000), target: z.number().int().min(1).max(1000000000), progress: z.number().int().min(0).max(1000000000), unit: z.string().trim().max(40), target_date: z.iso.date().nullable(), completed: z.boolean() }).strict();
 export type GoalInput = z.infer<typeof goalInput>;
 export type Goal = GoalInput & { id: string; created: string; updated: string };
 export function goalPercent(goal: Pick<Goal, "target" | "progress">) { return Math.min(100, Math.floor(goal.progress / goal.target * 100)); }
+
+/** Prepare a one-time target-date reminder for explicit user review. */
+export function goalReminder(goal: Pick<Goal, "title" | "target_date" | "completed">, now = new Date()) {
+  const due = futureDateAtNine(goal.target_date, now);
+  if (!due || goal.completed || !goal.title.trim()) return null;
+  return { title: `Goal target: ${goal.title.trim()}`.slice(0, 150), kind: "Reminder" as const, collection: "Personal" as const, content: "One-time goal target reminder. Review the date and time before saving.", url: "", due: due.toISOString(), done: false, pinned: false };
+}

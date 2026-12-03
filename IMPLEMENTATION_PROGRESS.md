@@ -263,3 +263,7 @@ Each habit can show the number of consecutive checked-in calendar days ending on
 ### Journal text search — Phase 2 increment
 
 The journal can search entry titles and plain-text bodies case-insensitively, with literal treatment of percent and underscore and 25-result pages. Managed searches run in an invoker-security function subject to owner RLS and send the search text in a POST body rather than the URL; device searches run locally. Empty searches retain the existing journal listing and do not need migration 029. If the function is unavailable, searches report an error and browsing remains available. No AI provider is called. Search uses substring matching and is not full-text indexed; very large journals may be slow. `029_journal_search.sql` depends on 026 and is unverified in production. Focused pagination, literal matching, device, isolation and read-only tests, typecheck and lint passed; live PostgREST and browser behavior remain unverified.
+
+### Reviewed goal target reminders — Phase 2 increment
+
+An incomplete goal with a future target date can prepare a one-time reminder at 9:00 AM on that date in the device time zone. The existing reminder editor requires explicit review and save. If that time has passed, a reminder can be created manually. The saved reminder is independent of the goal and is not updated or removed if the goal changes or is completed. No new migration or service is needed. Focused date/draft and device tests, typecheck and lint passed; browser review and production notification delivery remain unverified.

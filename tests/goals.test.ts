@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { goalInput, goalPercent } from "../src/lib/goals";
+import { goalInput, goalPercent, goalReminder } from "../src/lib/goals";
 import { deviceSaveGoal, deviceGoals, deviceRemoveGoal } from "../src/lib/client/device-goals";
 const input = { title: "Read books", description: "", target: 12, progress: 1, unit: "books", target_date: "2027-01-01", completed: false };
 test("goals validate integer progress and display bounded progress", () => {
@@ -13,4 +13,10 @@ test("device goals persist, paginate, edit and delete", async () => {
   assert.equal((await deviceGoals(0)).items.length, 25); assert.equal((await deviceGoals(0)).nextPage, 1); assert.equal((await deviceGoals(1)).items.length, 1);
   const changed = await deviceSaveGoal({ ...input, progress: 12, completed: true }, first.id); assert.equal(changed.created, first.created); assert.equal(changed.completed, true);
   await deviceRemoveGoal(first.id); await assert.rejects(deviceRemoveGoal(first.id)); await assert.rejects(deviceSaveGoal(input, first.id));
+});
+
+test("goal reminders are reviewed one-time drafts only for incomplete future goals", () => {
+  const now = new Date(2026, 11, 1, 10), draft = goalReminder(input, now); assert.ok(draft);
+  assert.equal(draft.title, "Goal target: Read books"); assert.equal(new Date(draft.due).getHours(), 9);
+  assert.equal(goalReminder({ ...input, completed: true }, now), null); assert.equal(goalReminder({ ...input, target_date: null }, now), null); assert.equal(goalReminder({ ...input, target_date: "2026-01-01" }, now), null);
 });

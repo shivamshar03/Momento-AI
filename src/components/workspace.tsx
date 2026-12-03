@@ -543,7 +543,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
           ) : view === "Subscriptions" ? (
             <Subscriptions managed={managed} writable={access.writable} reviewReminder={(draft) => setOverlay({ type: "editor", kind: "Reminder", draft })} />
           ) : view === "Goals" ? (
-            <Goals managed={managed} writable={access.writable} />
+            <Goals managed={managed} writable={access.writable} reviewReminder={(draft) => setOverlay({ type: "editor", kind: "Reminder", draft })} />
           ) : view === "Habits" ? (
             <Habits managed={managed} writable={access.writable} />
           ) : view === "Journal" ? (

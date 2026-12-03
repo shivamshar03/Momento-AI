@@ -2,10 +2,11 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { json } from "@/lib/client/workspace";
 import { deviceGoals, deviceSaveGoal, deviceRemoveGoal } from "@/lib/client/device-goals";
-import { goalInput, goalPercent, type Goal } from "@/lib/goals";
+import { goalInput, goalPercent, goalReminder, type Goal } from "@/lib/goals";
+import type { Input } from "@/lib/memory";
 import { message } from "./dialogs";
 import { Button } from "./ui/button";
-export function Goals({ managed, writable }: { managed: boolean; writable: boolean }) {
+export function Goals({ managed, writable, reviewReminder }: { managed: boolean; writable: boolean; reviewReminder: (draft: Input) => void }) {
   const [items, setItems] = useState<Goal[]>([]), [page, setPage] = useState(0), [next, setNext] = useState<number | null>(null), [reload, setReload] = useState(0);
   const [editing, setEditing] = useState<Goal | null>(null), [creating, setCreating] = useState(false), [confirm, setConfirm] = useState<string | null>(null), [loading, setLoading] = useState(true), [failed, setFailed] = useState(false), [busy, setBusy] = useState(false), [status, setStatus] = useState("");
   useEffect(() => { let active = true; const controller = new AbortController(); setLoading(true); setFailed(false);
@@ -17,7 +18,7 @@ export function Goals({ managed, writable }: { managed: boolean; writable: boole
     if (managed) await json(editing ? `/api/goals/${editing.id}` : "/api/goals", { method: editing ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(value) }); else await deviceSaveGoal(value, editing?.id);
     setEditing(null); setCreating(false); setPage(0); setReload((n) => n + 1); setStatus("Goal saved.");
   }); }
-  return <section className="list-panel" style={{ padding: 20 }}><h2>Goals</h2><p>Set a target and update your progress manually. Reaching the target does not automatically mark the goal complete. {managed ? "Goals are private to your account." : "Goals stay in this browser profile and are not synchronized."}</p>
+  return <section className="list-panel" style={{ padding: 20 }}><h2>Goals</h2><p>Set a target and update your progress manually. Reaching the target does not automatically mark the goal complete. Reminder drafts use 9:00 AM on the target date in your device time zone and must be reviewed and saved. {managed ? "Goals are private to your account." : "Goals stay in this browser profile and are not synchronized."}</p>
     {status && <p role="status">{status}</p>}{loading && <p role="status">Loading goals…</p>}
     {writable && !failed && !creating && !editing && <Button disabled={loading} onClick={() => setCreating(true)}>Add goal</Button>}
     {(creating || editing) && <form className="editor" key={editing?.id || "new"} onSubmit={submit}>
@@ -28,7 +29,7 @@ export function Goals({ managed, writable }: { managed: boolean; writable: boole
       <footer><Button type="button" variant="outline" disabled={busy} onClick={() => { setCreating(false); setEditing(null); }}>Cancel</Button><Button disabled={busy}>{busy ? "Saving…" : "Save goal"}</Button></footer>
     </form>}
     {!loading && !failed && !items.length && <p>No goals on this page.</p>}
-    {items.map((item) => <article key={item.id} className="reminder-row"><div className="reminder-copy"><strong>{item.title}</strong><small>{item.completed ? "Completed" : "In progress"}{item.target_date && ` · Target ${item.target_date}`}</small><p>{item.progress} / {item.target} {item.unit}</p><progress aria-label={`Progress for ${item.title}`} value={goalPercent(item)} max={100} /> {goalPercent(item)}%{item.description && <p className="body-copy">{item.description}</p>}</div>{writable && <div className="snooze-actions"><button disabled={busy} onClick={() => { setCreating(false); setEditing(item); }}>Edit progress</button>{confirm === item.id ? <><button disabled={busy} onClick={() => run(async () => { if (managed) await json(`/api/goals/${item.id}`, { method: "DELETE" }); else await deviceRemoveGoal(item.id); setConfirm(null); if (editing?.id === item.id) setEditing(null); setPage(0); setReload((n) => n + 1); setStatus("Goal deleted."); })}>Confirm delete</button><button onClick={() => setConfirm(null)}>Cancel</button></> : <button disabled={busy} onClick={() => setConfirm(item.id)}>Delete</button>}</div>}</article>)}
+    {items.map((item) => <article key={item.id} className="reminder-row"><div className="reminder-copy"><strong>{item.title}</strong><small>{item.completed ? "Completed" : "In progress"}{item.target_date && ` · Target ${item.target_date}`}</small><p>{item.progress} / {item.target} {item.unit}</p><progress aria-label={`Progress for ${item.title}`} value={goalPercent(item)} max={100} /> {goalPercent(item)}%{item.description && <p className="body-copy">{item.description}</p>}</div>{writable && <div className="snooze-actions">{!item.completed && item.target_date && <button disabled={busy} onClick={() => { const draft = goalReminder(item); if (draft) reviewReminder(draft); else setStatus("The target date at 9:00 AM has passed or is invalid. Create a reminder manually if needed."); }}>Prepare target reminder</button>}<button disabled={busy} onClick={() => { setCreating(false); setEditing(item); }}>Edit progress</button>{confirm === item.id ? <><button disabled={busy} onClick={() => run(async () => { if (managed) await json(`/api/goals/${item.id}`, { method: "DELETE" }); else await deviceRemoveGoal(item.id); setConfirm(null); if (editing?.id === item.id) setEditing(null); setPage(0); setReload((n) => n + 1); setStatus("Goal deleted."); })}>Confirm delete</button><button onClick={() => setConfirm(null)}>Cancel</button></> : <button disabled={busy} onClick={() => setConfirm(item.id)}>Delete</button>}</div>}</article>)}
     <footer><Button variant="outline" disabled={loading || busy || page === 0} onClick={() => setPage(page - 1)}>Previous</Button>{next !== null && <Button variant="outline" disabled={loading || busy} onClick={() => setPage(next)}>Next</Button>}</footer>
   </section>;
 }
