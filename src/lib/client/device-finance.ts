@@ -1,9 +1,9 @@
-import { transactionInput, summarizeTransactions, summarizeCategories, type FinanceTransaction, type TransactionInput } from "../finance";
+import { transactionInput, summarizeTransactions, summarizeCategories, budgetInput, monthBounds, type FinanceBudget, type FinanceTransaction, type TransactionInput } from "../finance";
 let connection: Promise<IDBDatabase> | undefined;
 function database() {
   if (!connection) connection = new Promise((resolve, reject) => {
-    let blocked = false; const request = indexedDB.open("memento-finance-v1", 1);
-    request.onupgradeneeded = () => { if (!request.result.objectStoreNames.contains("transactions")) request.result.createObjectStore("transactions", { keyPath: "id" }); };
+    let blocked = false; const request = indexedDB.open("memento-finance-v1", 2);
+    request.onupgradeneeded = () => { if (!request.result.objectStoreNames.contains("transactions")) request.result.createObjectStore("transactions", { keyPath: "id" }); if (!request.result.objectStoreNames.contains("budgets")) request.result.createObjectStore("budgets", { keyPath: ["month", "currency"] }); };
     request.onblocked = () => { blocked = true; connection = undefined; reject(new Error("Close other Memento tabs to upgrade local finance storage.")); };
     request.onsuccess = () => { if (blocked) { request.result.close(); return; } request.result.onversionchange = () => { request.result.close(); connection = undefined; }; resolve(request.result); };
     request.onerror = () => { connection = undefined; reject(request.error); };
@@ -35,4 +35,14 @@ export async function deviceFinanceSummary(month: string) {
 export async function deviceFinanceCategories(month: string) {
   const db = await database(), rows = await read<FinanceTransaction[]>(db.transaction("transactions").objectStore("transactions").getAll());
   return summarizeCategories(rows, month);
+}
+
+export async function deviceFinanceBudgets(month: string) {
+  const { start } = monthBounds(month), db = await database(), rows = await read<FinanceBudget[]>(db.transaction("budgets").objectStore("budgets").getAll()); return rows.filter((row) => row.month === start).sort((a, b) => a.currency.localeCompare(b.currency));
+}
+export async function deviceSaveBudget(month: string, input: { currency: string; limit_minor: number }) {
+  const value = budgetInput.parse(input), { start } = monthBounds(month), db = await database(), tx = db.transaction("budgets", "readwrite"), done = complete(tx); tx.objectStore("budgets").put({ ...value, month: start, updated: new Date().toISOString() }); await done;
+}
+export async function deviceRemoveBudget(month: string, currency: string) {
+  const value = budgetInput.shape.currency.parse(currency), { start } = monthBounds(month), db = await database(), tx = db.transaction("budgets", "readwrite"), done = complete(tx); tx.objectStore("budgets").delete([start, value]); await done;
 }

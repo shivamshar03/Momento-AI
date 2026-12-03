@@ -49,3 +49,5 @@ Habit check-ins are keyed by habit and an explicit calendar date. Managed storag
 Journal entries use an owner-scoped managed table or separate device IndexedDB database. The editor stores plain text, and entries are not included in AI retrieval. There is no per-entry lock or end-to-end encryption.
 
 Monthly category spending is grouped separately per currency and includes the top 20 categories plus a combined remainder. Managed calculations use an invoker-security database function; device calculations are local.
+
+A monthly budget is keyed by month and currency. Its comparison uses the full monthly expense total in the same currency and arbitrary-precision integer arithmetic. Budgets do not block payments or recur.

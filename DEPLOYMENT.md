@@ -49,3 +49,5 @@ Apply `database/025_habits.sql` after 003 for managed habits and check-ins. Prod
 Apply `database/026_journal.sql` after 003 for managed journal entries. Production application is unverified. Device journal entries use local IndexedDB and are unencrypted.
 
 Apply `database/027_finance_category_summary.sql` after 021 to enable managed spending by category. Ledger and monthly totals remain usable without it. Production application remains unverified.
+
+Apply `database/028_finance_budgets.sql` after 003 for managed budgets. Production application remains unverified. Device finance upgrades to IndexedDB version 2; close other tabs if the upgrade is blocked.

@@ -63,3 +63,5 @@ Habits and check-ins may reveal personal routines. Managed records use owner RLS
 Journal entries can be sensitive. Managed entries rely on account authorization and RLS; they do not have separate password protection or end-to-end encryption. Device entries are unencrypted in the browser profile. This feature does not transmit journal text to AI providers.
 
 Category spending uses only owner-visible transactions in managed mode and local records in device mode; it is not sent to an AI provider.
+
+Managed budgets use owner RLS and account write restrictions; device budgets are unencrypted browser-profile data. Budget data is not sent to an AI provider.

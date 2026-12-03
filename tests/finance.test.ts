@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { transactionInput, parseAmount, formatAmount, monthBounds, formatMinorTotal, summarizeTransactions, summarizeCategories } from "../src/lib/finance";
+import { transactionInput, parseAmount, formatAmount, monthBounds, formatMinorTotal, summarizeTransactions, summarizeCategories, budgetInput, budgetDifference } from "../src/lib/finance";
 import { deviceSaveTransaction, deviceTransactions, deviceRemoveTransaction } from "../src/lib/client/device-finance";
 
 test("amounts and transactions validate exact currency values", () => {
@@ -36,4 +36,9 @@ test("category summary bounds results while preserving exact totals and currency
   assert.equal(result.length, 21); assert.equal(result.find((item) => item.is_other)?.total_minor, "6");
   assert.ok(result.some((item) => item.category === "Other categories" && !item.is_other));
   assert.equal(result.reduce((sum, row) => sum + Number(row.total_minor), 0), 353);
+});
+
+test("budgets compare exact totals without mixing currencies or losing large values", () => {
+  assert.equal(budgetInput.safeParse({ currency: "INR", limit_minor: 100 }).success, true); assert.equal(budgetInput.safeParse({ currency: "INR", limit_minor: 0 }).success, false);
+  assert.deepEqual(budgetDifference(100, "99"), { exceeded: false, amount: "1" }); assert.deepEqual(budgetDifference(100, "900719925474099312"), { exceeded: true, amount: "900719925474099212" }); assert.throws(() => budgetDifference(100, "-1"));
 });

@@ -58,3 +58,12 @@ export function summarizeCategories(rows: FinanceTransaction[], month: string): 
   }
   return output;
 }
+
+export const budgetInput = z.object({ currency: z.enum(currencies), limit_minor: z.number().int().min(1).max(999999999999) }).strict();
+export type FinanceBudget = z.infer<typeof budgetInput> & { month: string; updated: string };
+/** Exact nonnegative remaining/overage in minor units. */
+export function budgetDifference(limit: number, spent: string) {
+  if (!/^\d+$/.test(spent)) throw new Error("Invalid spending total.");
+  const difference = BigInt(limit) - BigInt(spent);
+  return { exceeded: difference < BigInt(0), amount: (difference < BigInt(0) ? -difference : difference).toString() };
+}

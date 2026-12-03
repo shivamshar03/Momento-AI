@@ -47,3 +47,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `026_journal.sql` creates owner-scoped dated journal entries with plain text and optional mood. It depends on 003 and passed local migration/RLS tests; production application is unverified.
 
 `027_finance_category_summary.sql` adds an owner-RLS-preserving monthly expense aggregation grouped by currency and category, with 20 categories plus a combined remainder per currency. It depends on 021 and has local migration/isolation tests; production application is unverified.
+
+`028_finance_budgets.sql` creates owner-scoped monthly spending limits, unique per currency and month. It depends on 003 and has local migration/RLS tests; production application is unverified.
