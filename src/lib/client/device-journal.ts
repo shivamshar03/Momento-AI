@@ -1,3 +1,4 @@
+import { calendarDate } from "../calendar-date";
 import { journalInput, type JournalEntry, type JournalInput } from "../journal";
 let connection: Promise<IDBDatabase> | undefined;
 function database() {
@@ -21,4 +22,9 @@ export async function deviceSaveJournal(input: JournalInput, id?: string) {
 export async function deviceRemoveJournal(id: string) {
   const db = await database(), tx = db.transaction("entries", "readwrite"), done = complete(tx), store = tx.objectStore("entries"), old = await read<JournalEntry | undefined>(store.get(id));
   if (!old) { await done; throw new Error("Journal entry not found."); } store.delete(id); await done;
+}
+
+export async function deviceJournalDay(day: string, page: number) {
+  calendarDate.parse(day); const db = await database(), all = await read<JournalEntry[]>(db.transaction("entries").objectStore("entries").getAll()), rows = all.filter((row) => row.entry_date === day).sort((a, b) => b.id.localeCompare(a.id));
+  return { items: rows.slice(page * 25, page * 25 + 25), nextPage: rows.length > (page + 1) * 25 ? page + 1 : null };
 }

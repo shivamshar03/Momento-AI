@@ -323,3 +323,7 @@ An active subscription can prepare a standalone expense draft in the finance edi
 ### Reviewed next subscription renewal date — Phase 2 increment
 
 An active subscription can prepare its next weekly, monthly or yearly renewal date in the existing edit form. The user must review and explicitly save. Monthly and yearly calculations clamp to the last day of the target month; subsequent proposals use the currently saved date, so month-end or leap-day anchors are not retained automatically. The action does not contact the service, create a transaction or schedule a notification. No new migration is needed. Focused leap-year/month-end, cancellation and upper-bound tests, typecheck and lint passed; the browser edit flow remains unverified.
+
+### Journal calendar — Phase 2 increment
+
+The journal has a month grid where users can select a calendar date and read its entries, with 25-entry pages. The grid does not mark days with entries, and the separate journal search/mood filters do not affect calendar results. Managed date queries are owner scoped and device queries are local; neither sends content to AI. This view is read-only and normal journal editing remains in the list. No migration is required beyond 026. Focused leap-year, calendar, device pagination and migration/isolation tests, typecheck and lint passed; browser calendar layout and live Supabase behavior remain unverified.

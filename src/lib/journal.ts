@@ -1,6 +1,12 @@
 import { z } from "zod";
 import { calendarDate } from "./calendar-date";
+import { monthBounds } from "./finance";
 export const journalMood = z.enum(["", "great", "good", "neutral", "low", "difficult"]);
 export const journalInput = z.object({ title: z.string().trim().min(1).max(150), entry_date: calendarDate, content: z.string().trim().min(1).max(20000), mood: journalMood }).strict();
 export type JournalInput = z.infer<typeof journalInput>;
 export type JournalEntry = JournalInput & { id: string; created: string; updated: string };
+/** Calendar dates and weekday offset using UTC arithmetic, without local time conversion. */
+export function journalCalendar(month: string) {
+  const { start, end } = monthBounds(month), first = new Date(`${start}T00:00:00.000Z`), after = new Date(`${end}T00:00:00.000Z`), days = Math.round((after.getTime() - first.getTime()) / 86400000);
+  return { weekday: first.getUTCDay(), days: Array.from({ length: days }, (_, i) => `${month}-${String(i + 1).padStart(2, "0")}`) };
+}

@@ -5,8 +5,10 @@ import { deviceJournal, deviceSaveJournal, deviceRemoveJournal } from "@/lib/cli
 import { journalInput, type JournalEntry } from "@/lib/journal";
 import { message } from "./dialogs";
 import { Button } from "./ui/button";
+import { JournalCalendar } from "./journal-calendar";
 function today() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
 export function Journal({ managed, writable }: { managed: boolean; writable: boolean }) {
+  const [showCalendar, setShowCalendar] = useState(false);
   const [mood, setMood] = useState(""), [query, setQuery] = useState(""), [items, setItems] = useState<JournalEntry[]>([]), [page, setPage] = useState(0), [next, setNext] = useState<number | null>(null), [reload, setReload] = useState(0), [shown, setShown] = useState<string | null>(null);
   const [editing, setEditing] = useState<JournalEntry | null>(null), [creating, setCreating] = useState(false), [confirm, setConfirm] = useState<string | null>(null), [loading, setLoading] = useState(true), [failed, setFailed] = useState(false), [busy, setBusy] = useState(false), [status, setStatus] = useState("");
   useEffect(() => { let active = true; const controller = new AbortController(); setLoading(true); setFailed(false); setStatus("");
@@ -19,6 +21,7 @@ export function Journal({ managed, writable }: { managed: boolean; writable: boo
     setEditing(null); setCreating(false); setShown(null); setPage(0); setReload((n) => n + 1); setStatus("Journal entry saved.");
   }); }
   return <section className="list-panel" style={{ padding: 20 }}><h2>Journal</h2><p>{managed ? "Entries are private to your account but do not have a separate password or end-to-end encryption." : "Entries are stored unencrypted in this browser profile and are not synchronized."} Journal entries are not sent to the AI assistant by this feature.</p>
+    <Button variant="outline" onClick={() => setShowCalendar((value) => !value)}>{showCalendar ? "Hide calendar" : "Show calendar"}</Button>{showCalendar && <JournalCalendar managed={managed} reload={reload} />}
     <label>Search entry titles and text<input value={query} maxLength={120} onChange={(event) => { setQuery(event.target.value); setPage(0); setItems([]); setNext(null); setShown(null); }} /></label>
     <label>Filter by mood<select value={mood} onChange={(event) => { setMood(event.target.value); setPage(0); setItems([]); setNext(null); setShown(null); }}><option value="">All moods</option><option value="great">Great</option><option value="good">Good</option><option value="neutral">Neutral</option><option value="low">Low</option><option value="difficult">Difficult</option></select></label>
     {status && <p role="status">{status}</p>}{loading && <p role="status">Loading journal…</p>}

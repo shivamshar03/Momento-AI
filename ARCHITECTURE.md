@@ -79,3 +79,5 @@ The six-month expense trend aggregates owner-visible expenses per month and curr
 Subscription expense drafts are transferred to the finance editor in the current browser session; they are not persisted until the user saves and are not linked to the source subscription.
 
 A proposed next subscription renewal is calculated from the saved calendar date and billing frequency, then reviewed in the edit form. Month-end dates clamp; no renewal or payment occurs automatically.
+
+The journal calendar selects a day and reads owner-scoped paginated entries or local device entries; its date grid does not preload entry counts.
