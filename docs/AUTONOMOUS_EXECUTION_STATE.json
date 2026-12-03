@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "monthly_currency_budgets",
+  "current_feature": "bounded_habit_streaks",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -52,7 +52,8 @@
     "dated_habit_checkins_managed_and_device",
     "plain_text_journal_entries_managed_and_device",
     "monthly_category_spending_per_currency",
-    "monthly_currency_budgets_managed_and_device"
+    "monthly_currency_budgets_managed_and_device",
+    "bounded_habit_streaks_through_selected_date"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -90,7 +91,8 @@
     "habits_daily_manual_no_streaks_schedules_reminders_or_goal_links",
     "journal_plain_text_mood_no_attachments_search_ai_or_private_vault",
     "finance_category_totals_top_20_plus_remainder_no_budget_or_chart",
-    "budgets_monthly_per_currency_no_category_recurrence_or_alerts"
+    "budgets_monthly_per_currency_no_category_recurrence_or_alerts",
+    "habit_streaks_bounded_365_no_full_history_or_schedules"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -105,10 +107,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "budgets: focused exact arithmetic, IndexedDB upgrade, isolation and read-only migration tests, typecheck and lint passed; live Supabase/browser unverified",
-  "latest_commit_sha": "bc7d199a84a52927be3588199eabfe35ffd69ab4",
-  "latest_confirmed_pushed_commit_sha": "bc7d199a84a52927be3588199eabfe35ffd69ab4",
-  "checkpoint_note": "Last verified pushed SHA before monthly budgets commit; phases remain incomplete.",
+  "test_status": "habit streaks: focused calendar/leap-day, cap, device and isolation tests, typecheck and lint passed; live Supabase/browser unverified",
+  "latest_commit_sha": "9c6145513085a5e6ca76c55657826422c7c7778c",
+  "latest_confirmed_pushed_commit_sha": "9c6145513085a5e6ca76c55657826422c7c7778c",
+  "checkpoint_note": "Last verified pushed SHA before bounded habit streaks commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -141,5 +143,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push monthly budgets, then continue remaining personal management and roadmap."
+  "next_executable_step": "Commit and push bounded streaks, then continue remaining roadmap."
 }

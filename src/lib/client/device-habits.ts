@@ -1,5 +1,4 @@
-import { z } from "zod";
-import { habitInput, type Habit, type HabitInput } from "../habits";
+import { habitInput, habitDay, streakWindow, habitStreak, type Habit, type HabitInput } from "../habits";
 type StoredHabit = Omit<Habit, "checked">;
 type Checkin = { habit_id: string; day: string };
 let connection: Promise<IDBDatabase> | undefined;
@@ -15,7 +14,7 @@ function database() {
 function read<T>(request: IDBRequest<T>) { return new Promise<T>((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); }); }
 function complete(tx: IDBTransaction) { return new Promise<void>((resolve, reject) => { tx.oncomplete = () => resolve(); tx.onabort = () => reject(tx.error ?? new Error("Habit storage failed.")); }); }
 export async function deviceHabits(page: number, day: string) {
-  z.iso.date().parse(day); const db = await database(), tx = db.transaction(["habits", "checkins"]), rows = await read<StoredHabit[]>(tx.objectStore("habits").getAll()), checks = await read<Checkin[]>(tx.objectStore("checkins").index("day").getAll(day));
+  habitDay.parse(day); const db = await database(), tx = db.transaction(["habits", "checkins"]), rows = await read<StoredHabit[]>(tx.objectStore("habits").getAll()), checks = await read<Checkin[]>(tx.objectStore("checkins").index("day").getAll(day));
   rows.sort((a, b) => b.updated.localeCompare(a.updated) || b.id.localeCompare(a.id)); const checked = new Set(checks.map((row) => row.habit_id));
   return { items: rows.slice(page * 25, page * 25 + 25).map((row) => ({ ...row, checked: checked.has(row.id) })), nextPage: rows.length > (page + 1) * 25 ? page + 1 : null };
 }
@@ -28,7 +27,14 @@ export async function deviceRemoveHabit(id: string) {
   if (!old) { await done; throw new Error("Habit not found."); } store.delete(id); const checks = tx.objectStore("checkins"), cursor = checks.index("habit").openKeyCursor(IDBKeyRange.only(id)); cursor.onsuccess = () => { const row = cursor.result; if (row) { checks.delete(row.primaryKey); row.continue(); } }; await done;
 }
 export async function deviceSetHabitCheckin(id: string, day: string, checked: boolean) {
-  z.iso.date().parse(day); const db = await database(), tx = db.transaction(["habits", "checkins"], "readwrite"), done = complete(tx), habit = await read<StoredHabit | undefined>(tx.objectStore("habits").get(id));
+  habitDay.parse(day); const db = await database(), tx = db.transaction(["habits", "checkins"], "readwrite"), done = complete(tx), habit = await read<StoredHabit | undefined>(tx.objectStore("habits").get(id));
   if (!habit) { await done; throw new Error("Habit not found."); } if (checked && habit.archived) { await done; throw new Error("Restore the habit before adding a check-in."); }
   const store = tx.objectStore("checkins"); if (checked) store.put({ habit_id: id, day }); else store.delete([id, day]); await done;
+}
+
+export async function deviceHabitStreak(id: string, day: string) {
+  const { start, end } = streakWindow(day), db = await database(), tx = db.transaction(["habits", "checkins"]), habit = await read<StoredHabit | undefined>(tx.objectStore("habits").get(id));
+  if (!habit) throw new Error("Habit not found.");
+  const checks = await read<Checkin[]>(tx.objectStore("checkins").getAll(IDBKeyRange.bound([id, start], [id, end])));
+  return habitStreak(checks.map((row) => row.day), day);
 }

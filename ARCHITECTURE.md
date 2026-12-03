@@ -51,3 +51,5 @@ Journal entries use an owner-scoped managed table or separate device IndexedDB d
 Monthly category spending is grouped separately per currency and includes the top 20 categories plus a combined remainder. Managed calculations use an invoker-security database function; device calculations are local.
 
 A monthly budget is keyed by month and currency. Its comparison uses the full monthly expense total in the same currency and arbitrary-precision integer arithmetic. Budgets do not block payments or recur.
+
+Habit streaks count consecutive checked-in calendar dates ending on the selected day, querying at most 365 days with an explicit lower-bound label. UTC arithmetic avoids daylight-saving shifts.
