@@ -33,3 +33,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `019_locations.sql` adds an owner-scoped nested location directory with immutable parents, owner-aware foreign key and invoker-security parent checks. Parent deletion requires deleting children first; account deletion cascades the tree. It does not link locations to item details. Local PGlite tests passed; production application remains unverified.
 
 `020_inventory_loans.sql` adds owner-scoped lending records with a composite foreign key to item details and cascade deletion. It depends on 017 and 018, has local PGlite isolation tests, and remains unverified in production.
+
+`021_finance_transactions.sql` adds owner-scoped manual income and expense transactions with integer minor units, four allowed currencies, access policies and paginated ordering. It depends on 003 and was tested locally; production application is unverified.

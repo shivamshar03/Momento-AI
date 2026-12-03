@@ -49,3 +49,5 @@ Inventory location history stores old and new location text and is not currently
 Managed location directories are owner-scoped and subject to account write restrictions. Device locations are unencrypted browser-profile data. Directory names and paths are not currently included in AI retrieval.
 
 Lending records may include personal names and notes. Managed records use owner RLS; device records are unencrypted in the browser profile. They are not currently sent to an AI provider.
+
+Financial transactions can reveal sensitive information. Managed records use owner RLS and account access restrictions; device records are unencrypted in the browser profile. Transactions are not included in AI retrieval or automatically transmitted to a bank.

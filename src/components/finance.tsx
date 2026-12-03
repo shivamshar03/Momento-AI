@@ -1,0 +1,38 @@
+"use client";
+import { useEffect, useState, type FormEvent } from "react";
+import { json } from "@/lib/client/workspace";
+import { deviceTransactions, deviceSaveTransaction, deviceRemoveTransaction } from "@/lib/client/device-finance";
+import { transactionInput, parseAmount, formatAmount, currencies, type FinanceTransaction } from "@/lib/finance";
+import { message } from "./dialogs";
+import { Button } from "./ui/button";
+function today() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+export function Finance({ managed, writable }: { managed: boolean; writable: boolean }) {
+  const [items, setItems] = useState<FinanceTransaction[]>([]), [page, setPage] = useState(0), [next, setNext] = useState<number | null>(null), [reload, setReload] = useState(0);
+  const [editing, setEditing] = useState<FinanceTransaction | null>(null), [creating, setCreating] = useState(false), [confirm, setConfirm] = useState<string | null>(null), [loading, setLoading] = useState(true), [failed, setFailed] = useState(false), [busy, setBusy] = useState(false), [status, setStatus] = useState("");
+  useEffect(() => { let active = true; const controller = new AbortController(); setLoading(true); setFailed(false);
+    (managed ? json<{ items: FinanceTransaction[]; nextPage: number | null }>(`/api/finance/transactions?page=${page}`, { signal: controller.signal }) : deviceTransactions(page)).then((result) => { if (active) { setItems(result.items); setNext(result.nextPage); } }).catch((error) => { if (active) { setItems([]); setNext(null); setFailed(true); setStatus(message(error)); } }).finally(() => { if (active) setLoading(false); }); return () => { active = false; controller.abort(); };
+  }, [managed, page, reload]);
+  async function run(fn: () => Promise<void>) { setBusy(true); setStatus(""); try { await fn(); } catch (error) { setStatus(message(error)); } finally { setBusy(false); } }
+  function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const data = new FormData(event.currentTarget); void run(async () => {
+    const value = transactionInput.parse({ kind: data.get("kind"), description: data.get("description"), amount_minor: parseAmount(String(data.get("amount") || "")), currency: data.get("currency"), category: data.get("category"), transaction_date: data.get("transaction_date"), notes: data.get("notes") });
+    if (managed) await json(editing ? `/api/finance/transactions/${editing.id}` : "/api/finance/transactions", { method: editing ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(value) }); else await deviceSaveTransaction(value, editing?.id);
+    setEditing(null); setCreating(false); setPage(0); setReload((n) => n + 1); setStatus("Transaction saved.");
+  }); }
+  return <section className="list-panel" style={{ padding: 20 }}><h2>Personal finance</h2><p>Record income and expenses manually. Amounts are stored in the selected currency; there is no currency conversion or bank connection. {managed ? "Your records are private to your account." : "Records stay in this browser profile and are not synchronized."}</p>
+    {status && <p role="status">{status}</p>}{loading && <p role="status">Loading transactions…</p>}
+    {writable && !failed && !creating && !editing && <Button disabled={loading} onClick={() => setCreating(true)}>Add transaction</Button>}
+    {(creating || editing) && <form className="editor" key={editing?.id || "new"} onSubmit={submit}>
+      <label>Type<select name="kind" defaultValue={editing?.kind || "expense"}><option value="expense">Expense</option><option value="income">Income</option></select></label>
+      <label>Description<input name="description" maxLength={150} required defaultValue={editing?.description || ""} /></label>
+      <label>Amount<input name="amount" inputMode="decimal" required defaultValue={editing ? formatAmount(editing.amount_minor) : ""} placeholder="0.00" /></label>
+      <label>Currency<select name="currency" defaultValue={editing?.currency || "INR"}>{currencies.map((currency) => <option key={currency} value={currency}>{currency}</option>)}</select></label>
+      <label>Category<input name="category" maxLength={100} required defaultValue={editing?.category || ""} placeholder="Food, salary, travel…" /></label>
+      <label>Date<input name="transaction_date" type="date" required defaultValue={editing?.transaction_date || today()} /></label>
+      <label>Notes<textarea name="notes" maxLength={2000} defaultValue={editing?.notes || ""} /></label>
+      <footer><Button type="button" variant="outline" disabled={busy} onClick={() => { setCreating(false); setEditing(null); }}>Cancel</Button><Button disabled={busy}>{busy ? "Saving…" : "Save transaction"}</Button></footer>
+    </form>}
+    {!loading && !failed && !items.length && <p>No transactions on this page.</p>}
+    {items.map((item) => <article key={item.id} className="reminder-row"><div className="reminder-copy"><strong>{item.description}</strong><small>{item.transaction_date} · {item.category} · {item.kind}</small><p>{item.currency} {formatAmount(item.amount_minor)}</p>{item.notes && <p className="body-copy">{item.notes}</p>}</div>{writable && <div className="snooze-actions"><button disabled={busy} onClick={() => { setCreating(false); setEditing(item); }}>Edit</button>{confirm === item.id ? <><button disabled={busy} onClick={() => run(async () => { if (managed) await json(`/api/finance/transactions/${item.id}`, { method: "DELETE" }); else await deviceRemoveTransaction(item.id); setConfirm(null); if (editing?.id === item.id) setEditing(null); setPage(0); setReload((n) => n + 1); setStatus("Transaction deleted."); })}>Confirm delete</button><button onClick={() => setConfirm(null)}>Cancel</button></> : <button disabled={busy} onClick={() => setConfirm(item.id)}>Delete</button>}</div>}</article>)}
+    <footer><Button variant="outline" disabled={loading || busy || page === 0} onClick={() => setPage(page - 1)}>Previous</Button>{next !== null && <Button variant="outline" disabled={loading || busy} onClick={() => setPage(next)}>Next</Button>}</footer>
+  </section>;
+}

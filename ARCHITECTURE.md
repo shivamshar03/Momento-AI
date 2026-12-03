@@ -35,3 +35,5 @@ Inventory location history is written by a hardened database trigger in managed 
 The nested location directory uses an owner-scoped managed tree or workspace IndexedDB store. Item details copy a directory path as independent text, preserving historical snapshots when the directory changes. Parents are immutable and directory display is bounded to 500 entries.
 
 Lending records are attached to structured item details in an owner-scoped managed table or the device workspace database. Deleting item details deletes loans. Person names are independent text; no messaging or automatic reminder is performed.
+
+The finance ledger stores manually entered transactions in an owner-scoped managed table or a separate local IndexedDB database. Amounts are integer minor units in a supported two-decimal currency. It does not connect to banks, convert currencies or send transactions to AI.
