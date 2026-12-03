@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { transactionInput, parseAmount, formatAmount, monthBounds, formatMinorTotal, summarizeTransactions, summarizeCategories, budgetInput, budgetDifference, categoryShares } from "../src/lib/finance";
+import { transactionInput, transactionFilters, parseAmount, formatAmount, monthBounds, formatMinorTotal, summarizeTransactions, summarizeCategories, budgetInput, budgetDifference, categoryShares } from "../src/lib/finance";
 import { deviceSaveTransaction, deviceTransactions, deviceRemoveTransaction } from "../src/lib/client/device-finance";
 
 test("amounts and transactions validate exact currency values", () => {
@@ -16,6 +16,10 @@ test("device finance persists, paginates, edits and deletes without mixing store
   const first = await deviceSaveTransaction(input); for (let i = 0; i < 25; i++) await deviceSaveTransaction({ ...input, description: `Item ${i}` });
   assert.equal((await deviceTransactions(0)).items.length, 25); assert.equal((await deviceTransactions(0)).nextPage, 1); assert.equal((await deviceTransactions(1)).items.length, 1);
   const changed = await deviceSaveTransaction({ ...input, description: "Refund", kind: "income", currency: "USD" }, first.id); assert.equal(changed.created, first.created); assert.equal(changed.kind, "income");
+  assert.equal((await deviceTransactions(0, { kind: "income" })).items.length, 1);
+  assert.equal((await deviceTransactions(0, { kind: "income", currency: "INR" })).items.length, 0);
+  assert.equal((await deviceTransactions(0, { currency: "USD" })).items.length, 1);
+  assert.equal(transactionFilters.safeParse({ kind: "other" }).success, false);
   await deviceRemoveTransaction(first.id); await assert.rejects(deviceRemoveTransaction(first.id)); await assert.rejects(deviceSaveTransaction(input, first.id));
   assert.equal((await deviceTransactions(0)).nextPage, null);
 });

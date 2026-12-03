@@ -307,3 +307,7 @@ Habits can be configured for any nonempty combination of weekdays; all seven day
 ### Scheduled-day habit streaks — Phase 2 increment
 
 Habits now offer a second streak count across scheduled weekdays. It starts at the most recent scheduled date on or before the selected date and stops at the first scheduled date without a check-in. The current schedule is applied to historical dates, so editing the schedule may change the displayed count; no historical schedule is retained. The calculation checks at most 365 calendar dates and labels a fully checked window as a lower bound. It does not alter the original consecutive-calendar-day streak. Managed queries are owner scoped and require migration 034; device calculations remain local. Focused schedule/gap/window, device and isolation tests, typecheck and lint passed; live Supabase and browser behavior remain unverified.
+
+### Transaction list filters — Phase 2 increment
+
+The transaction list can filter by income/expense and currency, individually or together. Managed filters are applied before database pagination under owner RLS; device filters run locally before pagination. Monthly totals, category breakdown and budgets still cover all transactions in the selected month, which is stated in the interface. No new migration is required. Focused filtering, device pagination and isolation tests, typecheck and lint passed; live Supabase and browser behavior remain unverified.

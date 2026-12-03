@@ -2,17 +2,19 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { json } from "@/lib/client/workspace";
 import { deviceTransactions, deviceSaveTransaction, deviceRemoveTransaction } from "@/lib/client/device-finance";
-import { transactionInput, parseAmount, formatAmount, currencies, type FinanceTransaction } from "@/lib/finance";
+import { transactionInput, parseAmount, formatAmount, currencies, type FinanceTransaction, type TransactionFilters } from "@/lib/finance";
 import { message } from "./dialogs";
 import { Button } from "./ui/button";
 import { FinanceMonthlySummary } from "./finance-summary";
 function today() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
 export function Finance({ managed, writable }: { managed: boolean; writable: boolean }) {
+  const [kind, setKind] = useState<"" | "income" | "expense">(""), [currency, setCurrency] = useState<"" | (typeof currencies)[number]>("");
   const [items, setItems] = useState<FinanceTransaction[]>([]), [page, setPage] = useState(0), [next, setNext] = useState<number | null>(null), [reload, setReload] = useState(0);
   const [editing, setEditing] = useState<FinanceTransaction | null>(null), [creating, setCreating] = useState(false), [confirm, setConfirm] = useState<string | null>(null), [loading, setLoading] = useState(true), [failed, setFailed] = useState(false), [busy, setBusy] = useState(false), [status, setStatus] = useState("");
   useEffect(() => { let active = true; const controller = new AbortController(); setLoading(true); setFailed(false);
-    (managed ? json<{ items: FinanceTransaction[]; nextPage: number | null }>(`/api/finance/transactions?page=${page}`, { signal: controller.signal }) : deviceTransactions(page)).then((result) => { if (active) { setItems(result.items); setNext(result.nextPage); } }).catch((error) => { if (active) { setItems([]); setNext(null); setFailed(true); setStatus(message(error)); } }).finally(() => { if (active) setLoading(false); }); return () => { active = false; controller.abort(); };
-  }, [managed, page, reload]);
+    const filters: TransactionFilters = { ...(kind ? { kind } : {}), ...(currency ? { currency } : {}) }, params = new URLSearchParams({ page: String(page), ...filters });
+    (managed ? json<{ items: FinanceTransaction[]; nextPage: number | null }>(`/api/finance/transactions?${params}`, { signal: controller.signal }) : deviceTransactions(page, filters)).then((result) => { if (active) { setItems(result.items); setNext(result.nextPage); } }).catch((error) => { if (active) { setItems([]); setNext(null); setFailed(true); setStatus(message(error)); } }).finally(() => { if (active) setLoading(false); }); return () => { active = false; controller.abort(); };
+  }, [managed, page, reload, kind, currency]);
   async function run(fn: () => Promise<void>) { setBusy(true); setStatus(""); try { await fn(); } catch (error) { setStatus(message(error)); } finally { setBusy(false); } }
   function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const data = new FormData(event.currentTarget); void run(async () => {
     const value = transactionInput.parse({ kind: data.get("kind"), description: data.get("description"), amount_minor: parseAmount(String(data.get("amount") || "")), currency: data.get("currency"), category: data.get("category"), transaction_date: data.get("transaction_date"), notes: data.get("notes") });
@@ -33,6 +35,7 @@ export function Finance({ managed, writable }: { managed: boolean; writable: boo
       <label>Notes<textarea name="notes" maxLength={2000} defaultValue={editing?.notes || ""} /></label>
       <footer><Button type="button" variant="outline" disabled={busy} onClick={() => { setCreating(false); setEditing(null); }}>Cancel</Button><Button disabled={busy}>{busy ? "Saving…" : "Save transaction"}</Button></footer>
     </form>}
+    <p>These filters apply to the transaction list; monthly totals and budgets include all transactions.</p><label>Transaction type<select value={kind} onChange={(event) => { setKind(event.target.value as typeof kind); setPage(0); setItems([]); setNext(null); }}><option value="">All types</option><option value="income">Income</option><option value="expense">Expenses</option></select></label><label>Transaction currency<select value={currency} onChange={(event) => { setCurrency(event.target.value as typeof currency); setPage(0); setItems([]); setNext(null); }}><option value="">All currencies</option>{currencies.map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
     {!loading && !failed && !items.length && <p>No transactions on this page.</p>}
     {items.map((item) => <article key={item.id} className="reminder-row"><div className="reminder-copy"><strong>{item.description}</strong><small>{item.transaction_date} · {item.category} · {item.kind}</small><p>{item.currency} {formatAmount(item.amount_minor)}</p>{item.notes && <p className="body-copy">{item.notes}</p>}</div>{writable && <div className="snooze-actions"><button disabled={busy} onClick={() => { setCreating(false); setEditing(item); }}>Edit</button>{confirm === item.id ? <><button disabled={busy} onClick={() => run(async () => { if (managed) await json(`/api/finance/transactions/${item.id}`, { method: "DELETE" }); else await deviceRemoveTransaction(item.id); setConfirm(null); if (editing?.id === item.id) setEditing(null); setPage(0); setReload((n) => n + 1); setStatus("Transaction deleted."); })}>Confirm delete</button><button onClick={() => setConfirm(null)}>Cancel</button></> : <button disabled={busy} onClick={() => setConfirm(item.id)}>Delete</button>}</div>}</article>)}
     <footer><Button variant="outline" disabled={loading || busy || page === 0} onClick={() => setPage(page - 1)}>Previous</Button>{next !== null && <Button variant="outline" disabled={loading || busy} onClick={() => setPage(next)}>Next</Button>}</footer>

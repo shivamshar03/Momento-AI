@@ -71,3 +71,5 @@ Goal priority and time horizon are optional metadata. Older edits preserve omitt
 Habit schedules use a seven-bit weekday mask and serve as guidance; users can check in on any date. Existing streaks count consecutive calendar days, not scheduled occurrences. Older edits preserve omitted schedules.
 
 Scheduled habit streaks apply the current weekday mask retrospectively over at most 365 calendar days, starting at the last scheduled day on or before the selected date. Schedule edits can change the displayed history.
+
+Finance list type/currency filters are applied before managed pagination or locally in device mode; monthly summaries remain unfiltered.
