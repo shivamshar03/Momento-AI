@@ -40,3 +40,21 @@ export function summarizeTransactions(rows: FinanceTransaction[], month: string)
   }
   return Array.from(grouped.values()).map(({ currency, kind, amount }) => ({ currency, kind, total_minor: amount.toString() })).sort((a, b) => a.currency.localeCompare(b.currency) || a.kind.localeCompare(b.kind));
 }
+
+export type CategorySummary = { currency: (typeof currencies)[number]; category: string; total_minor: string; is_other: boolean };
+/** Group exact spending amounts; keep the top 20 categories per currency. */
+export function summarizeCategories(rows: FinanceTransaction[], month: string): CategorySummary[] {
+  const { start, end } = monthBounds(month), grouped = new Map<string, { currency: CategorySummary["currency"]; category: string; amount: bigint }>();
+  for (const row of rows) {
+    if (row.kind !== "expense" || row.transaction_date < start || row.transaction_date >= end) continue;
+    const key = JSON.stringify([row.currency, row.category]), existing = grouped.get(key);
+    grouped.set(key, { currency: row.currency, category: row.category, amount: (existing?.amount || BigInt(0)) + BigInt(row.amount_minor) });
+  }
+  const output: CategorySummary[] = [];
+  for (const currency of currencies) {
+    const matches = Array.from(grouped.values()).filter((entry) => entry.currency === currency).sort((a, b) => a.amount === b.amount ? (a.category < b.category ? -1 : a.category > b.category ? 1 : 0) : a.amount > b.amount ? -1 : 1);
+    for (const item of matches.slice(0, 20)) output.push({ currency, category: item.category, total_minor: item.amount.toString(), is_other: false });
+    if (matches.length > 20) output.push({ currency, category: "", total_minor: matches.slice(20).reduce((sum, item) => sum + item.amount, BigInt(0)).toString(), is_other: true });
+  }
+  return output;
+}

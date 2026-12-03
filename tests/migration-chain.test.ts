@@ -19,7 +19,7 @@ test("non-destructive migration chain preserves records and isolates two users",
     await db.exec(await readFile("database/001_workspace.sql", "utf8"));
     await db.query("insert into auth.users(id,email) values ($1,'alice@example.test'),($2,'bob@example.test')", [alice,bob]);
     await db.query("insert into public.memories(owner,title,kind,collection,content) values ($1,'Existing record','Note','Personal','Kept safe')", [alice]);
-    for (const file of ["003_accounts", "004_search", "005_assistant_history", "006_conversations", "007_ai_memories", "008_conversation_search", "009_conversation_ai_sources", "010_ai_memory_versions", "011_ai_memory_search", "012_people", "013_people_interactions", "014_people_profile", "015_people_ai_consent", "016_conversation_people_sources", "017_inventory_details", "018_inventory_location_history", "019_locations", "020_inventory_loans", "021_finance_transactions", "022_finance_monthly_summary", "023_subscriptions", "024_goals", "025_habits", "026_journal"])
+    for (const file of ["003_accounts", "004_search", "005_assistant_history", "006_conversations", "007_ai_memories", "008_conversation_search", "009_conversation_ai_sources", "010_ai_memory_versions", "011_ai_memory_search", "012_people", "013_people_interactions", "014_people_profile", "015_people_ai_consent", "016_conversation_people_sources", "017_inventory_details", "018_inventory_location_history", "019_locations", "020_inventory_loans", "021_finance_transactions", "022_finance_monthly_summary", "023_subscriptions", "024_goals", "025_habits", "026_journal", "027_finance_category_summary"])
       await db.exec(await readFile(`database/${file}.sql`, "utf8"));
     await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({ sub: alice })]);
     await db.exec("set role authenticated");
@@ -55,6 +55,11 @@ test("non-destructive migration chain preserves records and isolates two users",
     const summary = (await db.query<{currency: string;kind: string;total_minor: string}>("select * from public.memento_finance_monthly_summary('2026-12-01','2027-01-01')")).rows;
     assert.deepEqual(summary, [{ currency: "INR", kind: "expense", total_minor: "1300" }, { currency: "USD", kind: "income", total_minor: "500" }]);
     await assert.rejects(db.query("select * from public.memento_finance_monthly_summary('2026-12-02','2027-01-01')"));
+    await db.query("insert into public.finance_transactions(owner,kind,description,amount_minor,currency,category,transaction_date) select $1,'expense','Entry',n,'INR','Category '||n,'2026-11-01' from generate_series(1,22) n", [alice]);
+    const categories = (await db.query<{is_other: boolean; total_minor: string}>("select * from public.memento_finance_category_summary('2026-11-01','2026-12-01')")).rows;
+    assert.equal(categories.length, 21); assert.deepEqual(categories.find((row) => row.is_other)?.total_minor, "3");
+    await assert.rejects(db.query("select * from public.memento_finance_category_summary('2026-11-02','2026-12-01')"));
+    await db.query("delete from public.finance_transactions where transaction_date='2026-11-01'");
     const subscription = (await db.query<{id: string}>("insert into public.subscriptions(owner,name,amount_minor,currency,frequency,renewal_date) values ($1,'Service',999,'INR','monthly','2027-01-01') returning id", [alice])).rows[0];
     await assert.rejects(db.query("insert into public.subscriptions(owner,name,amount_minor,currency,frequency,renewal_date) values ($1,'Forbidden',999,'INR','monthly','2027-01-01')", [bob]));
     await assert.rejects(db.query("update public.subscriptions set frequency='invalid' where id=$1", [subscription.id]));
@@ -95,6 +100,7 @@ test("non-destructive migration chain preserves records and isolates two users",
     for (const table of ["memories", "assistant_history", "ai_conversations", "ai_conversation_turns", "ai_memories", "ai_memory_versions", "people", "people_interactions", "inventory_details", "inventory_location_history", "inventory_locations", "inventory_loans", "finance_transactions", "subscriptions", "goals", "habits", "habit_checkins", "journal_entries"])
       assert.equal((await db.query(`select * from public.${table}`)).rows.length, 0, table);
     await assert.rejects(db.query("insert into public.habit_checkins(owner,habit_id,day) values ($1,$2,'2026-12-04')", [bob,habit.id]));
+    assert.equal((await db.query("select * from public.memento_finance_category_summary('2026-12-01','2027-01-01')")).rows.length, 0);
     assert.equal((await db.query("select * from public.memento_finance_monthly_summary('2026-12-01','2027-01-01')")).rows.length, 0);
     assert.equal((await db.query("select * from public.memento_search_conversations('',0,20)")).rows.length, 0);
     assert.equal((await db.query("select * from public.memento_search_ai_memories('',0,20)")).rows.length, 0);

@@ -47,3 +47,5 @@ Apply `database/024_goals.sql` after 003 for managed goals. Production applicati
 Apply `database/025_habits.sql` after 003 for managed habits and check-ins. Production application and live API behavior are unverified. Device habits use local IndexedDB.
 
 Apply `database/026_journal.sql` after 003 for managed journal entries. Production application is unverified. Device journal entries use local IndexedDB and are unencrypted.
+
+Apply `database/027_finance_category_summary.sql` after 021 to enable managed spending by category. Ledger and monthly totals remain usable without it. Production application remains unverified.

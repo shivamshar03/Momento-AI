@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "personal_journal_entries",
+  "current_feature": "finance_category_spending",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -50,7 +50,8 @@
     "reviewed_one_time_subscription_renewal_reminder",
     "manual_goals_managed_and_device",
     "dated_habit_checkins_managed_and_device",
-    "plain_text_journal_entries_managed_and_device"
+    "plain_text_journal_entries_managed_and_device",
+    "monthly_category_spending_per_currency"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -86,7 +87,8 @@
     "subscription_renewal_reminder_manual_one_time_unlinked",
     "goals_manual_no_history_milestones_habit_links_or_ai",
     "habits_daily_manual_no_streaks_schedules_reminders_or_goal_links",
-    "journal_plain_text_mood_no_attachments_search_ai_or_private_vault"
+    "journal_plain_text_mood_no_attachments_search_ai_or_private_vault",
+    "finance_category_totals_top_20_plus_remainder_no_budget_or_chart"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -101,10 +103,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "journal: focused validation, device pagination, owner isolation and read-only migration tests, typecheck and lint passed; live Supabase/browser unverified",
-  "latest_commit_sha": "0f2de22bd0108dcfc15be25488363c792320fd8e",
-  "latest_confirmed_pushed_commit_sha": "0f2de22bd0108dcfc15be25488363c792320fd8e",
-  "checkpoint_note": "Last verified pushed SHA before journal entries commit; phases remain incomplete.",
+  "test_status": "category spending: focused exact aggregation, bucket limits, migration and isolation tests, typecheck and lint passed; live Supabase/browser unverified",
+  "latest_commit_sha": "dd83cbf5779872ed7443de49e3d547c0fc751475",
+  "latest_confirmed_pushed_commit_sha": "dd83cbf5779872ed7443de49e3d547c0fc751475",
+  "checkpoint_note": "Last verified pushed SHA before category spending commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -128,12 +130,13 @@
     "database/023_subscriptions.sql: production application unverified",
     "database/024_goals.sql: production application unverified",
     "database/025_habits.sql: production application unverified",
-    "database/026_journal.sql: production application unverified"
+    "database/026_journal.sql: production application unverified",
+    "database/027_finance_category_summary.sql: production application unverified"
   ],
   "external_dependencies": [
     "Supabase Auth, PostgreSQL and Storage for managed mode",
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push journal entries, then continue remaining personal management and roadmap."
+  "next_executable_step": "Commit and push category summaries, then continue budgets and remaining roadmap."
 }

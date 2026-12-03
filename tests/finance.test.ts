@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { transactionInput, parseAmount, formatAmount, monthBounds, formatMinorTotal, summarizeTransactions } from "../src/lib/finance";
+import { transactionInput, parseAmount, formatAmount, monthBounds, formatMinorTotal, summarizeTransactions, summarizeCategories } from "../src/lib/finance";
 import { deviceSaveTransaction, deviceTransactions, deviceRemoveTransaction } from "../src/lib/client/device-finance";
 
 test("amounts and transactions validate exact currency values", () => {
@@ -26,4 +26,14 @@ test("monthly summary respects calendar boundaries and never combines currencies
   const base = { id: "1", kind: "expense" as const, description: "Item", amount_minor: 1234, currency: "INR" as const, category: "Food", transaction_date: "2026-12-31", notes: "", created: "", updated: "" };
   assert.deepEqual(summarizeTransactions([base, { ...base, amount_minor: 66 }, { ...base, currency: "USD" }, { ...base, transaction_date: "2027-01-01" }], "2026-12"), [{ currency: "INR", kind: "expense", total_minor: "1300" }, { currency: "USD", kind: "expense", total_minor: "1234" }]);
   assert.equal(formatMinorTotal("900719925474099312"), "9007199254740993.12");
+});
+
+test("category summary bounds results while preserving exact totals and currency separation", () => {
+  const base = { id: "1", kind: "expense" as const, description: "Item", amount_minor: 1, currency: "INR" as const, category: "", transaction_date: "2026-12-01", notes: "", created: "", updated: "" };
+  const rows = Array.from({ length: 22 }, (_, i) => ({ ...base, category: `Category ${i + 1}`, amount_minor: i + 1 }));
+  rows.push({ ...base, category: "Other categories", amount_minor: 100 });
+  const result = summarizeCategories(rows, "2026-12");
+  assert.equal(result.length, 21); assert.equal(result.find((item) => item.is_other)?.total_minor, "6");
+  assert.ok(result.some((item) => item.category === "Other categories" && !item.is_other));
+  assert.equal(result.reduce((sum, row) => sum + Number(row.total_minor), 0), 353);
 });
