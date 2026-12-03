@@ -35,3 +35,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `020_inventory_loans.sql` adds owner-scoped lending records with a composite foreign key to item details and cascade deletion. It depends on 017 and 018, has local PGlite isolation tests, and remains unverified in production.
 
 `021_finance_transactions.sql` adds owner-scoped manual income and expense transactions with integer minor units, four allowed currencies, access policies and paginated ordering. It depends on 003 and was tested locally; production application is unverified.
+
+`022_finance_monthly_summary.sql` adds an invoker-security monthly aggregation function over owner-visible finance transactions, grouped by currency and kind. It depends on 021 and was locally tested; production application is unverified.

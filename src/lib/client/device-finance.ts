@@ -1,4 +1,4 @@
-import { transactionInput, type FinanceTransaction, type TransactionInput } from "../finance";
+import { transactionInput, summarizeTransactions, type FinanceTransaction, type TransactionInput } from "../finance";
 let connection: Promise<IDBDatabase> | undefined;
 function database() {
   if (!connection) connection = new Promise((resolve, reject) => {
@@ -25,4 +25,9 @@ export async function deviceSaveTransaction(input: TransactionInput, id?: string
 export async function deviceRemoveTransaction(id: string) {
   const db = await database(), tx = db.transaction("transactions", "readwrite"), done = complete(tx), store = tx.objectStore("transactions"), old = await read<FinanceTransaction | undefined>(store.get(id));
   if (!old) { await done; throw new Error("Transaction not found."); } store.delete(id); await done;
+}
+
+export async function deviceFinanceSummary(month: string) {
+  const db = await database(), rows = await read<FinanceTransaction[]>(db.transaction("transactions").objectStore("transactions").getAll());
+  return summarizeTransactions(rows, month);
 }

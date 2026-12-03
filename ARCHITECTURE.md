@@ -37,3 +37,5 @@ The nested location directory uses an owner-scoped managed tree or workspace Ind
 Lending records are attached to structured item details in an owner-scoped managed table or the device workspace database. Deleting item details deletes loans. Person names are independent text; no messaging or automatic reminder is performed.
 
 The finance ledger stores manually entered transactions in an owner-scoped managed table or a separate local IndexedDB database. Amounts are integer minor units in a supported two-decimal currency. It does not connect to banks, convert currencies or send transactions to AI.
+
+Monthly finance totals aggregate the selected calendar month across all transactions, with separate currency and income/expense groups. Managed aggregation is invoker-security and device aggregation uses exact integers locally; no currency conversion is performed.

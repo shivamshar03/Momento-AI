@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { transactionInput, parseAmount, formatAmount } from "../src/lib/finance";
+import { transactionInput, parseAmount, formatAmount, monthBounds, formatMinorTotal, summarizeTransactions } from "../src/lib/finance";
 import { deviceSaveTransaction, deviceTransactions, deviceRemoveTransaction } from "../src/lib/client/device-finance";
 
 test("amounts and transactions validate exact currency values", () => {
@@ -18,4 +18,12 @@ test("device finance persists, paginates, edits and deletes without mixing store
   const changed = await deviceSaveTransaction({ ...input, description: "Refund", kind: "income", currency: "USD" }, first.id); assert.equal(changed.created, first.created); assert.equal(changed.kind, "income");
   await deviceRemoveTransaction(first.id); await assert.rejects(deviceRemoveTransaction(first.id)); await assert.rejects(deviceSaveTransaction(input, first.id));
   assert.equal((await deviceTransactions(0)).nextPage, null);
+});
+
+test("monthly summary respects calendar boundaries and never combines currencies", () => {
+  assert.deepEqual(monthBounds("2024-02"), { start: "2024-02-01", end: "2024-03-01" }); assert.deepEqual(monthBounds("2026-12"), { start: "2026-12-01", end: "2027-01-01" });
+  for (const month of ["2026-13", "0000-01", "9999-12", "2026-1"]) assert.throws(() => monthBounds(month));
+  const base = { id: "1", kind: "expense" as const, description: "Item", amount_minor: 1234, currency: "INR" as const, category: "Food", transaction_date: "2026-12-31", notes: "", created: "", updated: "" };
+  assert.deepEqual(summarizeTransactions([base, { ...base, amount_minor: 66 }, { ...base, currency: "USD" }, { ...base, transaction_date: "2027-01-01" }], "2026-12"), [{ currency: "INR", kind: "expense", total_minor: "1300" }, { currency: "USD", kind: "expense", total_minor: "1234" }]);
+  assert.equal(formatMinorTotal("900719925474099312"), "9007199254740993.12");
 });

@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "manual_finance_transactions",
+  "current_feature": "monthly_finance_totals",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -44,7 +44,8 @@
     "item_lending_history_managed_and_device",
     "reviewed_one_time_lending_return_reminder",
     "lending_people_name_picker_snapshot",
-    "manual_finance_transactions_managed_and_device"
+    "manual_finance_transactions_managed_and_device",
+    "monthly_finance_totals_per_currency"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -74,7 +75,8 @@
     "lending_per_item_latest_100_no_people_link_reminders_or_dashboard",
     "lending_return_reminder_one_time_no_live_loan_link",
     "lending_people_picker_copies_name_no_contact_link",
-    "finance_manual_ledger_no_budgets_charts_receipts_ai_or_recurrence"
+    "finance_manual_ledger_no_budgets_charts_receipts_ai_or_recurrence",
+    "finance_monthly_totals_no_category_breakdown_or_budgets"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -89,10 +91,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "finance: focused validation, device pagination and PGlite ownership/read-only/migration-chain tests, typecheck and lint passed; production build passed; browser and live Supabase unverified",
-  "latest_commit_sha": "0efed684579eb0be1251d8274f48f75b869997c1",
-  "latest_confirmed_pushed_commit_sha": "0efed684579eb0be1251d8274f48f75b869997c1",
-  "checkpoint_note": "Last verified pushed SHA before manual finance milestone; phases remain incomplete.",
+  "test_status": "monthly totals: focused calendar, exact sum, owner isolation and migration tests plus typecheck and lint passed; live Supabase/browser unverified",
+  "latest_commit_sha": "520cb52788e482b8df046052a24ef904a4960a3b",
+  "latest_confirmed_pushed_commit_sha": "520cb52788e482b8df046052a24ef904a4960a3b",
+  "checkpoint_note": "Last verified pushed SHA before monthly finance totals commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -111,12 +113,13 @@
     "database/018_inventory_location_history.sql: production application unverified",
     "database/019_locations.sql: production application unverified",
     "database/020_inventory_loans.sql: production application unverified",
-    "database/021_finance_transactions.sql: production application unverified"
+    "database/021_finance_transactions.sql: production application unverified",
+    "database/022_finance_monthly_summary.sql: production application unverified"
   ],
   "external_dependencies": [
     "Supabase Auth, PostgreSQL and Storage for managed mode",
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push the validated manual ledger; continue with finance summaries, subscriptions and remaining roadmap."
+  "next_executable_step": "Commit and push monthly totals, then continue subscriptions and remaining roadmap."
 }

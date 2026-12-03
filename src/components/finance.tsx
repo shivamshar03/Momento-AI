@@ -5,6 +5,7 @@ import { deviceTransactions, deviceSaveTransaction, deviceRemoveTransaction } fr
 import { transactionInput, parseAmount, formatAmount, currencies, type FinanceTransaction } from "@/lib/finance";
 import { message } from "./dialogs";
 import { Button } from "./ui/button";
+import { FinanceMonthlySummary } from "./finance-summary";
 function today() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
 export function Finance({ managed, writable }: { managed: boolean; writable: boolean }) {
   const [items, setItems] = useState<FinanceTransaction[]>([]), [page, setPage] = useState(0), [next, setNext] = useState<number | null>(null), [reload, setReload] = useState(0);
@@ -19,6 +20,7 @@ export function Finance({ managed, writable }: { managed: boolean; writable: boo
     setEditing(null); setCreating(false); setPage(0); setReload((n) => n + 1); setStatus("Transaction saved.");
   }); }
   return <section className="list-panel" style={{ padding: 20 }}><h2>Personal finance</h2><p>Record income and expenses manually. Amounts are stored in the selected currency; there is no currency conversion or bank connection. {managed ? "Your records are private to your account." : "Records stay in this browser profile and are not synchronized."}</p>
+    <FinanceMonthlySummary managed={managed} reload={reload} />
     {status && <p role="status">{status}</p>}{loading && <p role="status">Loading transactions…</p>}
     {writable && !failed && !creating && !editing && <Button disabled={loading} onClick={() => setCreating(true)}>Add transaction</Button>}
     {(creating || editing) && <form className="editor" key={editing?.id || "new"} onSubmit={submit}>

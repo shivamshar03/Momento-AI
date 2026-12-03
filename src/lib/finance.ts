@@ -17,3 +17,26 @@ export function parseAmount(raw: string) {
   return minor;
 }
 export function formatAmount(minor: number) { return `${Math.floor(minor / 100)}.${String(minor % 100).padStart(2, "0")}`; }
+
+export type FinanceSummary = { currency: (typeof currencies)[number]; kind: "income" | "expense"; total_minor: string };
+/** Validate a calendar month and derive an exclusive end without time zone conversion. */
+export function monthBounds(month: string) {
+  if (!/^(?:[0-9]{4})-(?:0[1-9]|1[0-2])$/.test(month)) throw new Error("Enter a valid month.");
+  const year = Number(month.slice(0, 4)), m = Number(month.slice(5));
+  if (year < 1 || year > 9998) throw new Error("Enter a year between 0001 and 9998.");
+  const nextYear = m === 12 ? year + 1 : year, nextMonth = m === 12 ? 1 : m + 1;
+  return { start: `${month}-01`, end: `${String(nextYear).padStart(4, "0")}-${String(nextMonth).padStart(2, "0")}-01` };
+}
+export function formatMinorTotal(value: string) {
+  if (!/^\d+$/.test(value)) throw new Error("Invalid total.");
+  const amount = BigInt(value); return `${amount / BigInt(100)}.${String(amount % BigInt(100)).padStart(2, "0")}`;
+}
+export function summarizeTransactions(rows: FinanceTransaction[], month: string): FinanceSummary[] {
+  const { start, end } = monthBounds(month), grouped = new Map<string, { currency: FinanceSummary["currency"]; kind: FinanceSummary["kind"]; amount: bigint }>();
+  for (const row of rows) {
+    if (row.transaction_date < start || row.transaction_date >= end) continue;
+    const key = `${row.currency}:${row.kind}`, existing = grouped.get(key);
+    grouped.set(key, { currency: row.currency, kind: row.kind, amount: (existing?.amount || BigInt(0)) + BigInt(row.amount_minor) });
+  }
+  return Array.from(grouped.values()).map(({ currency, kind, amount }) => ({ currency, kind, total_minor: amount.toString() })).sort((a, b) => a.currency.localeCompare(b.currency) || a.kind.localeCompare(b.kind));
+}
