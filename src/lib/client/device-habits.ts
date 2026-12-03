@@ -16,11 +16,11 @@ function complete(tx: IDBTransaction) { return new Promise<void>((resolve, rejec
 export async function deviceHabits(page: number, day: string) {
   habitDay.parse(day); const db = await database(), tx = db.transaction(["habits", "checkins"]), rows = await read<StoredHabit[]>(tx.objectStore("habits").getAll()), checks = await read<Checkin[]>(tx.objectStore("checkins").index("day").getAll(day));
   rows.sort((a, b) => b.updated.localeCompare(a.updated) || b.id.localeCompare(a.id)); const checked = new Set(checks.map((row) => row.habit_id));
-  return { items: rows.slice(page * 25, page * 25 + 25).map((row) => ({ ...row, checked: checked.has(row.id) })), nextPage: rows.length > (page + 1) * 25 ? page + 1 : null };
+  return { items: rows.slice(page * 25, page * 25 + 25).map((row) => ({ ...row, schedule_mask: row.schedule_mask ?? 127, checked: checked.has(row.id) })), nextPage: rows.length > (page + 1) * 25 ? page + 1 : null };
 }
 export async function deviceSaveHabit(input: HabitInput, id?: string) {
   const value = habitInput.parse(input), db = await database(), tx = db.transaction("habits", "readwrite"), done = complete(tx), store = tx.objectStore("habits"), old = id ? await read<StoredHabit | undefined>(store.get(id)) : undefined;
-  if (id && !old) { await done; throw new Error("Habit not found."); } const now = new Date().toISOString(), item: StoredHabit = { ...value, id: id || crypto.randomUUID(), created: old?.created || now, updated: now }; store.put(item); await done; return item;
+  if (id && !old) { await done; throw new Error("Habit not found."); } const now = new Date().toISOString(), item: StoredHabit = { ...value, schedule_mask: value.schedule_mask ?? old?.schedule_mask ?? 127, id: id || crypto.randomUUID(), created: old?.created || now, updated: now }; store.put(item); await done; return item;
 }
 export async function deviceRemoveHabit(id: string) {
   const db = await database(), tx = db.transaction(["habits", "checkins"], "readwrite"), done = complete(tx), store = tx.objectStore("habits"), old = await read<StoredHabit | undefined>(store.get(id));

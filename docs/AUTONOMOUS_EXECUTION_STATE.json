@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "goal_priority_and_horizon",
+  "current_feature": "habit_weekday_schedules",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -63,7 +63,8 @@
     "goal_milestones_managed_and_device",
     "monthly_category_spending_bars",
     "journal_mood_filter_managed_and_device",
-    "goal_priority_horizon_with_compatibility_fallback"
+    "goal_priority_horizon_with_compatibility_fallback",
+    "habit_weekday_schedules_with_compatibility_fallback"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -111,7 +112,8 @@
     "goal_milestones_first_100_no_reordering_or_progress_link",
     "finance_chart_category_only_no_multi_month_trend",
     "journal_mood_filter_no_calendar_tags_or_ai",
-    "goal_priority_horizon_no_task_links_or_ai_breakdown"
+    "goal_priority_horizon_no_task_links_or_ai_breakdown",
+    "habit_schedules_guidance_only_no_scheduled_streaks_or_reminders"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -126,10 +128,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "goal classification: focused compatibility, legacy edits, device upgrade and migration/RLS tests, typecheck and lint passed; live PostgREST/browser unverified",
-  "latest_commit_sha": "2da9e9a50a9d8c327519a39e12c62349a5bb017b",
-  "latest_confirmed_pushed_commit_sha": "2da9e9a50a9d8c327519a39e12c62349a5bb017b",
-  "checkpoint_note": "Last verified pushed SHA before goal classification commit; phases remain incomplete.",
+  "test_status": "habit schedules: focused weekday, legacy-update, compatibility and migration/RLS tests, typecheck and lint passed; live PostgREST/browser unverified",
+  "latest_commit_sha": "5782216bf4af60dc58130b8ffa97936a0da189ba",
+  "latest_confirmed_pushed_commit_sha": "5782216bf4af60dc58130b8ffa97936a0da189ba",
+  "checkpoint_note": "Last verified pushed SHA before habit schedule commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -160,12 +162,13 @@
     "database/030_subscription_estimate.sql: production application unverified",
     "database/031_goal_milestones.sql: production application unverified",
     "database/032_journal_mood_search.sql: production application unverified",
-    "database/033_goal_classification.sql: production application unverified"
+    "database/033_goal_classification.sql: production application unverified",
+    "database/034_habit_schedule.sql: production application unverified"
   ],
   "external_dependencies": [
     "Supabase Auth, PostgreSQL and Storage for managed mode",
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push goal classification, then continue remaining roadmap."
+  "next_executable_step": "Commit and push habit schedules, then continue remaining roadmap."
 }

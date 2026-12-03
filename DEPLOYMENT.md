@@ -61,3 +61,5 @@ Apply `database/031_goal_milestones.sql` after 024 for managed goal milestones. 
 Apply `database/032_journal_mood_search.sql` after 026 for managed journal mood filtering. Text search and ordinary browsing remain available without it. Production application is unverified.
 
 Apply `database/033_goal_classification.sql` after 024 for goal priority and time horizon. Until then, goal operations use a limited fallback with a setup notice; nonempty new fields cannot be saved. Production application and live schema-cache behavior are unverified.
+
+Apply `database/034_habit_schedule.sql` after 025 for managed habit weekday schedules. Before then, existing habit operations use a daily fallback and display a setup notice. Production application and live schema-cache behavior remain unverified.

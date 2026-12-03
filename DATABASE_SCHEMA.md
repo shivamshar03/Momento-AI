@@ -59,3 +59,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `032_journal_mood_search.sql` adds invoker-security paginated journal filtering by mood and optional text. It depends on 026 and is locally tested; production application is unverified.
 
 `033_goal_classification.sql` adds optional priority and time-horizon fields to goals with backward-compatible defaults and column update grants. It depends on 024, passed local tests and is unverified in production.
+
+`034_habit_schedule.sql` adds a nonempty weekday bitmask to habits, defaulting to all seven days. It depends on 025 and has local migration/RLS tests; production application is unverified.

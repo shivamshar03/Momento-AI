@@ -67,3 +67,5 @@ Goal milestones are independently completed records linked to a goal; they do no
 Journal mood filters combine with optional literal text search under owner RLS; device filtering runs locally and no AI provider is involved.
 
 Goal priority and time horizon are optional metadata. Older edits preserve omitted fields, and a narrow missing-column fallback keeps base goal operations available before migration 033.
+
+Habit schedules use a seven-bit weekday mask and serve as guidance; users can check in on any date. Existing streaks count consecutive calendar days, not scheduled occurrences. Older edits preserve omitted schedules.

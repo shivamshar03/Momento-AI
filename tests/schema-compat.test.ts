@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { missingConversationSearch, missingAiSourceColumn, missingAiMemorySearch, missingPeopleProfileColumns, missingPeopleAiConsentColumn, missingPeopleSourceColumn, missingGoalClassification, legacyPage } from "../src/lib/schema-compat";
+import { missingConversationSearch, missingAiSourceColumn, missingAiMemorySearch, missingPeopleProfileColumns, missingPeopleAiConsentColumn, missingPeopleSourceColumn, missingGoalClassification, missingHabitSchedule, legacyPage } from "../src/lib/schema-compat";
 
 test("migration compatibility only handles the specific missing objects", () => {
   assert.equal(missingConversationSearch({ code: "PGRST202", message: "Could not find public.memento_search_conversations in schema cache" }), true);
@@ -33,4 +33,11 @@ test("goal classification fallback recognizes only missing classification column
   assert.equal(missingGoalClassification({ code: "42703", message: "column goals.horizon does not exist" }), true);
   assert.equal(missingGoalClassification({ code: "42501", message: "permission denied for priority" }), false);
   assert.equal(missingGoalClassification({ code: "42703", message: "column goals.title does not exist" }), false);
+});
+
+test("habit schedule fallback recognizes only a missing schedule column", () => {
+  assert.equal(missingHabitSchedule({ code: "PGRST204", message: "Could not find the 'schedule_mask' column" }), true);
+  assert.equal(missingHabitSchedule({ code: "42703", message: "column habits.schedule_mask does not exist" }), true);
+  assert.equal(missingHabitSchedule({ code: "42501", message: "permission denied for schedule_mask" }), false);
+  assert.equal(missingHabitSchedule({ code: "42703", message: "column habits.title does not exist" }), false);
 });

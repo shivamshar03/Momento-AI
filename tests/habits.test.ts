@@ -1,14 +1,14 @@
 import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { habitInput } from "../src/lib/habits";
+import { habitInput, habitScheduled } from "../src/lib/habits";
 import { deviceSaveHabit, deviceHabits, deviceSetHabitCheckin, deviceRemoveHabit, deviceHabitStreak, deviceHabitHistory } from "../src/lib/client/device-habits";
 const input = { title: "Walk", notes: "", archived: false };
 test("habit validation rejects invalid and owner-controlled data", () => {
-  assert.equal(habitInput.safeParse(input).success, true); assert.equal(habitInput.safeParse({ ...input, title: " " }).success, false); assert.equal(habitInput.safeParse({ ...input, owner: crypto.randomUUID() }).success, false);
+  assert.equal(habitInput.safeParse(input).success, true); assert.equal(habitInput.safeParse({ ...input, schedule_mask: 0 }).success, false); assert.equal(Object.hasOwn(habitInput.parse(input), "schedule_mask"), false); assert.equal(habitInput.safeParse({ ...input, title: " " }).success, false); assert.equal(habitInput.safeParse({ ...input, owner: crypto.randomUUID() }).success, false);
 });
 test("device check-ins are date-specific, idempotent and cascade with habit", async () => {
-  const habit = await deviceSaveHabit(input); await deviceSetHabitCheckin(habit.id, "2026-12-04", true); await deviceSetHabitCheckin(habit.id, "2026-12-04", true);
+  const habit = await deviceSaveHabit({ ...input, schedule_mask: 2 }); await deviceSaveHabit(input, habit.id); assert.equal((await deviceHabits(0, "2026-12-04")).items[0].schedule_mask, 2); await deviceSetHabitCheckin(habit.id, "2026-12-04", true); await deviceSetHabitCheckin(habit.id, "2026-12-04", true);
   assert.equal((await deviceHabits(0, "2026-12-04")).items[0].checked, true); assert.equal((await deviceHabits(0, "2026-12-05")).items[0].checked, false);
   await deviceSaveHabit({ ...input, archived: true }, habit.id); await assert.rejects(deviceSetHabitCheckin(habit.id, "2026-12-05", true));
   await deviceSetHabitCheckin(habit.id, "2026-12-04", false); assert.equal((await deviceHabits(0, "2026-12-04")).items[0].checked, false);
@@ -35,4 +35,8 @@ test("history exposes only the selected date and 29 preceding calendar dates", a
   const history = habitHistory(["2024-02-29", "2024-01-31"], "2024-03-01"); assert.equal(history.length, 30);
   assert.deepEqual(history[1], { day: "2024-02-29", checked: true }); assert.equal(history.some((row) => row.day === "2024-01-31"), false);
   assert.deepEqual(habitHistory(["0001-01-01"], "0001-01-01"), [{ day: "0001-01-01", checked: true }]);
+});
+
+test("habit schedules use selected calendar weekdays without blocking other check-ins", () => {
+  assert.equal(habitScheduled(2, "2026-12-07"), true); assert.equal(habitScheduled(2, "2026-12-06"), false); assert.equal(habitScheduled(127, "2024-02-29"), true); assert.throws(() => habitScheduled(0, "2026-12-07"));
 });

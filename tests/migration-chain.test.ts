@@ -19,7 +19,7 @@ test("non-destructive migration chain preserves records and isolates two users",
     await db.exec(await readFile("database/001_workspace.sql", "utf8"));
     await db.query("insert into auth.users(id,email) values ($1,'alice@example.test'),($2,'bob@example.test')", [alice,bob]);
     await db.query("insert into public.memories(owner,title,kind,collection,content) values ($1,'Existing record','Note','Personal','Kept safe')", [alice]);
-    for (const file of ["003_accounts", "004_search", "005_assistant_history", "006_conversations", "007_ai_memories", "008_conversation_search", "009_conversation_ai_sources", "010_ai_memory_versions", "011_ai_memory_search", "012_people", "013_people_interactions", "014_people_profile", "015_people_ai_consent", "016_conversation_people_sources", "017_inventory_details", "018_inventory_location_history", "019_locations", "020_inventory_loans", "021_finance_transactions", "022_finance_monthly_summary", "023_subscriptions", "024_goals", "025_habits", "026_journal", "027_finance_category_summary", "028_finance_budgets", "029_journal_search", "030_subscription_estimate", "031_goal_milestones", "032_journal_mood_search", "033_goal_classification"])
+    for (const file of ["003_accounts", "004_search", "005_assistant_history", "006_conversations", "007_ai_memories", "008_conversation_search", "009_conversation_ai_sources", "010_ai_memory_versions", "011_ai_memory_search", "012_people", "013_people_interactions", "014_people_profile", "015_people_ai_consent", "016_conversation_people_sources", "017_inventory_details", "018_inventory_location_history", "019_locations", "020_inventory_loans", "021_finance_transactions", "022_finance_monthly_summary", "023_subscriptions", "024_goals", "025_habits", "026_journal", "027_finance_category_summary", "028_finance_budgets", "029_journal_search", "030_subscription_estimate", "031_goal_milestones", "032_journal_mood_search", "033_goal_classification", "034_habit_schedule"])
       await db.exec(await readFile(`database/${file}.sql`, "utf8"));
     await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({ sub: alice })]);
     await db.exec("set role authenticated");
@@ -75,6 +75,11 @@ test("non-destructive migration chain preserves records and isolates two users",
     await assert.rejects(db.query("insert into public.goals(owner,title,target) values ($1,'Forbidden',1)", [bob]));
     await assert.rejects(db.query("update public.goals set target=0 where id=$1", [goal.id]));
     const habit = (await db.query<{id: string}>("insert into public.habits(owner,title) values ($1,'Walk') returning id", [alice])).rows[0];
+    assert.equal((await db.query<{schedule_mask: number}>("select schedule_mask from public.habits where id=$1", [habit.id])).rows[0].schedule_mask, 127);
+    await db.query("update public.habits set schedule_mask=2 where id=$1", [habit.id]);
+    await db.query("update public.habits set title='Walk more' where id=$1", [habit.id]);
+    assert.equal((await db.query<{schedule_mask: number}>("select schedule_mask from public.habits where id=$1", [habit.id])).rows[0].schedule_mask, 2);
+    await assert.rejects(db.query("update public.habits set schedule_mask=0 where id=$1", [habit.id]));
     await db.query("insert into public.habit_checkins(owner,habit_id,day) values ($1,$2,'2026-12-04') on conflict (owner,habit_id,day) do nothing", [alice,habit.id]);
     await db.query("insert into public.habit_checkins(owner,habit_id,day) values ($1,$2,'2026-12-04') on conflict (owner,habit_id,day) do nothing", [alice,habit.id]);
     assert.equal((await db.query("select * from public.habit_checkins")).rows.length, 1);

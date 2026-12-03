@@ -25,3 +25,7 @@ export function missingPeopleSourceColumn(error: { code?: string; message?: stri
 export function missingGoalClassification(error: { code?: string; message?: string } | null | undefined) {
   return Boolean(error && ["PGRST204", "42703"].includes(error.code || "") && /\b(priority|horizon)\b/i.test(error.message || ""));
 }
+
+export function missingHabitSchedule(error: { code?: string; message?: string } | null | undefined) {
+  return Boolean(error && ["PGRST204", "42703"].includes(error.code || "") && /\bschedule_mask\b/i.test(error.message || ""));
+}

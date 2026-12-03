@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { calendarDate } from "./calendar-date";
-export const habitInput = z.object({ title: z.string().trim().min(1).max(150), notes: z.string().trim().max(2000), archived: z.boolean() }).strict();
+export const habitInput = z.object({ title: z.string().trim().min(1).max(150), notes: z.string().trim().max(2000), archived: z.boolean(), schedule_mask: z.number().int().min(1).max(127).optional() }).strict();
 export type HabitInput = z.infer<typeof habitInput>;
 export type Habit = HabitInput & { id: string; created: string; updated: string; checked: boolean };
 
@@ -29,4 +29,10 @@ export function habitHistory(days: string[], day: string) {
 }
 export function historyWindow(day: string) {
   const rows = habitHistory([], day); return { start: rows[rows.length - 1].day, end: day };
+}
+
+/** Bit 0 is Sunday and bit 6 is Saturday; the date remains a calendar date. */
+export function habitScheduled(mask: number, day: string) {
+  habitDay.parse(day); if (!Number.isInteger(mask) || mask < 1 || mask > 127) throw new Error("Invalid habit schedule.");
+  return Boolean(mask & (1 << new Date(`${day}T00:00:00.000Z`).getUTCDay()));
 }
