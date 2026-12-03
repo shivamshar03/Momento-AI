@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "item_lending_history",
+  "current_feature": "reviewed_lending_return_reminders",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -41,7 +41,8 @@
     "inventory_location_history_managed_and_device",
     "nested_location_directory_with_item_path_copy",
     "reviewed_one_time_warranty_expiry_reminder",
-    "item_lending_history_managed_and_device"
+    "item_lending_history_managed_and_device",
+    "reviewed_one_time_lending_return_reminder"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -68,7 +69,8 @@
     "inventory_location_directory_snapshot_paths_no_live_item_link_qr_or_ai_search",
     "inventory_history_last_50_no_ai_search",
     "warranty_reminders_one_time_manual_no_live_item_link",
-    "lending_per_item_latest_100_no_people_link_reminders_or_dashboard"
+    "lending_per_item_latest_100_no_people_link_reminders_or_dashboard",
+    "lending_return_reminder_one_time_no_live_loan_link"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -83,10 +85,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "lending: full typecheck, lint, 82 tests and production build passed; live Supabase/browser unverified",
-  "latest_commit_sha": "336cb669217e4bbcd0d7c33885074e8b5966ccff",
-  "latest_confirmed_pushed_commit_sha": "336cb669217e4bbcd0d7c33885074e8b5966ccff",
-  "checkpoint_note": "Last verified pushed SHA before lending history commit; phases remain incomplete.",
+  "test_status": "lending reminder: focused draft/date and IndexedDB tests, typecheck and lint passed; browser review and production delivery unverified",
+  "latest_commit_sha": "150617917430d2fa3d38e5b2d0cb661dae1d35e9",
+  "latest_confirmed_pushed_commit_sha": "150617917430d2fa3d38e5b2d0cb661dae1d35e9",
+  "checkpoint_note": "Last verified pushed SHA before lending return reminder commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: not applied to production",
@@ -111,5 +113,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push lending history; continue remaining Phase 2 features."
+  "next_executable_step": "Commit and push lending return reminders; continue remaining Phase 2 features."
 }

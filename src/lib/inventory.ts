@@ -20,11 +20,16 @@ export function parseRupees(value: string): number | null {
 export function formatRupees(paise: number | null) { return paise === null ? "" : `${Math.floor(paise / 100)}.${String(paise % 100).padStart(2, "0")}`; }
 export type InventoryLocationHistory = { id: string; old_location: string; new_location: string; changed_at: string };
 
+/** Local 9 AM on a date, only when it is still in the future. */
+export function futureDateAtNine(date: string | null, now = new Date()) {
+  if (!date || !z.iso.date().safeParse(date).success || !Number.isFinite(now.getTime())) return null;
+  const [year, month, day] = date.split("-").map(Number);
+  const due = new Date(0); due.setFullYear(year, month - 1, day); due.setHours(9, 0, 0, 0);
+  return Number.isFinite(due.getTime()) && due > now ? due : null;
+}
 /** Prepare a one-time expiry reminder; the user must review and save it. */
 export function warrantyReminder(item: Pick<Memory, "title" | "collection">, expiry: string | null, now = new Date()) {
-  if (!expiry || !z.iso.date().safeParse(expiry).success || !Number.isFinite(now.getTime()) || !item.title.trim()) return null;
-  const [year, month, day] = expiry.split("-").map(Number);
-  const due = new Date(0); due.setFullYear(year, month - 1, day); due.setHours(9, 0, 0, 0);
-  if (!Number.isFinite(due.getTime()) || due <= now) return null;
+  const due = futureDateAtNine(expiry, now);
+  if (!due || !item.title.trim()) return null;
   return { title: `Warranty expires: ${item.title.trim()}`.slice(0, 150), kind: "Reminder" as const, collection: item.collection, content: "One-time warranty expiry reminder. Review the date and time before saving.", url: "", due: due.toISOString(), done: false, pinned: false };
 }

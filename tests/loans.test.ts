@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { loanInput } from "../src/lib/loans";
+import { loanInput, loanReminder } from "../src/lib/loans";
 import { deviceLoans, deviceSaveLoan, deviceRemoveLoan, deviceInventory, deviceRemoveInventory } from "../src/lib/client/device";
 
 test("lending validation and device upgrade preserve item details and cascade records", async () => {
@@ -14,4 +14,11 @@ test("lending validation and device upgrade preserve item details and cascade re
   await assert.rejects(deviceSaveLoan(crypto.randomUUID(), input)); await assert.rejects(deviceRemoveLoan(crypto.randomUUID(), loan.id));
   assert.equal((await deviceSaveLoan(id, { ...input, returned: true }, loan.id)).returned, true);
   await deviceRemoveInventory(id); assert.equal((await deviceLoans(id)).length, 0);
+});
+
+test("outstanding lending reminders are reviewed drafts and reject past or returned loans", () => {
+  const item = { title: "Watch", collection: "Personal" as const }, loan = { direction: "lent" as const, person: "Asha", due_date: "2027-01-10", returned: false }, now = new Date(2026, 11, 1);
+  const draft = loanReminder(item, loan, now); assert.ok(draft); assert.equal(draft.title, "Follow up on Watch"); assert.equal(new Date(draft.due).getHours(), 9); assert.match(draft.content, /Asha/);
+  assert.equal(loanReminder(item, { ...loan, returned: true }, now), null); assert.equal(loanReminder(item, { ...loan, due_date: "2026-01-01" }, now), null);
+  assert.equal(loanReminder(item, { ...loan, direction: "borrowed" }, now)?.title, "Return Watch");
 });

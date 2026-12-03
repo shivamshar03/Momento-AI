@@ -37,7 +37,7 @@ export function InventoryDetails({ item, managed, writable, reviewReminder }: { 
   }
   return <section className="inventory-details"><h4>Item details</h4><p>These fields are separate from the item's notes and are not currently included in assistant search.</p>
     {status && <p role="status">{status}</p>}
-    {details && !editing && details.persisted && <><Button variant="outline" onClick={() => setShowLoans((value) => !value)}>{showLoans ? "Hide lending history" : "View lending history"}</Button>{showLoans && <InventoryLoans id={id} managed={managed} writable={writable} />}</>}
+    {details && !editing && details.persisted && <><Button variant="outline" onClick={() => setShowLoans((value) => !value)}>{showLoans ? "Hide lending history" : "View lending history"}</Button>{showLoans && <InventoryLoans item={item} managed={managed} writable={writable} reviewReminder={reviewReminder} />}</>}
     {details && (editing ? <form className="editor" onSubmit={submit}>
       <label>Current location<input name="location" maxLength={500} value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Home / room / drawer" /></label>
       <label>Copy a saved location path<select defaultValue="" onChange={(event) => { const selected = locationPaths(locations).find((row) => row.id === event.target.value); if (selected && selected.path.length <= 500) { setLocation(selected.path); setLocationStatus(""); } else if (selected) setLocationStatus("This path is longer than 500 characters. Enter a shorter location manually."); }}><option value="">Choose a location</option>{locationPaths(locations).map((row) => <option key={row.id} value={row.id}>{row.path}</option>)}</select></label>
