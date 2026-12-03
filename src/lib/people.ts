@@ -69,3 +69,8 @@ export function selectRelevantPeople<T extends { allow_ai: boolean; name: string
   const words = (question.toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu) || []).filter((word) => word.length >= 3 && !common.has(word));
   return approved.filter((person) => { const text = `${person.name} ${person.relationship} ${person.notes}`.toLocaleLowerCase(); return words.some((word) => text.includes(word)); }).slice(0, 5);
 }
+
+/** A local, non-generative summary; email and phone are intentionally omitted. */
+export function personRecallText(person: Pick<Person, "name" | "relationship" | "birthday" | "notes">) {
+  return [person.name, person.relationship && `Relationship: ${person.relationship}`, person.birthday && `Birthday: ${person.birthday}`, person.notes].filter(Boolean).join(" · ");
+}

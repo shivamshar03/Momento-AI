@@ -6,6 +6,8 @@ import {
   type Preferences,
 } from "../account";
 import { create } from "zustand";
+import { deviceApprovedPeople } from "./device-people";
+import { selectRelevantPeople, personRecallText } from "../people";
 import { deviceRecallAiMemories } from "./device-ai-memories";
 import { deviceList, deviceSave, deviceRemove, deviceFile } from "./device";
 import { type Input, type Memory, searchMemories } from "../memory";
@@ -172,12 +174,15 @@ export async function ask(
     });
   const sources = searchMemories(items, question).slice(0, 4);
   const aiMemories = useWorkspace.getState().preferences.aiMemoryEnabled ? await deviceRecallAiMemories(question) : [];
+  const people = useWorkspace.getState().preferences.peopleAiEnabled ? selectRelevantPeople(await deviceApprovedPeople(), question) : [];
   return {
-    answer: sources.length === 1 && !aiMemories.length ? sources[0].content || sources[0].title
-      : !sources.length && aiMemories.length === 1 ? aiMemories[0].content
-      : sources.length || aiMemories.length ? "Here are the closest matches in your workspace."
+    answer: sources.length === 1 && !aiMemories.length && !people.length ? sources[0].content || sources[0].title
+      : !sources.length && aiMemories.length === 1 && !people.length ? aiMemories[0].content
+      : !sources.length && !aiMemories.length && people.length === 1 ? personRecallText(people[0])
+      : sources.length || aiMemories.length || people.length ? "Here are the closest matches in your workspace."
       : "I couldn’t find that in your memories. Try a name, place, or phrase you saved.",
     sources,
     aiSources: aiMemories.map(({ id, title }) => ({ id, title })),
+    peopleSources: people.map(({ id, name }) => ({ id, name })),
   };
 }

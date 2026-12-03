@@ -39,3 +39,5 @@ People records can contain personal contact information. Managed records are own
 People interactions are private, owner-scoped records and are not sent to the person or included in AI retrieval. Deleting a person deletes associated interactions. In device mode, contacts and interactions are stored unencrypted in the same browser-profile database.
 
 New managed conversation turns can retain IDs of People records supplied to the provider; current names are resolved through owner-scoped RLS. Deleted contacts disappear from the reference list, but earlier generated answers can still contain their information and must be deleted separately if desired.
+
+Device People recall requires both the local preference and per-person approval. It uses local keyword search only, excludes the dedicated email and phone fields, and never sends contacts to a provider. Notes may still contain sensitive information. Existing conversation answers can retain previous contact details after deletion; delete those conversations separately if needed.

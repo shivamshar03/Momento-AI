@@ -23,8 +23,8 @@ export async function devicePeople(query: string, page: number) {
   return { items: matches.slice(page * 20, page * 20 + 20).map((person) => personRecord.parse(person)), nextPage: matches.length > (page + 1) * 20 ? page + 1 : null };
 }
 export async function deviceSavePerson(input: PersonInput, id?: string): Promise<Person> {
-  // Device contacts are not sent to a provider by this feature.
-  const value = personInput.parse({ ...input, allow_ai: false }), db = await database(), tx = db.transaction("people", "readwrite"), done = complete(tx), store = tx.objectStore("people");
+  // Device contact consent permits local search only; no provider is contacted.
+  const value = personInput.parse(input), db = await database(), tx = db.transaction("people", "readwrite"), done = complete(tx), store = tx.objectStore("people");
   const previous = id ? await read<Person | undefined>(store.get(id)) : undefined;
   if (id && !previous) { await done; throw new Error("Person not found."); }
   const now = new Date().toISOString(), person: Person = { ...value, id: id || crypto.randomUUID(), created: previous?.created || now, updated: now };
@@ -57,4 +57,15 @@ export async function deviceRemoveInteraction(personId: string, id: string) {
   const item = await read<Interaction | undefined>(store.get(id));
   if (!item || item.person_id !== personId) { await done; throw new Error("Interaction not found."); }
   store.delete(id); await done;
+}
+
+export async function deviceApprovedPeople(): Promise<Person[]> {
+  const db = await database(), people = await read<Person[]>(db.transaction("people").objectStore("people").getAll());
+  return people.map((person) => personRecord.parse(person)).filter((person) => person.allow_ai);
+}
+export async function devicePeopleNames(ids: string[]): Promise<{ id: string; name: string }[]> {
+  if (!ids.length) return [];
+  const db = await database(), people = await read<Person[]>(db.transaction("people").objectStore("people").getAll());
+  const wanted = new Set(ids);
+  return people.filter((person) => wanted.has(person.id)).map(({ id, name }) => ({ id, name }));
 }

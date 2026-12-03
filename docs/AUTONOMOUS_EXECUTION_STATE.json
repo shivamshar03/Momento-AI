@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "conversation_people_source_references",
+  "current_feature": "device_people_local_recall",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -35,7 +35,8 @@
     "people_occupation_interests_anniversary_fields",
     "reviewed_one_time_anniversary_reminder_draft",
     "managed_people_ai_recall_with_per_contact_consent",
-    "conversation_consented_people_source_references"
+    "conversation_consented_people_source_references",
+    "consented_device_people_keyword_recall"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -58,7 +59,7 @@
     "people_interactions_latest_100_no_attachments_or_ai_search",
     "follow_up_reminders_manual_one_time_no_contact_link",
     "anniversary_reminders_manual_one_time_no_recurrence",
-    "people_recall_keyword_only_no_device_support"
+    "people_recall_keyword_only_no_interaction_or_semantic_search"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -73,10 +74,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "People source references: focused migration, resolution, fallback and migration-chain tests, typecheck and lint passed; live PostgREST unverified",
-  "latest_commit_sha": "705f4edde3168ef3ac0728c7e48235ecf18544b4",
-  "latest_confirmed_pushed_commit_sha": "705f4edde3168ef3ac0728c7e48235ecf18544b4",
-  "checkpoint_note": "Last verified pushed SHA before pending People-source feature commit; Phase 1 and Phase 2 remain incomplete.",
+  "test_status": "device People recall: focused IndexedDB global/per-person consent, source and deletion tests, typecheck and lint passed",
+  "latest_commit_sha": "2e7239164ffb8afd9f68a15e1321863a42f67beb",
+  "latest_confirmed_pushed_commit_sha": "2e7239164ffb8afd9f68a15e1321863a42f67beb",
+  "checkpoint_note": "Last verified pushed SHA before pending device People recall feature commit; Phases 1 and 2 remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: not applied to production",
@@ -97,5 +98,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push People source references; continue Phase 2 inventory, lending, finance and other remaining features."
+  "next_executable_step": "Commit and push device People recall; continue Phase 2 inventory and remaining roadmap."
 }

@@ -1,8 +1,11 @@
 import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { useWorkspace, ask } from "../src/lib/client/workspace";
+import { defaults } from "../src/lib/account";
+import { deviceCreateConversation, deviceAddTurn, deviceConversationTurns, deviceDeleteConversation } from "../src/lib/client/device-conversations";
 import { personInput, personRecord, personProfileChanges, selectRelevantPeople, birthdayReminder, anniversaryReminder, followUpReminder, interactionInput } from "../src/lib/people";
-import { devicePeople, deviceSavePerson, deviceRemovePerson } from "../src/lib/client/device-people";
+import { devicePeople, deviceSavePerson, deviceRemovePerson, deviceApprovedPeople } from "../src/lib/client/device-people";
 
 const person = { name: "Asha", relationship: "Friend", email: "asha@example.test", phone: "12345", birthday: "1990-02-28", anniversary: null, occupation: "", interests: "", allow_ai: false, notes: "Enjoys hiking" };
 test("people inputs validate names, email and dates", () => {
@@ -77,4 +80,27 @@ test("person AI recall selects only individually approved relevant records", () 
   assert.deepEqual(selectRelevantPeople([approved], "Where is my passport?"), []);
   assert.deepEqual(personProfileChanges({ name: "Asha" }, personInput.parse(person)), {});
   assert.deepEqual(personProfileChanges({ allow_ai: false }, personInput.parse(person)), { allow_ai: false });
+});
+
+
+test("device People recall requires global and per-person approval and resolves sources", async () => {
+  const approved = await deviceSavePerson({ ...person, name: "Mira", allow_ai: true });
+  const hidden = await deviceSavePerson({ ...person, name: "Mira hidden", allow_ai: false });
+  useWorkspace.setState({ managed: false, items: [], preferences: { ...defaults, peopleAiEnabled: false } });
+  assert.equal((await ask("Mira")).peopleSources?.length, 0);
+  useWorkspace.setState({ preferences: { ...defaults, peopleAiEnabled: true } });
+  const answer = await ask("Mira");
+  assert.equal(answer.peopleSources?.length, 1);
+  assert.equal(answer.peopleSources?.[0].id, approved.id);
+  assert.doesNotMatch(answer.answer, /asha@example|12345/);
+  const conversation = await deviceCreateConversation("People");
+  const without = await deviceAddTurn(conversation.id, "Mira", [], [], []);
+  assert.equal(without.people_sources?.length, 0);
+  const turn = await deviceAddTurn(conversation.id, "Mira", [], [], await deviceApprovedPeople());
+  assert.deepEqual(turn.people_sources, [{ id: approved.id, name: "Mira" }]);
+  assert.deepEqual((await deviceConversationTurns(conversation.id))[1].people_sources, turn.people_sources);
+  await deviceRemovePerson(approved.id);
+  assert.deepEqual((await deviceConversationTurns(conversation.id))[1].people_sources, []);
+  await deviceRemovePerson(hidden.id);
+  await deviceDeleteConversation(conversation.id);
 });

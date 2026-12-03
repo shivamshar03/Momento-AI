@@ -55,9 +55,9 @@ export function PreferenceFields({
         <input type="number" name="snoozeMinutes" min={1} max={1440} required defaultValue={preferences.snoozeMinutes} />
         <small>Choose 1 to 1,440 minutes. Applies to new notifications and in-app snooze.</small>
       </label>
-      {showAiMemoryConsent && managed && <label className="check-option">
+      {showAiMemoryConsent && <label className="check-option">
         <input type="checkbox" name="peopleAiEnabled" defaultChecked={preferences.peopleAiEnabled} />
-        Allow individually approved people names, relationships, birthdays and notes to be sent to your AI provider when relevant. Email addresses and phone fields are excluded; notes may contain sensitive information.
+        {managed ? "Allow individually approved people names, relationships, birthdays and notes to be sent to your AI provider when relevant. Email and phone fields are excluded; notes may contain sensitive information." : "Allow the local assistant to search individually approved people. No contact information is sent to a provider."}
       </label>}
       {showAiMemoryConsent && managed && <label className="check-option">
         <input type="checkbox" name="aiMemoryAutoSuggest" defaultChecked={preferences.aiMemoryAutoSuggest} />
