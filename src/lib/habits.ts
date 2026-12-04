@@ -64,3 +64,5 @@ export function habitReminder(habit: Pick<Habit, "title" | "archived" | "schedul
   }
   return null;
 }
+/** Month boundaries are calendar dates, not instants in the user's time zone. */
+export { journalCalendar as habitCalendar } from "./journal";

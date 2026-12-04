@@ -1,3 +1,4 @@
+import { monthBounds } from "../finance";
 import { habitInput, habitDay, streakWindow, habitStreak, historyWindow, habitHistory, habitScheduledStreak, type Habit, type HabitInput } from "../habits";
 type StoredHabit = Omit<Habit, "checked">;
 type Checkin = { habit_id: string; day: string };
@@ -51,4 +52,11 @@ export async function deviceHabitScheduledStreak(id: string, day: string) {
   if (!habit) throw new Error("Habit not found.");
   const checks = await read<Checkin[]>(tx.objectStore("checkins").getAll(IDBKeyRange.bound([id, start], [id, end])));
   return habitScheduledStreak(checks.map((row) => row.day), day, habit.schedule_mask ?? 127);
+}
+
+export async function deviceHabitCalendar(id: string, month: string) {
+  const { start, end } = monthBounds(month), db = await database(), tx = db.transaction(["habits", "checkins"]), habit = await read<StoredHabit | undefined>(tx.objectStore("habits").get(id));
+  if (!habit) throw new Error("Habit not found.");
+  const checks = await read<Checkin[]>(tx.objectStore("checkins").getAll(IDBKeyRange.bound([id, start], [id, end], false, true)));
+  return checks.map((row) => row.day);
 }

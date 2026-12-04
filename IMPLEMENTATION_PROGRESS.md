@@ -355,3 +355,7 @@ An active habit can prepare a one-time reminder for its next scheduled weekday a
 ### Basic journal Markdown preview — Phase 2 increment
 
 Journal list and calendar views can optionally preview a limited Markdown subset: headings, unordered lists, bold, italics, inline code and fenced code. Plain text remains available, and unsupported syntax including links is shown as text. Raw HTML is never rendered; React escapes it. Stored entry content is unchanged and no external service is called. This is not full Markdown or a rich-text editor. No migration is required. Focused parsing and rendered-HTML safety tests, typecheck and lint passed; browser layout remains unverified.
+
+### Habit month calendar — Phase 2 increment
+
+A habit can display a month grid showing recorded check-ins and scheduled weekdays; selecting a date updates the main check-in date. The current schedule is applied retrospectively to the entire displayed month. Managed reads are owner scoped and device reads are local. If check-in data cannot be loaded, dates remain selectable but their check-in status is not presented as known. No new migration is required beyond 025 and 034. Focused leap-month, device, history and isolation tests, typecheck and lint passed; browser layout and live Supabase behavior remain unverified.

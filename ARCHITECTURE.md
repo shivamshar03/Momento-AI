@@ -83,3 +83,5 @@ A proposed next subscription renewal is calculated from the saved calendar date 
 The journal calendar selects a day and reads owner-scoped paginated entries or local device entries; its date grid can load owner-scoped per-day counts for the displayed month.
 
 Journal tags are separate owner-scoped records and can be used as exact, case-sensitive journal search filters. Entry deletion cascades tags in managed and device modes.
+
+Habit calendars read one month of owner-scoped check-ins or local device data and apply the current weekday schedule retrospectively. Calendar dates can be selected for the main check-in control.

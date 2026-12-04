@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { habitInput, habitScheduled, habitWindowProgress, habitReminder } from "../src/lib/habits";
-import { deviceSaveHabit, deviceHabits, deviceSetHabitCheckin, deviceRemoveHabit, deviceHabitStreak, deviceHabitHistory, deviceHabitScheduledStreak } from "../src/lib/client/device-habits";
+import { deviceSaveHabit, deviceHabits, deviceSetHabitCheckin, deviceRemoveHabit, deviceHabitStreak, deviceHabitHistory, deviceHabitScheduledStreak, deviceHabitCalendar } from "../src/lib/client/device-habits";
 const input = { title: "Walk", notes: "", archived: false };
 test("habit validation rejects invalid and owner-controlled data", () => {
   assert.equal(habitInput.safeParse(input).success, true); assert.equal(habitInput.safeParse({ ...input, schedule_mask: 0 }).success, false); assert.equal(Object.hasOwn(habitInput.parse(input), "schedule_mask"), false); assert.equal(habitInput.safeParse({ ...input, title: " " }).success, false); assert.equal(habitInput.safeParse({ ...input, owner: crypto.randomUUID() }).success, false);
@@ -48,7 +48,7 @@ test("scheduled streaks use the current weekdays through the selected date", asy
   const all = Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2026, 11, 31 - i)).toISOString().slice(0, 10));
   const bounded = habitScheduledStreak(all, "2026-12-31", 2); assert.equal(bounded.atLeast, true); assert.ok(bounded.count >= 52 && bounded.count <= 53);
   const habit = await deviceSaveHabit({ ...input, schedule_mask: 10 }); for (const day of days) await deviceSetHabitCheckin(habit.id, day, true);
-  assert.deepEqual(await deviceHabitScheduledStreak(habit.id, "2024-03-12"), { count: 3, atLeast: false }); await deviceRemoveHabit(habit.id);
+  assert.deepEqual(await deviceHabitScheduledStreak(habit.id, "2024-03-12"), { count: 3, atLeast: false }); assert.deepEqual(await deviceHabitCalendar(habit.id, "2024-03"), ["2024-03-04", "2024-03-06", "2024-03-11", "2024-03-12"]); assert.deepEqual(await deviceHabitCalendar(habit.id, "2024-02"), []); await deviceRemoveHabit(habit.id);
 });
 
 test("habit window progress counts only dates in the current schedule", () => {
@@ -62,4 +62,8 @@ test("habit reminder drafts use the next scheduled local 9 AM and require an act
   const first = habitReminder(weekly, mondayBefore); assert.ok(first); const due = new Date(first.due); assert.equal(due.getDate(), 7); assert.equal(due.getHours(), 9);
   const next = habitReminder(weekly, mondayAfter); assert.ok(next); assert.equal(new Date(next.due).getDate(), 14);
   assert.equal(habitReminder({ ...weekly, archived: true }, mondayBefore), null); assert.equal(habitReminder({ ...weekly, schedule_mask: 0 }, mondayBefore), null);
+});
+
+test("habit calendar supplies weekday grid and leap-month days", async () => {
+  const { habitCalendar } = await import("../src/lib/habits"); const calendar = habitCalendar("2024-02"); assert.equal(calendar.weekday, 4); assert.equal(calendar.days.length, 29); assert.equal(calendar.days.at(-1), "2024-02-29");
 });
