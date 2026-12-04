@@ -2,6 +2,7 @@
 import { nextReminderDraft } from "@/lib/reminder-draft";
 import { reminderIcalendar } from "@/lib/reminder-ical";
 import { FileTextCapture } from "./file-text-capture";
+import { VoiceCapture } from "./voice-capture";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import {
@@ -276,6 +277,8 @@ export function Editor({
 }
 export function QuickCapture({ collection, close, review, saved }: { collection: Collection; close: () => void; review: (draft: Input) => void; saved: () => void }) {
   const { managed, access } = useWorkspace();
+  const textRef = useRef("");
+  const [voiceListening, setVoiceListening] = useState(false);
   const [text, setText] = useState(""), [error, setError] = useState(""), [busy, setBusy] = useState(false), [records, setRecords] = useState<Input[] | null>(null), [ambiguous, setAmbiguous] = useState(false);
   function change(index: number, patch: Partial<Input>) { setRecords((current) => current && current.map((item, i) => i === index ? { ...item, ...patch } : item)); }
   async function extract() {
@@ -317,12 +320,13 @@ export function QuickCapture({ collection, close, review, saved }: { collection:
       </fieldset>)}
       {error && <p role="alert" className="error">{error}</p>}
       <footer><Button type="button" variant="outline" disabled={busy} onClick={close}>Close</Button><Button type="button" disabled={busy || ambiguous || !records.length} onClick={confirm}>{busy ? "Saving…" : `Save ${records.length} record${records.length === 1 ? "" : "s"}`}</Button></footer>
-    </div> : <form className="editor" onSubmit={(event) => { event.preventDefault(); try { review(prepareCapture(text, collection)); } catch (e) { setError(message(e)); } }}>
+    </div> : <form className="editor" onSubmit={(event) => { event.preventDefault(); if (busy || voiceListening) return; try { review(prepareCapture(text, collection)); } catch (e) { setError(message(e)); } }}>
       <p>Paste or type a note or link. Review and edit it before saving.</p>
-      <label>What would you like to remember?<textarea autoFocus required maxLength={24000} rows={6} value={text} onChange={(event) => setText(event.target.value)} /></label>
-      {managed && access.ai && <><p>AI preview sends this text to your configured AI provider. Do not submit sensitive information unless you intend to share it.</p><Button type="button" variant="outline" disabled={busy || !text.trim()} onClick={extract}>{busy ? "Preparing…" : "Prepare AI preview"}</Button></>}
+      <label>What would you like to remember?<textarea autoFocus required maxLength={24000} rows={6} value={text} onChange={(event) => { textRef.current = event.target.value; setText(event.target.value); }} /></label>
+      <VoiceCapture disabled={busy} onListeningChange={setVoiceListening} append={(transcript) => { const next = `${textRef.current}${textRef.current.trim() ? " " : ""}${transcript}`; if (next.length > 24000) { setError("Transcript was not added: capture text exceeds 24,000 characters."); return false; } setError(""); textRef.current = next; setText(next); return true; }} />
+      {managed && access.ai && <><p>AI preview sends this text to your configured AI provider. Do not submit sensitive information unless you intend to share it.</p><Button type="button" variant="outline" disabled={busy || voiceListening || !text.trim()} onClick={extract}>{busy ? "Preparing…" : "Prepare AI preview"}</Button></>}
       {error && <p role="alert" className="error">{error}</p>}
-      <footer><Button type="button" variant="outline" disabled={busy} onClick={close}>Cancel</Button><Button disabled={busy}>Review manual draft</Button></footer>
+      <footer><Button type="button" variant="outline" disabled={busy} onClick={close}>Cancel</Button><Button disabled={busy || voiceListening}>Review manual draft</Button></footer>
     </form>}
   </Dialog>;
 }

@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_to_5_increments_phase_1_incomplete",
-  "current_feature": "reviewed_plain_text_file_capture",
+  "current_feature": "optional_browser_voice_capture",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -95,7 +95,8 @@
     "journal_existing_file_links_managed_and_device",
     "pwa_public_offline_notice",
     "workspace_memory_creation_timeline",
-    "reviewed_plain_text_file_to_note_capture"
+    "reviewed_plain_text_file_to_note_capture",
+    "optional_browser_speech_to_quick_capture_draft"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -170,7 +171,8 @@
     "journal_files_existing_workspace_files_first_100_no_separate_encryption_device_stale_links",
     "offline_notice_only_no_cached_workspace_or_sync",
     "timeline_loaded_workspace_creation_only_no_versions_or_personal_modules",
-    "document_capture_txt_md_only_no_pdf_ocr_or_automatic_save"
+    "document_capture_txt_md_only_no_pdf_ocr_or_automatic_save",
+    "voice_capture_browser_speech_service_only_no_audio_storage_or_offline_guarantee"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -185,10 +187,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "Plain-text capture: typecheck, lint and focused validation/streaming tests passed; browser, storage CORS and live provider behavior unverified.",
-  "latest_commit_sha": "11f21268a2552fd9915339bc017456bea0c2a5e3",
-  "latest_confirmed_pushed_commit_sha": "11f21268a2552fd9915339bc017456bea0c2a5e3",
-  "checkpoint_note": "Last verified pushed SHA before plain-text file capture commit; phases remain incomplete.",
+  "test_status": "Voice capture: typecheck, lint and focused result/abort tests passed; real microphone, browser permission and speech provider unverified.",
+  "latest_commit_sha": "56120df3fafb45a871c950992ac3ffb15345a128",
+  "latest_confirmed_pushed_commit_sha": "56120df3fafb45a871c950992ac3ffb15345a128",
+  "checkpoint_note": "Last verified pushed SHA before browser voice capture commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -238,5 +240,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push plain-text capture, then continue remaining roadmap."
+  "next_executable_step": "Commit and push browser voice capture, then continue remaining roadmap."
 }

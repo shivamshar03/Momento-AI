@@ -109,3 +109,5 @@ Journal-linked files remain ordinary workspace File memories and do not gain sep
 The offline notice contains no private workspace data. Navigation responses and API traffic are never added to its cache.
 
 Plain-text capture does not send content to an AI provider. If the user saves the proposed note, it becomes an ordinary workspace memory subject to normal search and AI retrieval settings. Managed extraction downloads the original File through a short-lived signed storage URL.
+
+Browser voice capture is opt-in per session. The browser may send microphone audio to its speech service even in device mode; the app does not store audio. A user can separately choose AI preview, which sends the resulting text to the configured AI provider.
