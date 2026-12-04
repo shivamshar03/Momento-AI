@@ -99,3 +99,5 @@ Goal–habit links are references, independent of progress and check-ins. Manage
 Goal linked-habit pagination is available in managed and device modes; the unpaged managed API remains available for compatibility.
 
 A reminder can produce a reviewed, separate next-day or next-week draft based on its current due time in the device time zone. This is not automatic recurrence.
+
+The reminder calendar groups currently loaded reminder due times by device-local date and reuses existing reminder actions; it does not query external calendars.

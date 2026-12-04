@@ -403,3 +403,7 @@ Linked habits can be browsed in pages of 25 in managed and device modes; the exi
 ### Reviewed next-day and next-week reminder drafts — Phase 3 increment
 
 A reminder’s details can prepare a separate one-time reminder one day or one week after its current due time. The user must review and save the draft. The current due time includes any snooze; the draft can be in the past if the source reminder is old. The device time zone is used for calendar arithmetic; if a local time does not exist during a daylight-saving transition, JavaScript shifts it forward. This does not create automatic recurrence, link occurrences, change notification actions or alter the original reminder. No migration is required. Focused time-zone and daylight-saving tests, typecheck and lint passed; interactive browser and production notification behavior remain unverified.
+
+### Reminder month calendar — Phase 3 increment
+
+The Reminders view can show a selectable month grid and the reminders due on a selected day, using the device time zone. Counts include completed reminders and use the reminders currently loaded in the workspace; the list filters remain independent. Existing reminder actions are reused. This is a reminder-only view, not calendar-provider integration, automatic recurrence or a combined timeline. No migration is required. Focused local-date, boundary, completed-reminder and invalid-input tests, typecheck and lint passed; interactive browser and production behavior remain unverified.

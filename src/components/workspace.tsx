@@ -52,6 +52,7 @@ import { Subscriptions } from "./subscriptions";
 import { Goals } from "./goals";
 import { Habits } from "./habits";
 import { Journal } from "./journal";
+import { ReminderCalendar } from "./reminder-calendar";
 import type { TransactionInput } from "@/lib/finance";
 import type { AiMemoryInput } from "@/lib/ai-memory";
 import { Button } from "./ui/button";
@@ -124,6 +125,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
     [toast, setToast] = useState(""),
     [loadError, setLoadError] = useState(""),
     [requestId, setRequestId] = useState("");
+  const [showReminderCalendar, setShowReminderCalendar] = useState(false);
   const [filter, setFilter] = useState("All"),
     [question, setQuestion] = useState(""),
     [prompt, setPrompt] = useState(""),
@@ -501,6 +503,8 @@ export default function Workspace({ managed }: { managed: boolean }) {
             />
           ) : view === "Reminders" ? (
             <section className="list-panel full-list">
+              <Button variant="outline" onClick={() => setShowReminderCalendar((showing) => !showing)}>{showReminderCalendar ? "Hide calendar" : "Show calendar"}</Button>
+              {showReminderCalendar && <ReminderCalendar items={items} open={show} toggle={toggle} />}
               <div className="filter-bar">
                 {["All", "Upcoming", "Due now", "Completed"].map((f) => (
                   <button
