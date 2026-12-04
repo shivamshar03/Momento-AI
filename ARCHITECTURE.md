@@ -109,3 +109,5 @@ The lending overview reads owner-scoped or local records for overdue and upcomin
 A reminder can be exported locally as a standalone iCalendar event snapshot; this is not a calendar sync integration.
 
 Journal entries can reference existing File memories without copying them. Managed links cascade on parent deletion; device journal and workspace use separate IndexedDB databases, so a deleted file can leave a removable stale link.
+
+The service worker caches only a public offline notice and uses it for failed same-origin navigations; workspace and API responses are not cached by this feature.

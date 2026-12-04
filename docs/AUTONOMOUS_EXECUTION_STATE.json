@@ -1,6 +1,6 @@
 {
-  "current_phase": "phase_2_and_phase_3_increments_phase_1_incomplete",
-  "current_feature": "journal_file_links",
+  "current_phase": "phase_2_phase_3_and_phase_5_increments_phase_1_incomplete",
+  "current_feature": "public_pwa_offline_notice",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -92,7 +92,8 @@
     "overview_upcoming_item_warranties",
     "overview_due_lending_records",
     "reminder_standalone_icalendar_export",
-    "journal_existing_file_links_managed_and_device"
+    "journal_existing_file_links_managed_and_device",
+    "pwa_public_offline_notice"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -164,7 +165,8 @@
     "warranty_overview_next_30_days_manual_dates_no_automatic_notifications",
     "lending_overview_dated_outstanding_only_no_automatic_notifications",
     "calendar_export_single_snapshot_no_alarm_recurrence_or_sync",
-    "journal_files_existing_workspace_files_first_100_no_separate_encryption_device_stale_links"
+    "journal_files_existing_workspace_files_first_100_no_separate_encryption_device_stale_links",
+    "offline_notice_only_no_cached_workspace_or_sync"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -179,10 +181,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "Journal File links: typecheck, lint and focused upgrade/cascade and cross-user isolation tests passed; live Supabase and browser behavior unverified.",
-  "latest_commit_sha": "b8c6f8e6b0d0474184010c930fc46abfad894803",
-  "latest_confirmed_pushed_commit_sha": "b8c6f8e6b0d0474184010c930fc46abfad894803",
-  "checkpoint_note": "Last verified pushed SHA before journal File links commit; phases remain incomplete.",
+  "test_status": "Offline notice: typecheck, lint, focused worker and notification-action tests passed; browser lifecycle/offline behavior unverified.",
+  "latest_commit_sha": "45be9b19359555ba795417c4e8dc713be733712e",
+  "latest_confirmed_pushed_commit_sha": "45be9b19359555ba795417c4e8dc713be733712e",
+  "checkpoint_note": "Last verified pushed SHA before offline notice commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -232,5 +234,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push journal File links, then continue remaining roadmap."
+  "next_executable_step": "Commit and push offline notice, then continue remaining roadmap."
 }

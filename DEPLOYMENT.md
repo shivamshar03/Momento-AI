@@ -85,3 +85,5 @@ Apply `database/043_upcoming_warranties.sql` after 017 for the managed warranty 
 Apply `database/044_due_loans.sql` after 020 for the managed lending overview. Existing lending records remain available without it. Production application remains unverified.
 
 Apply `database/045_journal_files.sql` after 017 and 037 for managed journal file links. Existing journal operations remain available without it. Device journal storage upgrades to IndexedDB version 3; close other tabs if blocked. Production application remains unverified.
+
+The offline notice requires an online service-worker installation and activation. An updated worker may wait for older controlled tabs to close. It is not an offline workspace or synchronization mechanism.

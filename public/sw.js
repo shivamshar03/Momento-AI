@@ -1,3 +1,19 @@
+// Cache only a public offline notice, never workspace pages or API responses.
+const offlineCache = "memento-offline-v1";
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(offlineCache).then((cache) => cache.add("/offline.html")));
+});
+self.addEventListener("activate", (event) => {
+  event.waitUntil(caches.keys().then((names) => Promise.all(names.filter((name) => name.startsWith("memento-offline-") && name !== offlineCache).map((name) => caches.delete(name)))));
+});
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  if (request.method !== "GET" || request.mode !== "navigate" || new URL(request.url).origin !== self.location.origin) return;
+  event.respondWith((async () => {
+    try { return await fetch(request); }
+    catch { return (await caches.open(offlineCache)).match("/offline.html").then((response) => response || Response.error()); }
+  })());
+});
 self.addEventListener("push", (event) => {
   let payload = {};
   try { payload = event.data?.json() || {}; } catch { /* Fall back to a generic notification. */ }
