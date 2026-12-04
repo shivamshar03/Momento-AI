@@ -391,3 +391,7 @@ After goal history, typecheck, lint, all 126 tests and the production build pass
 ### Goal–habit links — Phase 2 increment
 
 Goals can reference habits in managed and device modes. Links do not change goal progress or habit check-ins, and unlinking or deleting a goal does not delete its habits. The view displays up to 100 links and offers the 25 most recently updated habits for selection. Managed composite owner foreign keys remove links when a goal or habit is deleted. Device goals and habits use separate IndexedDB databases, so deleting a habit can leave a stale link that can be removed; links are removed atomically when a device goal is deleted. Device goal storage upgrades to version 4. `042_goal_habits.sql` depends on 025 and 031 and is unverified in production. Focused device-upgrade/cascade, migration and cross-user isolation tests, typecheck and lint passed; live Supabase and browser behavior remain unverified.
+
+### Goal habit picker pagination — Phase 2 increment
+
+The goal habit picker now browses existing habits in 25-record pages instead of limiting selection to the first page. The linked-habit display remains limited to 100 links, so a link beyond that display can still produce an already-linked response if selected again. Existing managed and device habit pagination is reused; no migration is needed. Focused multi-page device linking and habit tests, typecheck and lint passed; browser and live Supabase interaction remain unverified.
