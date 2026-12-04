@@ -89,3 +89,5 @@ Journal tag filters are owner scoped and sent in request bodies; they are not tr
 Journal Markdown preview renders user input as React text rather than raw HTML; links are not activated. It does not send content to a provider.
 
 Receipt links reference existing owner-visible File memories and do not transmit file contents to AI. Managed policies and composite owner foreign keys prevent cross-user linking. Device receipt links and files are unencrypted browser-profile data.
+
+Finance CSV export is generated locally from the visible page and includes notes. Formula-like cell values are prefixed with an apostrophe to reduce spreadsheet formula execution risk; exported files are not encrypted by the app.

@@ -373,3 +373,7 @@ After receipt links, typecheck, lint, all 121 tests and the production build pas
 ### Finance transaction date filters — Phase 2 increment
 
 The transaction list can be filtered by an inclusive start and/or end calendar date alongside type and currency. Filters apply before pagination in managed and device modes; summaries, trends and budgets continue to use all transactions. Dates are validated, reversed ranges are rejected, and clearing the fields restores the unfiltered date range. No migration is required. Focused calendar, combined-filter and device-pagination tests, typecheck and lint passed; live Supabase and interactive browser behavior remain unverified.
+
+### Finance visible-page CSV export — Phase 2 increment
+
+Users can download the currently displayed transaction page as UTF-8 CSV, including notes. Filters and pagination determine the exported rows; the export does not fetch remaining pages or send data to a service. CSV fields are quoted and formula-like values are prefixed with an apostrophe for spreadsheet safety, which changes those exported cell values. No migration is required. Focused CSV escaping/formula and finance tests, typecheck and lint passed; browser download and spreadsheet-specific behavior remain unverified.
