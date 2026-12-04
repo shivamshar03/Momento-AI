@@ -16,3 +16,6 @@ export function journalCalendarCounts(entries: JournalEntry[], month: string): J
   for (const entry of entries) if (entry.entry_date >= start && entry.entry_date < end) counts.set(entry.entry_date, (counts.get(entry.entry_date) || 0) + 1);
   return Array.from(counts.entries()).map(([day, entry_count]) => ({ day, entry_count })).sort((a, b) => a.day.localeCompare(b.day));
 }
+export const journalTag = z.string().trim().min(1).max(40);
+export const journalTagInput = z.object({ label: journalTag }).strict();
+export type JournalTag = { entry_id: string; label: string; created: string };

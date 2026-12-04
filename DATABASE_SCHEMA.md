@@ -65,3 +65,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `035_finance_trend.sql` adds an invoker-security six-month expense trend grouped by month and currency. It depends on 021, passed local isolation tests, and is unverified in production.
 
 `036_journal_calendar_counts.sql` adds an owner-RLS invoker function for per-day journal entry counts within one month. It depends on 026, passed local isolation tests and is unverified in production.
+
+`037_journal_tags.sql` adds owner-scoped case-sensitive tags with a composite entry/owner foreign key and cascade deletion. It depends on 026, passed local tests and is unverified in production.

@@ -81,3 +81,5 @@ Habit schedules use the existing owner-scoped habit policies and are not sent to
 Expense trends aggregate only owner-visible transactions and are not sent to an AI provider.
 
 Journal calendar counts are owner scoped. The calendar does not send entries to AI.
+
+Journal tags may contain sensitive information. Managed tags are owner scoped; device tags are unencrypted browser-profile data. They are not sent to AI.

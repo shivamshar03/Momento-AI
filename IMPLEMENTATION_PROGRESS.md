@@ -335,3 +335,7 @@ The journal calendar shows the number of entries on each day of the selected mon
 ### Habit scheduled progress bar — Phase 2 increment
 
 The 30-day habit history now shows a progress bar for the proportion of dates scheduled under the current weekday mask that have check-ins. Unscheduled-day check-ins are excluded. The current schedule is applied to the entire window, including dates before habit creation, so this is a historical approximation rather than a record of past schedules. No migration is required beyond 034. Focused schedule/count tests, typecheck and lint passed; browser layout remains unverified.
+
+### Journal tags — Phase 2 increment
+
+Journal entries can have case-sensitive tags added or removed individually in managed and device modes. The first 20 tags are shown and the UI prevents adding more when that limit is reached. Tags are separate from entry text and are not yet included in journal search or calendar filters. Deleting an entry removes its tags; the delete confirmation states this. Managed tags use owner RLS and a composite entry/owner foreign key. Device journal storage upgrades to IndexedDB version 2 without replacing entries and deletes tags in the same transaction as their entry. `037_journal_tags.sql` depends on 026 and is unverified in production. Focused validation, device-upgrade/cascade, two-user isolation and read-only tests, typecheck and lint passed; live Supabase and browser behavior remain unverified.
