@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "roadmap_checkpoint_reconciliation",
+  "current_feature": "reviewed_habit_reminders",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -74,7 +74,8 @@
     "journal_calendar_owner_scoped_entry_counts",
     "habit_history_scheduled_progress_bar",
     "journal_tags_managed_and_device",
-    "journal_exact_tag_filter_managed_and_device"
+    "journal_exact_tag_filter_managed_and_device",
+    "reviewed_one_time_scheduled_habit_reminder"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -133,7 +134,8 @@
     "journal_calendar_counts_unfiltered_by_mood_or_search",
     "habit_progress_bar_uses_current_schedule_retroactively",
     "journal_tags_first_20_case_sensitive",
-    "journal_tag_filter_exact_case_sensitive_no_calendar_integration"
+    "journal_tag_filter_exact_case_sensitive_no_calendar_integration",
+    "habit_reminder_manual_one_time_unlinked"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -148,10 +150,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "full typecheck, lint, 116 tests and production build passed; browser prefill tested locally; live Supabase and providers remain unverified",
-  "latest_commit_sha": "32f8dc25d743914e78bbe15c1b15ba5a8549815f",
-  "latest_confirmed_pushed_commit_sha": "32f8dc25d743914e78bbe15c1b15ba5a8549815f",
-  "checkpoint_note": "Last verified pushed feature SHA before checkpoint documentation commit; phases remain incomplete.",
+  "test_status": "habit reminder: focused schedule/time and device tests, typecheck and lint passed; browser review and production delivery unverified",
+  "latest_commit_sha": "7eba185e0f197ac736d0dfadc143647e4922b8e1",
+  "latest_confirmed_pushed_commit_sha": "7eba185e0f197ac736d0dfadc143647e4922b8e1",
+  "checkpoint_note": "Last verified pushed SHA before habit reminder commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -194,5 +196,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Continue remaining Phase 2 workflows, unfinished Phase 1 and Phases 3\u20135; verify migrations in an isolated configured project."
+  "next_executable_step": "Commit and push habit reminders, then continue remaining roadmap."
 }

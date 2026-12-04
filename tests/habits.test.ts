@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { habitInput, habitScheduled, habitWindowProgress } from "../src/lib/habits";
+import { habitInput, habitScheduled, habitWindowProgress, habitReminder } from "../src/lib/habits";
 import { deviceSaveHabit, deviceHabits, deviceSetHabitCheckin, deviceRemoveHabit, deviceHabitStreak, deviceHabitHistory, deviceHabitScheduledStreak } from "../src/lib/client/device-habits";
 const input = { title: "Walk", notes: "", archived: false };
 test("habit validation rejects invalid and owner-controlled data", () => {
@@ -55,4 +55,11 @@ test("habit window progress counts only dates in the current schedule", () => {
   const rows = [{ day: "2024-03-04", checked: true }, { day: "2024-03-05", checked: true }, { day: "2024-03-06", checked: false }];
   assert.deepEqual(habitWindowProgress(rows, 10), { scheduled: 2, completed: 1, percent: 50 });
   assert.deepEqual(habitWindowProgress(rows, 1), { scheduled: 0, completed: 0, percent: 0 });
+});
+
+test("habit reminder drafts use the next scheduled local 9 AM and require an active habit", () => {
+  const mondayBefore = new Date(2026, 11, 7, 8, 0), mondayAfter = new Date(2026, 11, 7, 10, 0), weekly = { ...input, schedule_mask: 2 };
+  const first = habitReminder(weekly, mondayBefore); assert.ok(first); const due = new Date(first.due); assert.equal(due.getDate(), 7); assert.equal(due.getHours(), 9);
+  const next = habitReminder(weekly, mondayAfter); assert.ok(next); assert.equal(new Date(next.due).getDate(), 14);
+  assert.equal(habitReminder({ ...weekly, archived: true }, mondayBefore), null); assert.equal(habitReminder({ ...weekly, schedule_mask: 0 }, mondayBefore), null);
 });

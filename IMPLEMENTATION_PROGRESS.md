@@ -347,3 +347,7 @@ Journal search can filter by an exact, case-sensitive tag, alone or alongside ti
 ### Regression and checkpoint reconciliation
 
 After the journal tag-filter milestone, the full typecheck, lint, 116-test suite and production build passed. The checkpoint's partial-feature descriptions were reconciled with later milestones; no phase is marked complete. Production migration status, live Supabase/PostgREST, external AI providers and most browser flows remain unverified.
+
+### Reviewed habit reminders — Phase 2 increment
+
+An active habit can prepare a one-time reminder for its next scheduled weekday at 9:00 AM in the device time zone. The user must review and explicitly save it. The saved reminder is independent of the habit and does not repeat, update or disappear when the habit changes. If migration 034 is missing, the daily fallback is used. No additional migration is required. Focused schedule/time and device tests, typecheck and lint passed; browser review and production notification delivery remain unverified.

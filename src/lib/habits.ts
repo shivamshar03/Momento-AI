@@ -53,3 +53,14 @@ export function habitWindowProgress(rows: { day: string; checked: boolean }[], m
   for (const row of rows) if (habitScheduled(mask, row.day)) { scheduled++; if (row.checked) completed++; }
   return { scheduled, completed, percent: scheduled ? Math.floor(completed * 100 / scheduled) : 0 };
 }
+/** Prepare the next scheduled local 9 AM reminder for explicit review. */
+export function habitReminder(habit: Pick<Habit, "title" | "archived" | "schedule_mask">, now = new Date()) {
+  const mask = habit.schedule_mask ?? 127;
+  if (habit.archived || !habit.title.trim() || !Number.isFinite(now.getTime()) || !Number.isInteger(mask) || mask < 1 || mask > 127) return null;
+  const due = new Date(now); due.setHours(9, 0, 0, 0);
+  for (let i = 0; i <= 7; i++) {
+    if (due > now && (mask & (1 << due.getDay()))) return { title: `Habit: ${habit.title.trim()}`.slice(0, 150), kind: "Reminder" as const, collection: "Personal" as const, content: "One-time habit reminder. Review the date and time before saving.", url: "", due: due.toISOString(), done: false, pinned: false };
+    due.setDate(due.getDate() + 1); due.setHours(9, 0, 0, 0);
+  }
+  return null;
+}
