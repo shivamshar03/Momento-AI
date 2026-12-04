@@ -97,3 +97,5 @@ Goal history records creation and changes to target, progress, unit or completio
 Goal–habit links are references, independent of progress and check-ins. Managed links cascade when either parent is deleted. Device goals and habits are in separate IndexedDB databases, so a deleted habit can leave a removable stale goal link.
 
 Goal linked-habit pagination is available in managed and device modes; the unpaged managed API remains available for compatibility.
+
+A reminder can produce a reviewed, separate next-day or next-week draft based on its current due time in the device time zone. This is not automatic recurrence.

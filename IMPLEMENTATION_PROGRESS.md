@@ -399,3 +399,7 @@ The goal habit picker now browses existing habits in 25-record pages instead of 
 ### Goal linked-habit pagination — Phase 2 increment
 
 Linked habits can be browsed in pages of 25 in managed and device modes; the existing unpaged API continues to return up to 100 for compatibility. Newly linked habits return the view to the first page. A habit linked on another page can still appear in the picker and returns an already-linked response if selected. Device pagination is computed locally and does not provide a stable snapshot during concurrent changes. No migration is needed. Focused tests cover more than 100 device links, legacy behavior, cascade and migration isolation; typecheck and lint passed. Live Supabase and browser interaction remain unverified.
+
+### Reviewed next-day and next-week reminder drafts — Phase 3 increment
+
+A reminder’s details can prepare a separate one-time reminder one day or one week after its current due time. The user must review and save the draft. The current due time includes any snooze; the draft can be in the past if the source reminder is old. The device time zone is used for calendar arithmetic; if a local time does not exist during a daylight-saving transition, JavaScript shifts it forward. This does not create automatic recurrence, link occurrences, change notification actions or alter the original reminder. No migration is required. Focused time-zone and daylight-saving tests, typecheck and lint passed; interactive browser and production notification behavior remain unverified.

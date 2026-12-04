@@ -1,4 +1,5 @@
 "use client";
+import { nextReminderDraft } from "@/lib/reminder-draft";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import {
@@ -389,6 +390,7 @@ export function Detail({
           </Button>
         )}
         {item.kind === "Item" && <InventoryDetails item={item} managed={managed} writable={access.writable} reviewReminder={reviewReminder} />}
+        {item.kind === "Reminder" && item.due && access.writable && <section><p>Prepare a separate one-time reminder from this reminder’s current due time, using your device time zone. Snoozing changes that time. Review and save the draft; it will not repeat automatically.</p><Button variant="outline" onClick={() => { const draft = nextReminderDraft(item, 1); if (draft) reviewReminder(draft); else setError("Could not prepare the next reminder."); }}>Prepare for next day</Button><Button variant="outline" onClick={() => { const draft = nextReminderDraft(item, 7); if (draft) reviewReminder(draft); else setError("Could not prepare the next reminder."); }}>Prepare for next week</Button></section>}
         <small>
           Saved{" "}
           {new Date(item.created).toLocaleDateString("en-US", {
