@@ -3,6 +3,7 @@ import { calendarDate } from "./calendar-date";
 export const currencies = ["INR", "USD", "EUR", "GBP"] as const;
 export const transactionFilters = z.object({ kind: z.enum(["income", "expense"]).optional(), currency: z.enum(currencies).optional(), from: calendarDate.optional(), to: calendarDate.optional() }).strict().refine((value) => !value.from || !value.to || value.from <= value.to, { message: "Start date must be on or before end date.", path: ["to"] });
 export type TransactionFilters = z.infer<typeof transactionFilters>;
+export const transactionQuery = z.string().trim().max(120);
 export const transactionInput = z.object({
   kind: z.enum(["income", "expense"]), description: z.string().trim().min(1).max(150),
   amount_minor: z.number().int().min(1).max(999999999999), currency: z.enum(currencies),

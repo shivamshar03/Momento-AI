@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { deviceList } from "./device";
-import { transactionInput, summarizeTransactions, summarizeCategories, expenseTrend, budgetInput, monthBounds, transactionFilters, type TransactionFilters, type FinanceBudget, type FinanceTransaction, type TransactionInput } from "../finance";
+import { transactionInput, summarizeTransactions, summarizeCategories, expenseTrend, budgetInput, monthBounds, transactionFilters, transactionQuery, type TransactionFilters, type FinanceBudget, type FinanceTransaction, type TransactionInput } from "../finance";
 let connection: Promise<IDBDatabase> | undefined;
 function database() {
   if (!connection) connection = new Promise((resolve, reject) => {
@@ -13,8 +13,8 @@ function database() {
 }
 function read<T>(request: IDBRequest<T>) { return new Promise<T>((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); }); }
 function complete(tx: IDBTransaction) { return new Promise<void>((resolve, reject) => { tx.oncomplete = () => resolve(); tx.onabort = () => reject(tx.error ?? new Error("Finance storage failed.")); }); }
-export async function deviceTransactions(page: number, filters: TransactionFilters = {}) {
-  const value = transactionFilters.parse(filters), db = await database(), all = await read<FinanceTransaction[]>(db.transaction("transactions").objectStore("transactions").getAll()), rows = all.filter((row) => (!value.kind || row.kind === value.kind) && (!value.currency || row.currency === value.currency) && (!value.from || row.transaction_date >= value.from) && (!value.to || row.transaction_date <= value.to));
+export async function deviceTransactions(page: number, filters: TransactionFilters = {}, query = "") {
+  const value = transactionFilters.parse(filters), term = transactionQuery.parse(query).toLowerCase(), db = await database(), all = await read<FinanceTransaction[]>(db.transaction("transactions").objectStore("transactions").getAll()), rows = all.filter((row) => (!value.kind || row.kind === value.kind) && (!value.currency || row.currency === value.currency) && (!value.from || row.transaction_date >= value.from) && (!value.to || row.transaction_date <= value.to) && (!term || [row.description, row.category, row.notes].some((field) => field.toLowerCase().includes(term))));
   rows.sort((a, b) => b.transaction_date.localeCompare(a.transaction_date) || b.id.localeCompare(a.id));
   return { items: rows.slice(page * 25, page * 25 + 25), nextPage: rows.length > (page + 1) * 25 ? page + 1 : null };
 }

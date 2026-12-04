@@ -73,3 +73,5 @@ Apply `database/037_journal_tags.sql` after 026 for managed journal tags. Device
 Apply `database/038_journal_tag_search.sql` after 026 and 037 for managed tag filtering. Existing journal browsing and other search paths remain available without it. Production application is unverified.
 
 Apply `database/039_finance_receipts.sql` after 017 and 021 for managed receipt links. Other finance features remain available without it. Device finance storage upgrades to IndexedDB version 3; close other tabs if an upgrade is blocked. Production application remains unverified.
+
+Apply `database/040_finance_search.sql` after 021 for managed transaction text search. Existing browsing and filters remain available without it. Production application remains unverified.

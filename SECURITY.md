@@ -91,3 +91,5 @@ Journal Markdown preview renders user input as React text rather than raw HTML; 
 Receipt links reference existing owner-visible File memories and do not transmit file contents to AI. Managed policies and composite owner foreign keys prevent cross-user linking. Device receipt links and files are unencrypted browser-profile data.
 
 Finance CSV export is generated locally from the visible page and includes notes. Formula-like cell values are prefixed with an apostrophe to reduce spreadsheet formula execution risk; exported files are not encrypted by the app.
+
+Managed finance search text is sent in request bodies and subject to owner RLS; this feature does not transmit transactions or queries to AI.

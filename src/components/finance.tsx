@@ -2,7 +2,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { json } from "@/lib/client/workspace";
 import { deviceTransactions, deviceSaveTransaction, deviceRemoveTransaction } from "@/lib/client/device-finance";
-import { transactionInput, transactionFilters, parseAmount, formatAmount, currencies, type FinanceTransaction, type TransactionFilters, type TransactionInput } from "@/lib/finance";
+import { transactionInput, transactionFilters, transactionQuery, parseAmount, formatAmount, currencies, type FinanceTransaction, type TransactionFilters, type TransactionInput } from "@/lib/finance";
 import { message } from "./dialogs";
 import { Button } from "./ui/button";
 import { FinanceMonthlySummary } from "./finance-summary";
@@ -11,6 +11,7 @@ import { transactionCsv } from "@/lib/finance-export";
 function today() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
 export function Finance({ managed, writable, initialDraft }: { managed: boolean; writable: boolean; initialDraft?: TransactionInput }) {
   const [receiptId, setReceiptId] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
   const [dates, setDates] = useState<{ from?: string; to?: string }>({});
   const [draft, setDraft] = useState<TransactionInput | undefined>(initialDraft);
   const [kind, setKind] = useState<"" | "income" | "expense">(""), [currency, setCurrency] = useState<"" | (typeof currencies)[number]>("");
@@ -18,10 +19,11 @@ export function Finance({ managed, writable, initialDraft }: { managed: boolean;
   const [editing, setEditing] = useState<FinanceTransaction | null>(null), [creating, setCreating] = useState(Boolean(initialDraft && writable)), [confirm, setConfirm] = useState<string | null>(null), [loading, setLoading] = useState(true), [failed, setFailed] = useState(false), [busy, setBusy] = useState(false), [status, setStatus] = useState("");
   useEffect(() => { let active = true; const controller = new AbortController(); setLoading(true); setFailed(false);
     const filters: TransactionFilters = { ...(kind ? { kind } : {}), ...(currency ? { currency } : {}), ...dates }, params = new URLSearchParams({ page: String(page), ...filters });
-    (managed ? json<{ items: FinanceTransaction[]; nextPage: number | null }>(`/api/finance/transactions?${params}`, { signal: controller.signal }) : deviceTransactions(page, filters)).then((result) => { if (active) { setItems(result.items); setNext(result.nextPage); } }).catch((error) => { if (active) { setItems([]); setNext(null); setFailed(true); setStatus(message(error)); } }).finally(() => { if (active) setLoading(false); }); return () => { active = false; controller.abort(); };
-  }, [managed, page, reload, kind, currency, dates]);
+    (managed ? query ? json<{ items: FinanceTransaction[]; nextPage: number | null }>("/api/finance/transactions/search", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query, page, filters }), signal: controller.signal }) : json<{ items: FinanceTransaction[]; nextPage: number | null }>(`/api/finance/transactions?${params}`, { signal: controller.signal }) : deviceTransactions(page, filters, query)).then((result) => { if (active) { setItems(result.items); setNext(result.nextPage); } }).catch((error) => { if (active) { setItems([]); setNext(null); setFailed(true); setStatus(message(error)); } }).finally(() => { if (active) setLoading(false); }); return () => { active = false; controller.abort(); };
+  }, [managed, page, reload, kind, currency, dates, query]);
   async function run(fn: () => Promise<void>) { setBusy(true); setStatus(""); try { await fn(); } catch (error) { setStatus(message(error)); } finally { setBusy(false); } }
   function exportPage() { const url = URL.createObjectURL(new Blob([transactionCsv(items)], { type: "text/csv;charset=utf-8" })), anchor = document.createElement("a"); anchor.href = url; anchor.download = "memento-transactions-page.csv"; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 30000); }
+  function searchTransactions(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const value = transactionQuery.safeParse(new FormData(event.currentTarget).get("query")); if (!value.success) { setStatus("Enter up to 120 characters."); return; } setStatus(""); setPage(0); setItems([]); setNext(null); setQuery(value.data); setReload((n) => n + 1); }
   function filterDates(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const data = new FormData(event.currentTarget); const value = transactionFilters.safeParse({ from: String(data.get("from") || "") || undefined, to: String(data.get("to") || "") || undefined }); if (!value.success) { setStatus("Enter valid dates with the start on or before the end."); return; } setStatus(""); setPage(0); setItems([]); setNext(null); setDates({ ...(value.data.from ? { from: value.data.from } : {}), ...(value.data.to ? { to: value.data.to } : {}) }); }
   function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const data = new FormData(event.currentTarget); void run(async () => {
     const value = transactionInput.parse({ kind: data.get("kind"), description: data.get("description"), amount_minor: parseAmount(String(data.get("amount") || "")), currency: data.get("currency"), category: data.get("category"), transaction_date: data.get("transaction_date"), notes: data.get("notes") });
@@ -43,6 +45,7 @@ export function Finance({ managed, writable, initialDraft }: { managed: boolean;
       <footer><Button type="button" variant="outline" disabled={busy} onClick={() => { setCreating(false); setEditing(null); setDraft(undefined); }}>Cancel</Button><Button disabled={busy}>{busy ? "Saving…" : "Save transaction"}</Button></footer>
     </form>}
     <p>These filters apply to the transaction list; monthly totals and budgets include all transactions.</p><label>Transaction type<select value={kind} onChange={(event) => { setKind(event.target.value as typeof kind); setPage(0); setItems([]); setNext(null); }}><option value="">All types</option><option value="income">Income</option><option value="expense">Expenses</option></select></label><label>Transaction currency<select value={currency} onChange={(event) => { setCurrency(event.target.value as typeof currency); setPage(0); setItems([]); setNext(null); }}><option value="">All currencies</option>{currencies.map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
+    <form className="editor" onSubmit={searchTransactions} onReset={() => { setQuery(""); setPage(0); setItems([]); setNext(null); setStatus(""); setReload((n) => n + 1); }}><label>Search description, category, or notes<input name="query" maxLength={120} /></label><footer><Button>Search transactions</Button><Button type="reset" variant="outline">Clear search</Button></footer></form>
     <form className="editor" onSubmit={filterDates} onReset={() => { setDates({}); setPage(0); setItems([]); setNext(null); setStatus(""); }}><label>From date<input name="from" type="date" min="0001-01-01" max="9999-12-31" /></label><label>Through date<input name="to" type="date" min="0001-01-01" max="9999-12-31" /></label><footer><Button>Apply dates</Button><Button type="reset" variant="outline">Clear dates</Button></footer></form>
     <p>Export downloads only the transactions currently shown on this page, including their notes.</p><Button variant="outline" type="button" disabled={loading || failed || !items.length} onClick={exportPage}>Export this page as CSV</Button>
     {!loading && !failed && !items.length && <p>No transactions on this page.</p>}

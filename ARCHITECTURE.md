@@ -89,3 +89,5 @@ Habit calendars read one month of owner-scoped check-ins or local device data an
 A finance transaction can reference one existing File memory as its receipt. Managed links are owner scoped and cascade on file or transaction deletion. Device finance and workspace data use separate IndexedDB databases; a deleted file can leave a removable stale link. The picker contains currently loaded File memories only.
 
 Finance transaction lists support inclusive date bounds combined with type and currency filters before pagination; summary calculations remain independent.
+
+Finance text search matches literal substrings in description, category and notes before pagination, with managed search scoped by owner RLS and device search local.

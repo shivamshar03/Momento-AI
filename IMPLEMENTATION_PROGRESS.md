@@ -377,3 +377,7 @@ The transaction list can be filtered by an inclusive start and/or end calendar d
 ### Finance visible-page CSV export — Phase 2 increment
 
 Users can download the currently displayed transaction page as UTF-8 CSV, including notes. Filters and pagination determine the exported rows; the export does not fetch remaining pages or send data to a service. CSV fields are quoted and formula-like values are prefixed with an apostrophe for spreadsheet safety, which changes those exported cell values. No migration is required. Focused CSV escaping/formula and finance tests, typecheck and lint passed; browser download and spreadsheet-specific behavior remain unverified.
+
+### Finance transaction text search — Phase 2 increment
+
+Transactions can be searched by case-insensitive literal substring across description, category and notes, combined with type, currency and inclusive date filters before pagination. Managed search uses an owner-RLS invoker function with search text in the request body; device search is local. Case folding may differ across database and browser locales. Clearing search returns to the existing list path if the search migration is unavailable. `040_finance_search.sql` depends on 021 and is unverified in production. Focused literal-wildcard, filtering, pagination, migration-chain and two-user isolation tests, typecheck and lint passed; live Supabase and browser behavior remain unverified.

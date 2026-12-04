@@ -71,3 +71,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `038_journal_tag_search.sql` adds owner-RLS paginated journal filtering by exact tag with optional text and mood. It depends on 026 and 037, passed local isolation tests, and is unverified in production.
 
 `039_finance_receipts.sql` adds owner-scoped transaction-to-File links with composite foreign keys and cascade deletion of links. It depends on 017 and 021, has local migration and isolation tests, and is unverified in production.
+
+`040_finance_search.sql` adds owner-RLS invoker transaction substring search with optional filters and bounded pages. It depends on 021, passed local migration/isolation tests, and is unverified in production.
