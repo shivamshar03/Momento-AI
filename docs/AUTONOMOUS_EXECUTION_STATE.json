@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_and_phase_3_increments_phase_1_incomplete",
-  "current_feature": "reminder_month_calendar",
+  "current_feature": "upcoming_warranty_overview",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -88,7 +88,8 @@
     "goal_habit_picker_pagination",
     "goal_linked_habit_pagination",
     "reviewed_one_time_next_day_week_reminder_drafts",
-    "reminder_month_calendar_loaded_workspace"
+    "reminder_month_calendar_loaded_workspace",
+    "overview_upcoming_item_warranties"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -156,7 +157,8 @@
     "goal_history_new_changes_only_latest_100_no_restore",
     "goal_habit_links_reference_only_no_auto_progress_device_stale_links",
     "reminder_next_drafts_manual_one_time_no_automatic_recurrence_or_original_schedule_anchor",
-    "calendar_reminders_only_loaded_workspace_device_timezone_no_provider_integration"
+    "calendar_reminders_only_loaded_workspace_device_timezone_no_provider_integration",
+    "warranty_overview_next_30_days_manual_dates_no_automatic_notifications"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -171,10 +173,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "Reminder calendar: typecheck, lint and focused local-date/time-zone tests passed; browser and production behavior unverified.",
-  "latest_commit_sha": "fdd491425c6316d9596d9447c5ec01d60459ac49",
-  "latest_confirmed_pushed_commit_sha": "fdd491425c6316d9596d9447c5ec01d60459ac49",
-  "checkpoint_note": "Last verified pushed SHA before reminder calendar commit; phases remain incomplete.",
+  "test_status": "Warranty overview: typecheck, lint and focused date/device/subscription/migration isolation tests passed; live Supabase and browser behavior unverified.",
+  "latest_commit_sha": "4c0ef083345a8918e448d478453654daacd73f1d",
+  "latest_confirmed_pushed_commit_sha": "4c0ef083345a8918e448d478453654daacd73f1d",
+  "checkpoint_note": "Last verified pushed SHA before warranty overview commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -214,12 +216,13 @@
     "database/039_finance_receipts.sql: production application unverified",
     "database/040_finance_search.sql: production application unverified",
     "database/041_goal_progress_history.sql: production application unverified",
-    "database/042_goal_habits.sql: production application unverified"
+    "database/042_goal_habits.sql: production application unverified",
+    "database/043_upcoming_warranties.sql: production application unverified"
   ],
   "external_dependencies": [
     "Supabase Auth, PostgreSQL and Storage for managed mode",
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push reminder calendar, then continue remaining roadmap."
+  "next_executable_step": "Commit and push warranty overview, then continue remaining roadmap."
 }

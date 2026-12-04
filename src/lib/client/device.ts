@@ -2,7 +2,7 @@ import { fileLimit, inputSchema, type Input, type Memory } from "../memory";
 import { starterMemories } from "../seed";
 import { loanInput, type Loan, type LoanInput } from "../loans";
 import { locationCreate, locationName, type Location } from "../locations";
-import { inventoryInput, type Inventory, type InventoryInput, type InventoryLocationHistory } from "../inventory";
+import { inventoryInput, upcomingWarranties, type Inventory, type InventoryInput, type InventoryLocationHistory } from "../inventory";
 
 let connection: Promise<IDBDatabase> | undefined;
 function open() {
@@ -173,4 +173,9 @@ export async function deviceSaveLoan(memoryId: string, input: LoanInput, id?: st
 export async function deviceRemoveLoan(memoryId: string, id: string): Promise<void> {
   const db = await open(), tx = db.transaction("loans", "readwrite"), done = completed(tx), store = tx.objectStore("loans"), item = await read<Loan | undefined>(store.get(id));
   if (!item || item.memory_id !== memoryId) { await done; throw new Error("Lending record not found."); } store.delete(id); await done;
+}
+
+export async function deviceUpcomingWarranties(day: string) {
+  const db = await open(), tx = db.transaction(["memories", "inventory"]), records = await read<Memory[]>(tx.objectStore("memories").getAll()), details = await read<Inventory[]>(tx.objectStore("inventory").getAll());
+  return upcomingWarranties(records, details, day);
 }

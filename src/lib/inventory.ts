@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Memory } from "./memory";
+import { thirtyDayWindow } from "./calendar-date";
 export const inventoryInput = z.object({
   location: z.string().trim().max(500),
   purchase_date: z.iso.date().nullable(),
@@ -32,4 +33,11 @@ export function warrantyReminder(item: Pick<Memory, "title" | "collection">, exp
   const due = futureDateAtNine(expiry, now);
   if (!due || !item.title.trim()) return null;
   return { title: `Warranty expires: ${item.title.trim()}`.slice(0, 150), kind: "Reminder" as const, collection: item.collection, content: "One-time warranty expiry reminder. Review the date and time before saving.", url: "", due: due.toISOString(), done: false, pinned: false };
+}
+
+export type UpcomingWarranty = { memory_id: string; title: string; warranty_until: string };
+export function upcomingWarranties(memories: Memory[], inventory: Pick<Inventory, "memory_id" | "warranty_until">[], day: string) {
+  const { start, end } = thirtyDayWindow(day), records = new Map(memories.filter((item) => item.kind === "Item").map((item) => [item.id, item])), rows: UpcomingWarranty[] = [];
+  for (const detail of inventory) { const item = records.get(detail.memory_id), expiry = detail.warranty_until; if (item && expiry && expiry >= start && expiry < end) rows.push({ memory_id: item.id, title: item.title, warranty_until: expiry }); }
+  rows.sort((a, b) => a.warranty_until.localeCompare(b.warranty_until) || a.memory_id.localeCompare(b.memory_id)); return { items: rows.slice(0, 5), more: rows.length > 5 };
 }

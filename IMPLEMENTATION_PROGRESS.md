@@ -407,3 +407,7 @@ A reminder’s details can prepare a separate one-time reminder one day or one w
 ### Reminder month calendar — Phase 3 increment
 
 The Reminders view can show a selectable month grid and the reminders due on a selected day, using the device time zone. Counts include completed reminders and use the reminders currently loaded in the workspace; the list filters remain independent. Existing reminder actions are reused. This is a reminder-only view, not calendar-provider integration, automatic recurrence or a combined timeline. No migration is required. Focused local-date, boundary, completed-reminder and invalid-input tests, typecheck and lint passed; interactive browser and production behavior remain unverified.
+
+### Upcoming warranty overview — Phase 2 increment
+
+The overview displays up to five item warranties expiring in the next 30 calendar days, including today, and indicates when more exist. Dates are manually maintained in item details. Item links open their existing details; the refresh control reloads the panel. Managed results use an owner-RLS invoker function; device results are calculated locally. This does not send notifications or predict warranty terms. `043_upcoming_warranties.sql` depends on 017 and is unverified in production. Focused date-window, device, subscription compatibility, migration and cross-user isolation tests, typecheck and lint passed; live Supabase and browser interaction remain unverified.

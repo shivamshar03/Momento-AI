@@ -101,3 +101,5 @@ Goal linked-habit pagination is available in managed and device modes; the unpag
 A reminder can produce a reviewed, separate next-day or next-week draft based on its current due time in the device time zone. This is not automatic recurrence.
 
 The reminder calendar groups currently loaded reminder due times by device-local date and reuses existing reminder actions; it does not query external calendars.
+
+The warranty overview reads owner-scoped item details or local device data and shows up to five expirations in a 30-day calendar window.
