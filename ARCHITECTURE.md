@@ -105,3 +105,5 @@ The reminder calendar groups currently loaded reminder due times by device-local
 The warranty overview reads owner-scoped item details or local device data and shows up to five expirations in a 30-day calendar window.
 
 The lending overview reads owner-scoped or local records for overdue and upcoming dated outstanding loans; it does not send messages or notifications.
+
+A reminder can be exported locally as a standalone iCalendar event snapshot; this is not a calendar sync integration.
