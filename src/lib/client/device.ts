@@ -1,6 +1,6 @@
 import { fileLimit, inputSchema, type Input, type Memory } from "../memory";
 import { starterMemories } from "../seed";
-import { loanInput, type Loan, type LoanInput } from "../loans";
+import { loanInput, dueLoans, type Loan, type LoanInput } from "../loans";
 import { locationCreate, locationName, type Location } from "../locations";
 import { inventoryInput, upcomingWarranties, type Inventory, type InventoryInput, type InventoryLocationHistory } from "../inventory";
 
@@ -178,4 +178,9 @@ export async function deviceRemoveLoan(memoryId: string, id: string): Promise<vo
 export async function deviceUpcomingWarranties(day: string) {
   const db = await open(), tx = db.transaction(["memories", "inventory"]), records = await read<Memory[]>(tx.objectStore("memories").getAll()), details = await read<Inventory[]>(tx.objectStore("inventory").getAll());
   return upcomingWarranties(records, details, day);
+}
+
+export async function deviceDueLoans(day: string) {
+  const db = await open(), tx = db.transaction(["memories", "loans"]), records = await read<Memory[]>(tx.objectStore("memories").getAll()), loans = await read<Loan[]>(tx.objectStore("loans").getAll());
+  return dueLoans(records, loans, day);
 }

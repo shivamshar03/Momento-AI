@@ -411,3 +411,7 @@ The Reminders view can show a selectable month grid and the reminders due on a s
 ### Upcoming warranty overview — Phase 2 increment
 
 The overview displays up to five item warranties expiring in the next 30 calendar days, including today, and indicates when more exist. Dates are manually maintained in item details. Item links open their existing details; the refresh control reloads the panel. Managed results use an owner-RLS invoker function; device results are calculated locally. This does not send notifications or predict warranty terms. `043_upcoming_warranties.sql` depends on 017 and is unverified in production. Focused date-window, device, subscription compatibility, migration and cross-user isolation tests, typecheck and lint passed; live Supabase and browser interaction remain unverified.
+
+### Due lending overview — Phase 2 increment
+
+The overview displays up to five outstanding lent or borrowed item records with a return date that is overdue or within the next 30 calendar days, sorted by date, and indicates additional results. Returned and undated records are excluded. Item links open their existing details; the panel can be refreshed. Names are stored snapshots and no message or notification is sent. Managed results use an owner-RLS invoker function; device results are local. `044_due_loans.sql` depends on 020 and is unverified in production. Focused date-window, device, migration and owner-isolation tests, typecheck and lint passed; live Supabase and browser behavior remain unverified.

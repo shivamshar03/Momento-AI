@@ -103,3 +103,5 @@ A reminder can produce a reviewed, separate next-day or next-week draft based on
 The reminder calendar groups currently loaded reminder due times by device-local date and reuses existing reminder actions; it does not query external calendars.
 
 The warranty overview reads owner-scoped item details or local device data and shows up to five expirations in a 30-day calendar window.
+
+The lending overview reads owner-scoped or local records for overdue and upcoming dated outstanding loans; it does not send messages or notifications.

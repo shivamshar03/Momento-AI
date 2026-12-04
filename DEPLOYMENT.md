@@ -81,3 +81,5 @@ Apply `database/041_goal_progress_history.sql` after 031 for managed goal histor
 Apply `database/042_goal_habits.sql` after 025 and 031 for managed goal–habit links. Existing goal and habit operations remain available without it. Device goal storage upgrades to IndexedDB version 4; close other tabs if blocked. Production application remains unverified.
 
 Apply `database/043_upcoming_warranties.sql` after 017 for the managed warranty overview. Item operations remain available without it. Production application remains unverified.
+
+Apply `database/044_due_loans.sql` after 020 for the managed lending overview. Existing lending records remain available without it. Production application remains unverified.

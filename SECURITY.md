@@ -99,3 +99,5 @@ Goal history is owner readable; managed clients cannot directly insert, alter or
 Goal–habit links use owner-scoped policies and composite owner foreign keys in managed mode. Device links are unencrypted browser-profile data and are not sent to AI.
 
 Upcoming warranty data is owner scoped and is not sent to AI by the overview.
+
+Lending overview records are owner scoped and are not sent to AI. Names are displayed as saved snapshots.

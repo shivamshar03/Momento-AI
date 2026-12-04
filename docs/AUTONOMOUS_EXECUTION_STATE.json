@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_and_phase_3_increments_phase_1_incomplete",
-  "current_feature": "upcoming_warranty_overview",
+  "current_feature": "due_lending_overview",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -89,7 +89,8 @@
     "goal_linked_habit_pagination",
     "reviewed_one_time_next_day_week_reminder_drafts",
     "reminder_month_calendar_loaded_workspace",
-    "overview_upcoming_item_warranties"
+    "overview_upcoming_item_warranties",
+    "overview_due_lending_records"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -116,7 +117,7 @@
     "inventory_location_directory_snapshot_paths_no_live_item_link_qr_or_ai_search",
     "inventory_history_last_50_no_ai_search",
     "warranty_reminders_one_time_manual_no_live_item_link",
-    "lending_latest_100_people_name_snapshot_no_live_contact_link_or_dashboard",
+    "lending_latest_100_people_name_snapshot_no_live_contact_link",
     "lending_return_reminder_one_time_no_live_loan_link",
     "lending_people_picker_copies_name_no_contact_link",
     "finance_receipt_link_existing_file_only_no_ocr_or_automatic_recurrence",
@@ -158,7 +159,8 @@
     "goal_habit_links_reference_only_no_auto_progress_device_stale_links",
     "reminder_next_drafts_manual_one_time_no_automatic_recurrence_or_original_schedule_anchor",
     "calendar_reminders_only_loaded_workspace_device_timezone_no_provider_integration",
-    "warranty_overview_next_30_days_manual_dates_no_automatic_notifications"
+    "warranty_overview_next_30_days_manual_dates_no_automatic_notifications",
+    "lending_overview_dated_outstanding_only_no_automatic_notifications"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -173,10 +175,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "Warranty overview: typecheck, lint and focused date/device/subscription/migration isolation tests passed; live Supabase and browser behavior unverified.",
-  "latest_commit_sha": "4c0ef083345a8918e448d478453654daacd73f1d",
-  "latest_confirmed_pushed_commit_sha": "4c0ef083345a8918e448d478453654daacd73f1d",
-  "checkpoint_note": "Last verified pushed SHA before warranty overview commit; phases remain incomplete.",
+  "test_status": "Lending overview: typecheck, lint and focused device/date/migration isolation tests passed; live Supabase and browser behavior unverified.",
+  "latest_commit_sha": "cb37aecaa5258bf61573be2383430b5691164eaa",
+  "latest_confirmed_pushed_commit_sha": "cb37aecaa5258bf61573be2383430b5691164eaa",
+  "checkpoint_note": "Last verified pushed SHA before lending overview commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -217,12 +219,13 @@
     "database/040_finance_search.sql: production application unverified",
     "database/041_goal_progress_history.sql: production application unverified",
     "database/042_goal_habits.sql: production application unverified",
-    "database/043_upcoming_warranties.sql: production application unverified"
+    "database/043_upcoming_warranties.sql: production application unverified",
+    "database/044_due_loans.sql: production application unverified"
   ],
   "external_dependencies": [
     "Supabase Auth, PostgreSQL and Storage for managed mode",
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push warranty overview, then continue remaining roadmap."
+  "next_executable_step": "Commit and push lending overview, then continue remaining roadmap."
 }

@@ -79,3 +79,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `042_goal_habits.sql` adds owner-scoped goal–habit links with composite foreign keys cascading on either parent deletion. It depends on 025 and 031, passed local migration/isolation tests and is unverified in production.
 
 `043_upcoming_warranties.sql` adds an owner-RLS invoker function for the next 30 calendar days of item warranty expirations, limited to six rows. It depends on 017, passed local isolation tests and is unverified in production.
+
+`044_due_loans.sql` adds an owner-RLS invoker function for overdue and upcoming dated outstanding loans, limited to six rows. It depends on 020, passed local isolation tests and is unverified in production.

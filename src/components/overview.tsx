@@ -1,5 +1,6 @@
 "use client";
 import { WarrantyOverview } from "./warranty-overview";
+import { LoanOverview } from "./loan-overview";
 import { useState } from "react";
 import {
   ArrowUp,
@@ -248,6 +249,7 @@ export default function Overview({
       </div>
       <SubscriptionOverview managed={managed} go={go} />
       <WarrantyOverview managed={managed} open={open} />
+      <LoanOverview managed={managed} open={open} />
     </>
   );
 }
