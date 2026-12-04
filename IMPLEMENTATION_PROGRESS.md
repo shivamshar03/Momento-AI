@@ -431,3 +431,7 @@ After the service worker has installed and activated online, failed same-origin 
 ### Workspace creation timeline — Phase 4 increment
 
 The Timeline view lists creation events for currently loaded workspace memories in device-local time, with type and month filters and 25-record pages. It opens the existing record detail. It does not reconstruct edits or deleted records, include the separate personal-management modules, or provide a complete life timeline. Processing is local to the current workspace and no data is sent to AI. No migration is required. Focused ordering, time-zone, filtering and pagination tests, typecheck and lint passed; browser behavior remains unverified.
+
+### Reviewed plain-text file capture — Phase 3 increment
+
+A .txt or .md File memory can be explicitly read and previewed as UTF-8, then opened as a separate unsaved Note draft for review. Managed files are downloaded from their existing signed storage URL to the browser; device files are read locally. Input is limited to 4 MB and 24,000 note characters, with invalid UTF-8, unsupported control characters and empty files rejected. Saving creates an ordinary workspace note that may be available to normal search and AI features; no AI call occurs during extraction. This does not extract PDF, images, handwriting or OCR and does not preserve a live link to the source file. No migration is required. Focused UTF-8, validation, size-bound streaming and unsaved-draft tests, typecheck and lint passed; browser download/CORS and live storage remain unverified.

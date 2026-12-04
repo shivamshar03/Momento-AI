@@ -718,6 +718,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
           close={() => setOverlay(null)}
           edit={(m) => setOverlay({ type: "editor", kind: m.kind, item: m })}
           reviewReminder={(draft) => setOverlay({ type: "editor", kind: "Reminder", draft })}
+          reviewNote={(draft) => setOverlay({ type: "editor", kind: "Note", draft })}
           report={report}
         />
       )}

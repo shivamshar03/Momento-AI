@@ -107,3 +107,5 @@ Reminder calendar export includes the reminder title and notes in an unencrypted
 Journal-linked files remain ordinary workspace File memories and do not gain separate password protection or end-to-end encryption. This feature does not send file contents or journal entries to AI, but the original File metadata remains available to normal workspace features. Device links are unencrypted browser-profile data.
 
 The offline notice contains no private workspace data. Navigation responses and API traffic are never added to its cache.
+
+Plain-text capture does not send content to an AI provider. If the user saves the proposed note, it becomes an ordinary workspace memory subject to normal search and AI retrieval settings. Managed extraction downloads the original File through a short-lived signed storage URL.

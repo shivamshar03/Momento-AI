@@ -113,3 +113,5 @@ Journal entries can reference existing File memories without copying them. Manag
 The service worker caches only a public offline notice and uses it for failed same-origin navigations; workspace and API responses are not cached by this feature.
 
 The workspace creation timeline filters and pages currently loaded memories locally; it does not represent version history or records from separate personal-management modules.
+
+Plain-text file capture explicitly downloads or reads a .txt/.md file into the browser, validates bounded UTF-8 text, and prepares a separate unsaved note for review. It is not PDF/OCR extraction.
