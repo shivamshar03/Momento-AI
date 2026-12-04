@@ -87,3 +87,5 @@ Journal tags may contain sensitive information. Managed tags are owner scoped; d
 Journal tag filters are owner scoped and sent in request bodies; they are not transmitted to AI by this feature.
 
 Journal Markdown preview renders user input as React text rather than raw HTML; links are not activated. It does not send content to a provider.
+
+Receipt links reference existing owner-visible File memories and do not transmit file contents to AI. Managed policies and composite owner foreign keys prevent cross-user linking. Device receipt links and files are unencrypted browser-profile data.

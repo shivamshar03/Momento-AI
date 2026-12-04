@@ -363,3 +363,9 @@ A habit can display a month grid showing recorded check-ins and scheduled weekda
 ### Journal draft Markdown preview — Phase 2 increment
 
 The journal editor can preview its unsaved text using the existing limited, HTML-escaping Markdown renderer. Previewing does not save or transmit the entry, and the text remains editable until the user saves or cancels. Unsupported syntax and links remain text. Focused Markdown safety/journal tests, typecheck and lint passed; interactive browser behavior remains unverified. No migration is required.
+
+### Transaction receipt links — Phase 2 increment
+
+A transaction can reference one existing File memory in managed or device mode. Users can download, replace or unlink the receipt; deleting the link or transaction does not delete the file. The picker lists File memories currently loaded in the workspace. Managed links use owner-scoped policies and composite owner foreign keys, and are removed if the file or transaction is deleted. Device links and File memories live in separate IndexedDB databases: deleting a file can leave an unavailable link that the user can remove. The feature does not upload, extract or analyze receipts, and does not synchronize device data. `039_finance_receipts.sql` depends on 017 and 021; production application is unverified. Focused upgrade, deletion, permission and cross-user isolation tests cover local behavior; live Supabase and interactive browser behavior remain unverified.
+
+After receipt links, typecheck, lint, all 121 tests and the production build passed.

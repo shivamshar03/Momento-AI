@@ -19,7 +19,7 @@ test("non-destructive migration chain preserves records and isolates two users",
     await db.exec(await readFile("database/001_workspace.sql", "utf8"));
     await db.query("insert into auth.users(id,email) values ($1,'alice@example.test'),($2,'bob@example.test')", [alice,bob]);
     await db.query("insert into public.memories(owner,title,kind,collection,content) values ($1,'Existing record','Note','Personal','Kept safe')", [alice]);
-    for (const file of ["003_accounts", "004_search", "005_assistant_history", "006_conversations", "007_ai_memories", "008_conversation_search", "009_conversation_ai_sources", "010_ai_memory_versions", "011_ai_memory_search", "012_people", "013_people_interactions", "014_people_profile", "015_people_ai_consent", "016_conversation_people_sources", "017_inventory_details", "018_inventory_location_history", "019_locations", "020_inventory_loans", "021_finance_transactions", "022_finance_monthly_summary", "023_subscriptions", "024_goals", "025_habits", "026_journal", "027_finance_category_summary", "028_finance_budgets", "029_journal_search", "030_subscription_estimate", "031_goal_milestones", "032_journal_mood_search", "033_goal_classification", "034_habit_schedule", "035_finance_trend", "036_journal_calendar_counts", "037_journal_tags", "038_journal_tag_search"])
+    for (const file of ["003_accounts", "004_search", "005_assistant_history", "006_conversations", "007_ai_memories", "008_conversation_search", "009_conversation_ai_sources", "010_ai_memory_versions", "011_ai_memory_search", "012_people", "013_people_interactions", "014_people_profile", "015_people_ai_consent", "016_conversation_people_sources", "017_inventory_details", "018_inventory_location_history", "019_locations", "020_inventory_loans", "021_finance_transactions", "022_finance_monthly_summary", "023_subscriptions", "024_goals", "025_habits", "026_journal", "027_finance_category_summary", "028_finance_budgets", "029_journal_search", "030_subscription_estimate", "031_goal_milestones", "032_journal_mood_search", "033_goal_classification", "034_habit_schedule", "035_finance_trend", "036_journal_calendar_counts", "037_journal_tags", "038_journal_tag_search", "039_finance_receipts"])
       await db.exec(await readFile(`database/${file}.sql`, "utf8"));
     await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({ sub: alice })]);
     await db.exec("set role authenticated");
@@ -116,6 +116,15 @@ test("non-destructive migration chain preserves records and isolates two users",
     assert.equal((await db.query("select * from public.memento_search_journal_tags('','','personal',0,26)")).rows.length, 0);
     await assert.rejects(db.query("insert into public.journal_tags(owner,entry_id,label) values ($1,$2,'Personal')", [alice,entry.id]));
     await assert.rejects(db.query("insert into public.journal_tags(owner,entry_id,label) values ($1,$2,'Forbidden')", [bob,entry.id]));
+    const receiptFile = (await db.query<{id: string}>("insert into public.memories(owner,title,kind,collection,filename,object_key) values ($1,'Receipt','File','Personal','receipt.pdf',$1::uuid::text||'/receipt.pdf') returning id", [alice])).rows[0];
+    const temporaryTransaction = (await db.query<{id: string}>("insert into public.finance_transactions(owner,kind,description,amount_minor,currency,category,transaction_date) values ($1,'expense','Temporary',10,'INR','Food','2026-12-01') returning id", [alice])).rows[0];
+    await db.query("insert into public.finance_receipt_links(owner,transaction_id,file_id) values ($1,$2,$3)", [alice,temporaryTransaction.id,receiptFile.id]);
+    await db.query("delete from public.finance_transactions where id=$1", [temporaryTransaction.id]);
+    assert.equal((await db.query("select * from public.finance_receipt_links")).rows.length, 0);
+    assert.equal((await db.query("select id from public.memories where id=$1", [receiptFile.id])).rows.length, 1);
+    await db.query("insert into public.finance_receipt_links(owner,transaction_id,file_id) values ($1,$2,$3)", [alice,transaction.id,receiptFile.id]);
+    await assert.rejects(db.query("update public.finance_receipt_links set file_id=$1 where transaction_id=$2", [note.id,transaction.id]));
+    await assert.rejects(db.query("insert into public.finance_receipt_links(owner,transaction_id,file_id) values ($1,$2,$3)", [bob,transaction.id,receiptFile.id]));
     const root = (await db.query<{id: string}>("insert into public.inventory_locations(owner,name) values ($1,'Home') returning id", [alice])).rows[0];
     const child = (await db.query<{id: string}>("insert into public.inventory_locations(owner,parent_id,name) values ($1,$2,'Desk') returning id", [alice,root.id])).rows[0];
     await assert.rejects(db.query("delete from public.inventory_locations where id=$1", [root.id]));
@@ -139,7 +148,7 @@ test("non-destructive migration chain preserves records and isolates two users",
     assert.equal((await db.query("select * from public.memento_search_ai_memories('50%',20,20)")).rows.length, 4);
     assert.equal((await db.query("select * from public.memento_search_ai_memories('50_',0,20)")).rows.length, 0);
     await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({ sub: bob })]);
-    for (const table of ["memories", "assistant_history", "ai_conversations", "ai_conversation_turns", "ai_memories", "ai_memory_versions", "people", "people_interactions", "inventory_details", "inventory_location_history", "inventory_locations", "inventory_loans", "finance_transactions", "subscriptions", "goals", "habits", "habit_checkins", "journal_entries", "finance_budgets", "goal_milestones", "journal_tags"])
+    for (const table of ["memories", "assistant_history", "ai_conversations", "ai_conversation_turns", "ai_memories", "ai_memory_versions", "people", "people_interactions", "inventory_details", "inventory_location_history", "inventory_locations", "inventory_loans", "finance_transactions", "subscriptions", "goals", "habits", "habit_checkins", "journal_entries", "finance_budgets", "goal_milestones", "journal_tags", "finance_receipt_links"])
       assert.equal((await db.query(`select * from public.${table}`)).rows.length, 0, table);
     await assert.rejects(db.query("insert into public.journal_tags(owner,entry_id,label) values ($1,$2,'Forbidden')", [bob,entry.id]));
     assert.equal((await db.query("select * from public.memento_search_journal_tags('','','Personal',0,26)")).rows.length, 0);
@@ -148,6 +157,9 @@ test("non-destructive migration chain preserves records and isolates two users",
     assert.equal((await db.query("select * from public.memento_search_journal('Private',0,26)")).rows.length, 0);
     await assert.rejects(db.query("insert into public.goal_milestones(owner,goal_id,title) values ($1,$2,'Forbidden')", [bob,goal.id]));
     await assert.rejects(db.query("insert into public.habit_checkins(owner,habit_id,day) values ($1,$2,'2026-12-04')", [bob,habit.id]));
+    const bobTransaction = (await db.query<{id: string}>("insert into public.finance_transactions(owner,kind,description,amount_minor,currency,category,transaction_date) values ($1,'expense','Bob',10,'INR','Food','2026-12-01') returning id", [bob])).rows[0];
+    await assert.rejects(db.query("insert into public.finance_receipt_links(owner,transaction_id,file_id) values ($1,$2,$3)", [bob,bobTransaction.id,receiptFile.id]));
+    await db.query("delete from public.finance_transactions where id=$1", [bobTransaction.id]);
     assert.equal((await db.query("select * from public.memento_finance_expense_trend('2027-02-01')")).rows.length, 0);
     assert.equal((await db.query("select * from public.memento_subscription_monthly_estimate()")).rows.length, 0);
     assert.equal((await db.query("select * from public.memento_finance_category_summary('2026-12-01','2027-01-01')")).rows.length, 0);
@@ -158,6 +170,8 @@ test("non-destructive migration chain preserves records and isolates two users",
     await db.query("update memento_jobs.accounts set writable=false where owner=$1", [alice]);
     await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({ sub: alice })]);
     await db.exec("set role authenticated");
+    assert.equal((await db.query("select * from public.finance_receipt_links")).rows.length, 1);
+    assert.equal((await db.query("delete from public.finance_receipt_links returning file_id")).rows.length, 0);
     assert.equal((await db.query("select * from public.finance_budgets")).rows.length, 1);
     assert.equal((await db.query("update public.finance_budgets set limit_minor=1 returning currency")).rows.length, 0);
     assert.equal((await db.query("delete from public.finance_budgets returning currency")).rows.length, 0);
@@ -199,6 +213,9 @@ test("non-destructive migration chain preserves records and isolates two users",
     assert.equal((await db.query("select * from public.inventory_details")).rows.length, 0);
     assert.equal((await db.query("select * from public.inventory_location_history")).rows.length, 0);
     assert.equal((await db.query("select * from public.inventory_loans")).rows.length, 0);
+    await db.query("delete from public.memories where id=$1", [receiptFile.id]);
+    assert.equal((await db.query("select * from public.finance_receipt_links")).rows.length, 0);
+    assert.equal((await db.query("select * from public.finance_transactions where id=$1", [transaction.id])).rows.length, 1);
     await db.query("delete from auth.users where id=$1", [alice]);
     assert.equal((await db.query("select * from public.inventory_locations")).rows.length, 0);
     assert.equal((await db.query("select * from public.finance_transactions")).rows.length, 0);
