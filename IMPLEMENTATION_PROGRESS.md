@@ -343,3 +343,7 @@ Journal entries can have case-sensitive tags added or removed individually in ma
 ### Journal tag filtering — Phase 2 increment
 
 Journal search can filter by an exact, case-sensitive tag, alone or alongside title/body text and mood. Managed filtering uses an owner-RLS invoker function before pagination; device filtering is local. Search parameters remain in the request body. Tag changes refresh the current list. Existing unfiltered, text-only and mood-only paths continue to work without migration 038; tag filtering reports unavailable until it is applied. `038_journal_tag_search.sql` depends on 026 and 037 and remains unverified in production. Focused combined-filter, case, device, migration and owner-isolation tests, typecheck and lint passed; live Supabase and browser behavior remain unverified.
+
+### Regression and checkpoint reconciliation
+
+After the journal tag-filter milestone, the full typecheck, lint, 116-test suite and production build passed. The checkpoint's partial-feature descriptions were reconciled with later milestones; no phase is marked complete. Production migration status, live Supabase/PostgREST, external AI providers and most browser flows remain unverified.
