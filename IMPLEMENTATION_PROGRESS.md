@@ -351,3 +351,7 @@ After the journal tag-filter milestone, the full typecheck, lint, 116-test suite
 ### Reviewed habit reminders — Phase 2 increment
 
 An active habit can prepare a one-time reminder for its next scheduled weekday at 9:00 AM in the device time zone. The user must review and explicitly save it. The saved reminder is independent of the habit and does not repeat, update or disappear when the habit changes. If migration 034 is missing, the daily fallback is used. No additional migration is required. Focused schedule/time and device tests, typecheck and lint passed; browser review and production notification delivery remain unverified.
+
+### Basic journal Markdown preview — Phase 2 increment
+
+Journal list and calendar views can optionally preview a limited Markdown subset: headings, unordered lists, bold, italics, inline code and fenced code. Plain text remains available, and unsupported syntax including links is shown as text. Raw HTML is never rendered; React escapes it. Stored entry content is unchanged and no external service is called. This is not full Markdown or a rich-text editor. No migration is required. Focused parsing and rendered-HTML safety tests, typecheck and lint passed; browser layout remains unverified.

@@ -85,3 +85,5 @@ Journal calendar counts are owner scoped. The calendar does not send entries to 
 Journal tags may contain sensitive information. Managed tags are owner scoped; device tags are unencrypted browser-profile data. They are not sent to AI.
 
 Journal tag filters are owner scoped and sent in request bodies; they are not transmitted to AI by this feature.
+
+Journal Markdown preview renders user input as React text rather than raw HTML; links are not activated. It does not send content to a provider.
