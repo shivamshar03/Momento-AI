@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "habit_month_calendar",
+  "current_feature": "journal_draft_markdown_preview",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -77,7 +77,8 @@
     "journal_exact_tag_filter_managed_and_device",
     "reviewed_one_time_scheduled_habit_reminder",
     "journal_basic_safe_markdown_preview",
-    "habit_month_calendar_with_checkins"
+    "habit_month_calendar_with_checkins",
+    "journal_unsaved_markdown_preview"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -138,7 +139,8 @@
     "journal_tag_filter_exact_case_sensitive_no_calendar_integration",
     "habit_reminder_manual_one_time_unlinked",
     "journal_markdown_subset_no_links_or_rich_text_editor",
-    "habit_calendar_applies_current_schedule_retroactively"
+    "habit_calendar_applies_current_schedule_retroactively",
+    "journal_draft_preview_basic_markdown_only"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -153,10 +155,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "habit calendar: focused date, device and isolation tests, typecheck and lint passed; browser layout and live Supabase unverified",
-  "latest_commit_sha": "643f253505df9f26916c8e6d2f7ee2251fc097dc",
-  "latest_confirmed_pushed_commit_sha": "643f253505df9f26916c8e6d2f7ee2251fc097dc",
-  "checkpoint_note": "Last verified pushed SHA before habit calendar commit; phases remain incomplete.",
+  "test_status": "journal draft preview: focused Markdown safety and journal tests, typecheck and lint passed; browser interaction unverified",
+  "latest_commit_sha": "d6afec51484275e572989958bdbb7d54c2ed57d3",
+  "latest_confirmed_pushed_commit_sha": "d6afec51484275e572989958bdbb7d54c2ed57d3",
+  "checkpoint_note": "Last verified pushed SHA before journal draft preview commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -199,5 +201,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push habit calendar, then continue remaining roadmap."
+  "next_executable_step": "Commit and push journal draft preview, then continue remaining roadmap."
 }

@@ -359,3 +359,7 @@ Journal list and calendar views can optionally preview a limited Markdown subset
 ### Habit month calendar — Phase 2 increment
 
 A habit can display a month grid showing recorded check-ins and scheduled weekdays; selecting a date updates the main check-in date. The current schedule is applied retrospectively to the entire displayed month. Managed reads are owner scoped and device reads are local. If check-in data cannot be loaded, dates remain selectable but their check-in status is not presented as known. No new migration is required beyond 025 and 034. Focused leap-month, device, history and isolation tests, typecheck and lint passed; browser layout and live Supabase behavior remain unverified.
+
+### Journal draft Markdown preview — Phase 2 increment
+
+The journal editor can preview its unsaved text using the existing limited, HTML-escaping Markdown renderer. Previewing does not save or transmit the entry, and the text remains editable until the user saves or cancels. Unsupported syntax and links remain text. Focused Markdown safety/journal tests, typecheck and lint passed; interactive browser behavior remains unverified. No migration is required.

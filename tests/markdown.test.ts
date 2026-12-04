@@ -6,6 +6,7 @@ test("basic Markdown parsing supports headings, lists, fenced code and inline fo
   const blocks = markdownBlocks("# Title\n\n- One\n- Two\n\n```\n<script>unsafe</script>\n```\n\nPlain");
   assert.deepEqual(blocks.map((block) => block.type), ["heading", "list", "code", "paragraph"]);
   assert.deepEqual(markdownInline("A **bold** *word* `code`"), [{ type: "text", text: "A " }, { type: "strong", text: "bold" }, { type: "text", text: " " }, { type: "emphasis", text: "word" }, { type: "text", text: " " }, { type: "code", text: "code" }]);
+  assert.deepEqual(markdownInline("[link](https://example.test)"), [{ type: "text", text: "[link](https://example.test)" }]);
   assert.deepEqual(markdownBlocks("```\nunfinished"), [{ type: "code", text: "unfinished" }]);
 });
 test("Markdown preview escapes raw HTML and does not create links from untrusted input", () => {
