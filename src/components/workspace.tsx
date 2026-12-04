@@ -4,6 +4,7 @@ import {
   ArrowUp,
   Bell,
   CalendarDays,
+  History,
   ChevronDown,
   Shield,
   Layers3,
@@ -53,6 +54,7 @@ import { Goals } from "./goals";
 import { Habits } from "./habits";
 import { Journal } from "./journal";
 import { ReminderCalendar } from "./reminder-calendar";
+import { Timeline } from "./timeline";
 import type { TransactionInput } from "@/lib/finance";
 import type { AiMemoryInput } from "@/lib/ai-memory";
 import { Button } from "./ui/button";
@@ -69,6 +71,7 @@ const navigation: [string, LucideIcon][] = [
   ["Goals", Target],
   ["Habits", CheckCircle2],
   ["Journal", BookOpen],
+  ["Timeline", History],
   ["Ask Memento", Sparkles],
   ["AI memories", Brain],
 ];
@@ -85,6 +88,7 @@ const descriptions: Record<string, string> = {
   Goals: "Make progress toward what matters to you.",
   Habits: "Build a record of daily routines.",
   Journal: "Keep a record of your thoughts.",
+  Timeline: "Browse when workspace memories were created.",
   "Ask Memento": "Find answers across your saved memories.",
   "AI memories": "Manage what the assistant may remember.",
 };
@@ -476,7 +480,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
                   "Memories in your " + view.toLowerCase() + " collection."}
               </p>
             </div>
-            {access.writable && view !== "People" && view !== "Locations" && view !== "Finance" && view !== "Subscriptions" && view !== "Goals" && view !== "Habits" && view !== "Journal" && view !== "AI memories" && (
+            {access.writable && view !== "People" && view !== "Locations" && view !== "Finance" && view !== "Subscriptions" && view !== "Goals" && view !== "Habits" && view !== "Journal" && view !== "Timeline" && view !== "AI memories" && (
               <Button
                 onClick={() =>
                   create(view === "Reminders" ? "Reminder" : "Note")
@@ -555,6 +559,8 @@ export default function Workspace({ managed }: { managed: boolean }) {
             <Habits managed={managed} writable={access.writable} reviewReminder={(draft) => setOverlay({ type: "editor", kind: "Reminder", draft })} />
           ) : view === "Journal" ? (
             <Journal managed={managed} writable={access.writable} />
+          ) : view === "Timeline" ? (
+            <Timeline items={items} open={show} />
           ) : view === "AI memories" && access.ai ? (
             <AiMemories managed={managed} writable={access.writable} initialSuggestion={memorySuggestion} initialDraft={memoryDraft} />
           ) : view === "Ask Memento" ? (

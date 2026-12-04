@@ -111,3 +111,5 @@ A reminder can be exported locally as a standalone iCalendar event snapshot; thi
 Journal entries can reference existing File memories without copying them. Managed links cascade on parent deletion; device journal and workspace use separate IndexedDB databases, so a deleted file can leave a removable stale link.
 
 The service worker caches only a public offline notice and uses it for failed same-origin navigations; workspace and API responses are not cached by this feature.
+
+The workspace creation timeline filters and pages currently loaded memories locally; it does not represent version history or records from separate personal-management modules.

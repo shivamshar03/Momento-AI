@@ -1,0 +1,10 @@
+"use client";
+import { useState } from "react";
+import { kinds, type Kind, type Memory } from "@/lib/memory";
+import { timelinePage } from "@/lib/timeline";
+import { Button } from "./ui/button";
+export function Timeline({ items, open }: { items: Memory[]; open: (id: string) => void }) {
+  const [kind, setKind] = useState<Kind | "">(""), [month, setMonth] = useState(""), [page, setPage] = useState(0);
+  let result: ReturnType<typeof timelinePage> | null = null; try { result = timelinePage(items, page, { ...(kind ? { kind } : {}), ...(month ? { month } : {}) }); } catch { /* Incomplete month input. */ }
+  return <section className="list-panel" style={{ padding: 20 }}><h2>Workspace timeline</h2><p>Shows when currently loaded workspace memories were created, in this device’s time zone. This is not a history of edits or a complete timeline of goals, habits, or other modules.</p><label>Record type<select value={kind} onChange={(event) => { setKind(event.target.value as Kind | ""); setPage(0); }}><option value="">All types</option>{kinds.map((value) => <option key={value} value={value}>{value}</option>)}</select></label><label>Created in month (optional)<input type="month" min="0001-01" max="9998-12" value={month} onChange={(event) => { setMonth(event.target.value); setPage(0); }} /></label>{!result && <p role="status">Choose a valid month.</p>}{result && <><p>{result.total} {result.total === 1 ? "record" : "records"} · Page {result.page + 1}</p>{!result.items.length && <p>No records in this period.</p>}{result.items.map(({ item, day }) => <article key={item.id} className="reminder-row"><div className="reminder-copy"><small>{day} · {item.kind} · {item.collection}</small><button className="text-link" onClick={() => open(item.id)}>{item.title}</button></div></article>)}<footer><Button variant="outline" disabled={result.page === 0} onClick={() => setPage(result!.page - 1)}>Previous</Button>{result.nextPage !== null && <Button variant="outline" onClick={() => setPage(result!.nextPage!)}>Next</Button>}</footer></>}</section>;
+}

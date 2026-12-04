@@ -427,3 +427,7 @@ Journal entries can link existing File memories in managed and device modes. The
 ### Public offline notice — Phase 5 increment
 
 After the service worker has installed and activated online, failed same-origin navigations can display a cached public offline notice with a retry link. Workspace HTML, authenticated responses, API calls and private data are not cached by this feature; it does not make the app or device-mode workspace available offline. The existing push and notification actions remain in the worker. An updated worker may wait until older controlled tabs close. No migration is required. Focused service-worker fallback, cache-scope and push-action tests, typecheck and lint passed; actual browser lifecycle and offline behavior remain unverified.
+
+### Workspace creation timeline — Phase 4 increment
+
+The Timeline view lists creation events for currently loaded workspace memories in device-local time, with type and month filters and 25-record pages. It opens the existing record detail. It does not reconstruct edits or deleted records, include the separate personal-management modules, or provide a complete life timeline. Processing is local to the current workspace and no data is sent to AI. No migration is required. Focused ordering, time-zone, filtering and pagination tests, typecheck and lint passed; browser behavior remains unverified.
