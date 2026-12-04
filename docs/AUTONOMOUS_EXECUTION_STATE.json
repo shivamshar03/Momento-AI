@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_to_5_increments_phase_1_incomplete",
-  "current_feature": "collection_connection_graph",
+  "current_feature": "regression_and_local_ui_verification",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -189,10 +189,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "Collection graph: typecheck, lint and focused membership/pagination tests passed; browser layout and interaction unverified.",
-  "latest_commit_sha": "e2c33d87ac8e7566566b62371e60ec00fe5ed86d",
-  "latest_confirmed_pushed_commit_sha": "e2c33d87ac8e7566566b62371e60ec00fe5ed86d",
-  "checkpoint_note": "Last verified pushed SHA before collection graph commit; phases remain incomplete.",
+  "test_status": "Typecheck, lint, all 140 tests and production build passed. Isolated local UI verified graph record opening, reminder calendar and voice disclosure; live services and microphone unverified.",
+  "latest_commit_sha": "b5f7f4edf5cff3adcf59f349b1a50a7b71453695",
+  "latest_confirmed_pushed_commit_sha": "b5f7f4edf5cff3adcf59f349b1a50a7b71453695",
+  "checkpoint_note": "Last verified pushed SHA before regression documentation commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -242,5 +242,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push collection connection graph, then continue remaining roadmap."
+  "next_executable_step": "Commit and push regression checkpoint, then continue remaining roadmap."
 }

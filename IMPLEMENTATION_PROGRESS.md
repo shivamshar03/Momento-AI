@@ -443,3 +443,7 @@ Quick Capture offers an explicit start/stop control for browser speech recogniti
 ### Collection connection graph — Phase 4 increment
 
 The Connections view visualizes actual membership between one collection and currently loaded workspace records, with 20-record pages and an equivalent keyboard-accessible list that opens record details. It does not infer semantic links, model people or other modules, persist graph edges, or provide a complete knowledge graph. Processing stays in the browser and no data is sent to AI. No migration is required. Focused membership, bounds and pagination tests, typecheck and lint passed; visual layout and browser interaction remain unverified.
+
+### Regression and local interface verification
+
+After the collection graph milestone, typecheck, lint, all 140 tests and the production build passed. In an isolated local device-mode workspace using sample data, the Connections list opened a record, the reminder calendar showed and selected a populated date, and Quick Capture displayed the voice-service disclosure. No microphone permission was requested. Live Supabase, external AI and speech providers, production migrations, and many remaining workflows remain unverified; no phase is marked complete.
