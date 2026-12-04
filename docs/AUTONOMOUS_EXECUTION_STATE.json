@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "journal_tags",
+  "current_feature": "journal_tag_filter",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -73,7 +73,8 @@
     "journal_calendar_day_browsing",
     "journal_calendar_owner_scoped_entry_counts",
     "habit_history_scheduled_progress_bar",
-    "journal_tags_managed_and_device"
+    "journal_tags_managed_and_device",
+    "journal_exact_tag_filter_managed_and_device"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -131,7 +132,8 @@
     "journal_calendar_no_entry_markers_or_filter_integration",
     "journal_calendar_counts_unfiltered_by_mood_or_search",
     "habit_progress_bar_uses_current_schedule_retroactively",
-    "journal_tags_first_20_case_sensitive_no_search"
+    "journal_tags_first_20_case_sensitive_no_search",
+    "journal_tag_filter_exact_case_sensitive_no_calendar_integration"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -146,10 +148,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "journal tags: focused validation, device upgrade/cascade, owner isolation and read-only tests, typecheck and lint passed; live Supabase/browser unverified",
-  "latest_commit_sha": "e791e3e451ff46f127e8a415d4fd0020a0915bfa",
-  "latest_confirmed_pushed_commit_sha": "e791e3e451ff46f127e8a415d4fd0020a0915bfa",
-  "checkpoint_note": "Last verified pushed SHA before journal tags commit; phases remain incomplete.",
+  "test_status": "journal tag filter: focused combined-filter, case, device and owner-isolation tests, typecheck and lint passed; live Supabase/browser unverified",
+  "latest_commit_sha": "407fa0c1a80384160ef3bb8be00cdda39ec589fb",
+  "latest_confirmed_pushed_commit_sha": "407fa0c1a80384160ef3bb8be00cdda39ec589fb",
+  "checkpoint_note": "Last verified pushed SHA before journal tag filter commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -184,12 +186,13 @@
     "database/034_habit_schedule.sql: production application unverified",
     "database/035_finance_trend.sql: production application unverified",
     "database/036_journal_calendar_counts.sql: production application unverified",
-    "database/037_journal_tags.sql: production application unverified"
+    "database/037_journal_tags.sql: production application unverified",
+    "database/038_journal_tag_search.sql: production application unverified"
   ],
   "external_dependencies": [
     "Supabase Auth, PostgreSQL and Storage for managed mode",
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push journal tags, then continue remaining roadmap."
+  "next_executable_step": "Commit and push journal tag filtering, then continue remaining roadmap."
 }

@@ -9,6 +9,6 @@ test("journal tags upgrade preserves entries and cascades deletion", async () =>
   assert.equal((await deviceJournal(0)).items[0].id, id); assert.deepEqual(await deviceJournalTags(id), []);
   assert.equal(journalTagInput.safeParse({ label: " " }).success, false); assert.equal(journalTagInput.safeParse({ label: "x".repeat(41) }).success, false);
   await deviceAddJournalTag(id, " Personal "); await assert.rejects(deviceAddJournalTag(id, "Personal")); await assert.rejects(deviceAddJournalTag(crypto.randomUUID(), "No"));
-  assert.equal((await deviceJournalTags(id))[0].label, "Personal"); await deviceRemoveJournalTag(id, "Personal"); await assert.rejects(deviceRemoveJournalTag(id, "Personal"));
+  assert.equal((await deviceJournalTags(id))[0].label, "Personal"); assert.equal((await deviceJournal(0, "text", "", "Personal")).items.length, 1); assert.equal((await deviceJournal(0, "text", "", "personal")).items.length, 0); assert.equal((await deviceJournal(0, "text", "good", "Personal")).items.length, 0); await deviceRemoveJournalTag(id, "Personal"); await assert.rejects(deviceRemoveJournalTag(id, "Personal"));
   await deviceAddJournalTag(id, "Retained until deletion"); await deviceRemoveJournal(id); assert.deepEqual(await deviceJournalTags(id), []);
 });

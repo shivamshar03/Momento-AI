@@ -67,3 +67,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `036_journal_calendar_counts.sql` adds an owner-RLS invoker function for per-day journal entry counts within one month. It depends on 026, passed local isolation tests and is unverified in production.
 
 `037_journal_tags.sql` adds owner-scoped case-sensitive tags with a composite entry/owner foreign key and cascade deletion. It depends on 026, passed local tests and is unverified in production.
+
+`038_journal_tag_search.sql` adds owner-RLS paginated journal filtering by exact tag with optional text and mood. It depends on 026 and 037, passed local isolation tests, and is unverified in production.

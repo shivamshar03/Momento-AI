@@ -69,3 +69,5 @@ Apply `database/035_finance_trend.sql` after 021 for managed expense trends. Oth
 Apply `database/036_journal_calendar_counts.sql` after 026 for managed calendar entry counts. Selecting dates remains available without it. Production application remains unverified.
 
 Apply `database/037_journal_tags.sql` after 026 for managed journal tags. Device journal storage upgrades to IndexedDB version 2; close other tabs if the upgrade is blocked. Production application remains unverified.
+
+Apply `database/038_journal_tag_search.sql` after 026 and 037 for managed tag filtering. Existing journal browsing and other search paths remain available without it. Production application is unverified.

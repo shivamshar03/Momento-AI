@@ -83,3 +83,5 @@ Expense trends aggregate only owner-visible transactions and are not sent to an 
 Journal calendar counts are owner scoped. The calendar does not send entries to AI.
 
 Journal tags may contain sensitive information. Managed tags are owner scoped; device tags are unencrypted browser-profile data. They are not sent to AI.
+
+Journal tag filters are owner scoped and sent in request bodies; they are not transmitted to AI by this feature.
