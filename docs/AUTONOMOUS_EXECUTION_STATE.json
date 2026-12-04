@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "journal_calendar_counts",
+  "current_feature": "habit_scheduled_progress_bar",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -71,7 +71,8 @@
     "reviewed_subscription_expense_draft",
     "reviewed_next_subscription_renewal_date",
     "journal_calendar_day_browsing",
-    "journal_calendar_owner_scoped_entry_counts"
+    "journal_calendar_owner_scoped_entry_counts",
+    "habit_history_scheduled_progress_bar"
   ],
   "partial_features": [
     "conversation_history_single_saved_exchanges_no_multi_turn_context",
@@ -127,7 +128,8 @@
     "subscription_expense_manual_unlinked_no_dedup_or_recurrence",
     "subscription_next_renewal_manual_clamp_no_anchor_or_automatic_billing",
     "journal_calendar_no_entry_markers_or_filter_integration",
-    "journal_calendar_counts_unfiltered_by_mood_or_search"
+    "journal_calendar_counts_unfiltered_by_mood_or_search",
+    "habit_progress_bar_uses_current_schedule_retroactively"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -142,10 +144,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "calendar counts: focused month, device and owner-isolation tests, typecheck and lint passed; live Supabase/browser unverified",
-  "latest_commit_sha": "32881420cadcdf0f6f8757437859465a9101b986",
-  "latest_confirmed_pushed_commit_sha": "32881420cadcdf0f6f8757437859465a9101b986",
-  "checkpoint_note": "Last verified pushed SHA before journal calendar counts commit; phases remain incomplete.",
+  "test_status": "habit progress: focused schedule/count tests, typecheck and lint passed; browser layout unverified",
+  "latest_commit_sha": "6732a964dec5c58eadc7988208f43984d67fa877",
+  "latest_confirmed_pushed_commit_sha": "6732a964dec5c58eadc7988208f43984d67fa877",
+  "checkpoint_note": "Last verified pushed SHA before habit progress bar commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -186,5 +188,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push journal calendar counts, then continue remaining roadmap."
+  "next_executable_step": "Commit and push habit progress bar, then continue remaining roadmap."
 }

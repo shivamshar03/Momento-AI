@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { habitInput, habitScheduled } from "../src/lib/habits";
+import { habitInput, habitScheduled, habitWindowProgress } from "../src/lib/habits";
 import { deviceSaveHabit, deviceHabits, deviceSetHabitCheckin, deviceRemoveHabit, deviceHabitStreak, deviceHabitHistory, deviceHabitScheduledStreak } from "../src/lib/client/device-habits";
 const input = { title: "Walk", notes: "", archived: false };
 test("habit validation rejects invalid and owner-controlled data", () => {
@@ -49,4 +49,10 @@ test("scheduled streaks use the current weekdays through the selected date", asy
   const bounded = habitScheduledStreak(all, "2026-12-31", 2); assert.equal(bounded.atLeast, true); assert.ok(bounded.count >= 52 && bounded.count <= 53);
   const habit = await deviceSaveHabit({ ...input, schedule_mask: 10 }); for (const day of days) await deviceSetHabitCheckin(habit.id, day, true);
   assert.deepEqual(await deviceHabitScheduledStreak(habit.id, "2024-03-12"), { count: 3, atLeast: false }); await deviceRemoveHabit(habit.id);
+});
+
+test("habit window progress counts only dates in the current schedule", () => {
+  const rows = [{ day: "2024-03-04", checked: true }, { day: "2024-03-05", checked: true }, { day: "2024-03-06", checked: false }];
+  assert.deepEqual(habitWindowProgress(rows, 10), { scheduled: 2, completed: 1, percent: 50 });
+  assert.deepEqual(habitWindowProgress(rows, 1), { scheduled: 0, completed: 0, percent: 0 });
 });

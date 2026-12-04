@@ -47,3 +47,9 @@ export function habitScheduledStreak(days: string[], day: string, mask: number) 
   }
   return { count, atLeast: examined === 365 };
 }
+/** Count scheduled dates in a supplied window using the current schedule. */
+export function habitWindowProgress(rows: { day: string; checked: boolean }[], mask: number) {
+  let scheduled = 0, completed = 0;
+  for (const row of rows) if (habitScheduled(mask, row.day)) { scheduled++; if (row.checked) completed++; }
+  return { scheduled, completed, percent: scheduled ? Math.floor(completed * 100 / scheduled) : 0 };
+}
