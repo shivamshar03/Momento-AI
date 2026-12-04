@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "finance_receipt_file_links",
+  "current_feature": "finance_transaction_date_filters",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -79,7 +79,8 @@
     "journal_basic_safe_markdown_preview",
     "habit_month_calendar_with_checkins",
     "journal_unsaved_markdown_preview",
-    "finance_existing_file_receipt_links_managed_and_device"
+    "finance_existing_file_receipt_links_managed_and_device",
+    "finance_inclusive_transaction_date_filters"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -129,7 +130,7 @@
     "goal_priority_horizon_no_task_links_or_ai_breakdown",
     "habit_schedules_guidance_only_no_automatic_reminders_or_schedule_history",
     "scheduled_streak_current_schedule_applied_retroactively_365_day_cap",
-    "finance_filters_type_currency_only_no_text_search",
+    "finance_filters_type_currency_and_date_no_text_search",
     "expense_trend_six_months_no_zero_month_rows_or_forecast",
     "subscription_expense_manual_unlinked_no_dedup_or_recurrence",
     "subscription_next_renewal_manual_clamp_no_anchor_or_automatic_billing",
@@ -157,10 +158,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "Receipt links: typecheck, lint, all 121 tests and production build passed; live Supabase and interactive browser unverified.",
-  "latest_commit_sha": "3de4eae53b0414ba24bb4c91620882870b3a64ed",
-  "latest_confirmed_pushed_commit_sha": "3de4eae53b0414ba24bb4c91620882870b3a64ed",
-  "checkpoint_note": "Last verified pushed SHA before receipt links commit; phases remain incomplete.",
+  "test_status": "Finance date filters: typecheck, lint and focused finance tests passed; live Supabase and interactive browser unverified.",
+  "latest_commit_sha": "b6ae121ec8bc8794aee00d32e8f86e0b0f4ef319",
+  "latest_confirmed_pushed_commit_sha": "b6ae121ec8bc8794aee00d32e8f86e0b0f4ef319",
+  "checkpoint_note": "Last verified pushed SHA before transaction date-filter commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -204,5 +205,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push receipt links after validation, then continue remaining roadmap."
+  "next_executable_step": "Commit and push finance date filters after validation, then continue remaining roadmap."
 }
