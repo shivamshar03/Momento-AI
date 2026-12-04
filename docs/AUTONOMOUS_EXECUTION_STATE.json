@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "finance_transaction_text_search",
+  "current_feature": "goal_progress_history",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -82,7 +82,8 @@
     "finance_existing_file_receipt_links_managed_and_device",
     "finance_inclusive_transaction_date_filters",
     "finance_visible_page_csv_export",
-    "finance_owner_scoped_transaction_text_search"
+    "finance_owner_scoped_transaction_text_search",
+    "goal_progress_history_managed_and_device"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -116,7 +117,7 @@
     "finance_totals_no_forecasting_or_currency_conversion",
     "subscriptions_no_automatic_renewal_billing_or_attachments",
     "subscription_renewal_reminder_manual_one_time_unlinked",
-    "goals_no_progress_history_habit_links_or_ai_breakdown",
+    "goals_no_habit_links_or_ai_breakdown",
     "habits_no_automatic_reminders_schedule_history_or_goal_links",
     "journal_plain_text_no_attachments_voice_ai_reflections_or_private_vault",
     "finance_category_totals_top_20_plus_remainder_no_category_budgets",
@@ -146,7 +147,8 @@
     "habit_calendar_applies_current_schedule_retroactively",
     "journal_draft_preview_basic_markdown_only",
     "device_receipt_links_can_be_stale_after_file_deletion_picker_lists_loaded_files",
-    "finance_csv_export_current_page_only_no_full_dataset_export"
+    "finance_csv_export_current_page_only_no_full_dataset_export",
+    "goal_history_new_changes_only_latest_100_no_restore"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -161,10 +163,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "Finance text search: typecheck, lint, focused device, filter and migration/isolation tests passed; live Supabase and browser behavior unverified.",
-  "latest_commit_sha": "6766b5df59559370be9166a67919f08301fad2c0",
-  "latest_confirmed_pushed_commit_sha": "6766b5df59559370be9166a67919f08301fad2c0",
-  "checkpoint_note": "Last verified pushed SHA before finance text-search commit; phases remain incomplete.",
+  "test_status": "Goal history: typecheck, lint, all 126 tests and production build passed; live Supabase and browser behavior unverified.",
+  "latest_commit_sha": "4a7a086db1bff74235d3f0057357742cb5130e3e",
+  "latest_confirmed_pushed_commit_sha": "4a7a086db1bff74235d3f0057357742cb5130e3e",
+  "checkpoint_note": "Last verified pushed SHA before goal progress history commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -202,12 +204,13 @@
     "database/037_journal_tags.sql: production application unverified",
     "database/038_journal_tag_search.sql: production application unverified",
     "database/039_finance_receipts.sql: production application unverified",
-    "database/040_finance_search.sql: production application unverified"
+    "database/040_finance_search.sql: production application unverified",
+    "database/041_goal_progress_history.sql: production application unverified"
   ],
   "external_dependencies": [
     "Supabase Auth, PostgreSQL and Storage for managed mode",
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push finance text search after validation, then continue remaining roadmap."
+  "next_executable_step": "Commit and push goal history after validation, then continue remaining roadmap."
 }

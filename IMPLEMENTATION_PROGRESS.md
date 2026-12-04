@@ -381,3 +381,9 @@ Users can download the currently displayed transaction page as UTF-8 CSV, includ
 ### Finance transaction text search — Phase 2 increment
 
 Transactions can be searched by case-insensitive literal substring across description, category and notes, combined with type, currency and inclusive date filters before pagination. Managed search uses an owner-RLS invoker function with search text in the request body; device search is local. Case folding may differ across database and browser locales. Clearing search returns to the existing list path if the search migration is unavailable. `040_finance_search.sql` depends on 021 and is unverified in production. Focused literal-wildcard, filtering, pagination, migration-chain and two-user isolation tests, typecheck and lint passed; live Supabase and browser behavior remain unverified.
+
+### Goal progress history — Phase 2 increment
+
+New goals and subsequent changes to target, progress, unit or completion are recorded as read-only snapshots. Title and description edits alone do not create snapshots. Existing goals are not backfilled; their history begins with their first qualifying change after enablement. The view shows the newest 100 snapshots, and deleting a goal deletes its history. Managed history is owner scoped and written by a narrowly scoped trigger; device history is stored alongside goals in IndexedDB version 3. Changes in the same timestamp may be ordered by ID rather than their exact occurrence. `041_goal_progress_history.sql` depends on 031 and is unverified in production. Focused device-upgrade/cascade and managed isolation/permission tests, typecheck and lint passed; live Supabase and browser behavior remain unverified.
+
+After goal history, typecheck, lint, all 126 tests and the production build passed.

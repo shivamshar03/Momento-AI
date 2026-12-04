@@ -93,3 +93,5 @@ Receipt links reference existing owner-visible File memories and do not transmit
 Finance CSV export is generated locally from the visible page and includes notes. Formula-like cell values are prefixed with an apostrophe to reduce spreadsheet formula execution risk; exported files are not encrypted by the app.
 
 Managed finance search text is sent in request bodies and subject to owner RLS; this feature does not transmit transactions or queries to AI.
+
+Goal history is owner readable; managed clients cannot directly insert, alter or delete snapshots. A restricted trigger records goal changes, and deleting a goal cascades history. Device history is unencrypted browser-profile data.

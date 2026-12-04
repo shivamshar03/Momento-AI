@@ -15,3 +15,6 @@ export function goalReminder(goal: Pick<Goal, "title" | "target_date" | "complet
 export const milestoneInput = z.object({ title: z.string().trim().min(1).max(150), completed: z.boolean() }).strict();
 export type MilestoneInput = z.infer<typeof milestoneInput>;
 export type Milestone = MilestoneInput & { id: string; goal_id: string; created: string; updated: string };
+
+export type GoalHistory = { id: string; goal_id: string; target: number; progress: number; unit: string; completed: boolean; recorded_at: string };
+export function goalProgressChanged(before: Pick<Goal, "target" | "progress" | "unit" | "completed">, after: Pick<Goal, "target" | "progress" | "unit" | "completed">) { return before.target !== after.target || before.progress !== after.progress || before.unit !== after.unit || before.completed !== after.completed; }

@@ -91,3 +91,5 @@ A finance transaction can reference one existing File memory as its receipt. Man
 Finance transaction lists support inclusive date bounds combined with type and currency filters before pagination; summary calculations remain independent.
 
 Finance text search matches literal substrings in description, category and notes before pagination, with managed search scoped by owner RLS and device search local.
+
+Goal history records creation and changes to target, progress, unit or completion, starting when the feature is enabled. Managed snapshots are trigger-written; device snapshots share an IndexedDB transaction with the goal.

@@ -75,3 +75,5 @@ Apply `database/038_journal_tag_search.sql` after 026 and 037 for managed tag fi
 Apply `database/039_finance_receipts.sql` after 017 and 021 for managed receipt links. Other finance features remain available without it. Device finance storage upgrades to IndexedDB version 3; close other tabs if an upgrade is blocked. Production application remains unverified.
 
 Apply `database/040_finance_search.sql` after 021 for managed transaction text search. Existing browsing and filters remain available without it. Production application remains unverified.
+
+Apply `database/041_goal_progress_history.sql` after 031 for managed goal history; existing goal operations work without it. Device goals upgrade to IndexedDB version 3; close other tabs if an upgrade is blocked. Production application remains unverified.

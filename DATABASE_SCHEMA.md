@@ -73,3 +73,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `039_finance_receipts.sql` adds owner-scoped transaction-to-File links with composite foreign keys and cascade deletion of links. It depends on 017 and 021, has local migration and isolation tests, and is unverified in production.
 
 `040_finance_search.sql` adds owner-RLS invoker transaction substring search with optional filters and bounded pages. It depends on 021, passed local migration/isolation tests, and is unverified in production.
+
+`041_goal_progress_history.sql` adds owner-readable progress snapshots written by a restricted trigger and cascading with goal deletion. Existing goals are not backfilled. It depends on 031, passed local migration/isolation tests, and is unverified in production.
