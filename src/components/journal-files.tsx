@@ -1,0 +1,20 @@
+"use client";
+import { useEffect, useState, type FormEvent } from "react";
+import { json, useWorkspace, download } from "@/lib/client/workspace";
+import { deviceList } from "@/lib/client/device";
+import { deviceJournalFiles, deviceLinkJournalFile, deviceUnlinkJournalFile } from "@/lib/client/device-journal";
+import type { Memory } from "@/lib/memory";
+import { message } from "./dialogs";
+import { Button } from "./ui/button";
+type Link = { file_id: string; created: string; file: { id: string; title: string; kind: string } | null };
+export function JournalFiles({ entryId, managed, writable }: { entryId: string; managed: boolean; writable: boolean }) {
+  const files = useWorkspace((state) => state.items).filter((item) => item.kind === "File");
+  const [links, setLinks] = useState<Link[]>([]), [loading, setLoading] = useState(true), [failed, setFailed] = useState(false), [busy, setBusy] = useState(false), [reload, setReload] = useState(0), [status, setStatus] = useState(""), [confirm, setConfirm] = useState<string | null>(null);
+  useEffect(() => { let active = true; setLoading(true); setFailed(false); (managed ? json<Link[]>(`/api/journal/${entryId}/files`) : deviceJournalFiles(entryId)).then((rows) => { if (active) setLinks(rows); }).catch((error) => { if (active) { setFailed(true); setStatus(message(error)); } }).finally(() => { if (active) setLoading(false); }); return () => { active = false; }; }, [entryId, managed, reload]);
+  async function run(fn: () => Promise<void>, refresh = false) { setBusy(true); setStatus(""); try { await fn(); if (refresh) setReload((n) => n + 1); } catch (error) { setStatus(message(error)); } finally { setBusy(false); } }
+  function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const fileId = String(new FormData(event.currentTarget).get("file_id") || ""); void run(async () => { if (!fileId) throw new Error("Choose a File memory."); if (managed) await json(`/api/journal/${entryId}/files`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ file_id: fileId }) }); else await deviceLinkJournalFile(entryId, fileId); setStatus("File linked."); }, true); }
+  return <section><h4>Linked files</h4><p>Link existing File memories; they remain ordinary workspace files and do not gain extra journal protection. The first 100 links and currently loaded File memories are shown. Unlinking or deleting an entry does not delete a file.</p>{status && <p role="status">{status}</p>}{loading && <p role="status">Loading linked files…</p>}{!loading && !failed && !links.length && <p>No files linked.</p>}
+    {writable && !loading && !failed && links.length < 100 && <form className="editor" onSubmit={submit}><label>Choose a File memory<select name="file_id" defaultValue=""><option value="">Choose a file</option>{files.filter((file) => !links.some((link) => link.file_id === file.id)).map((file) => <option key={file.id} value={file.id}>{file.title}</option>)}</select></label><Button disabled={busy}>Link file</Button></form>}
+    {!failed && links.map((link) => <div key={link.file_id}><p>{link.file ? link.file.title : "File unavailable or no longer a File."} {link.file && <button disabled={busy} onClick={() => run(async () => { const file = managed ? await json<Memory>(`/api/memories/${link.file_id}`) : (await deviceList()).find((item) => item.id === link.file_id); if (!file || file.kind !== "File") throw new Error("File is unavailable."); await download(file, managed); })}>Download</button>}</p>{writable && (confirm === link.file_id ? <><button disabled={busy} onClick={() => run(async () => { if (managed) await json(`/api/journal/${entryId}/files`, { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ file_id: link.file_id }) }); else await deviceUnlinkJournalFile(entryId, link.file_id); setConfirm(null); setStatus("File link removed."); }, true)}>Confirm unlink</button><button onClick={() => setConfirm(null)}>Cancel</button></> : <button disabled={busy} onClick={() => setConfirm(link.file_id)}>Unlink file</button>)}</div>)}
+  </section>;
+}

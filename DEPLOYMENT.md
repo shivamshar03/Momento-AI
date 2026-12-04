@@ -83,3 +83,5 @@ Apply `database/042_goal_habits.sql` after 025 and 031 for managed goal–habit 
 Apply `database/043_upcoming_warranties.sql` after 017 for the managed warranty overview. Item operations remain available without it. Production application remains unverified.
 
 Apply `database/044_due_loans.sql` after 020 for the managed lending overview. Existing lending records remain available without it. Production application remains unverified.
+
+Apply `database/045_journal_files.sql` after 017 and 037 for managed journal file links. Existing journal operations remain available without it. Device journal storage upgrades to IndexedDB version 3; close other tabs if blocked. Production application remains unverified.

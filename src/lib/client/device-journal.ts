@@ -1,10 +1,12 @@
+import { z } from "zod";
+import { deviceList } from "./device";
 import { calendarDate } from "../calendar-date";
 import { journalInput, journalCalendarCounts, journalTagInput, type JournalEntry, type JournalInput, type JournalTag } from "../journal";
 let connection: Promise<IDBDatabase> | undefined;
 function database() {
   if (!connection) connection = new Promise((resolve, reject) => {
-    let blocked = false; const request = indexedDB.open("memento-journal-v1", 2);
-    request.onupgradeneeded = () => { if (!request.result.objectStoreNames.contains("entries")) request.result.createObjectStore("entries", { keyPath: "id" }); if (!request.result.objectStoreNames.contains("tags")) request.result.createObjectStore("tags", { keyPath: ["entry_id", "label"] }).createIndex("entry", "entry_id"); };
+    let blocked = false; const request = indexedDB.open("memento-journal-v1", 3);
+    request.onupgradeneeded = () => { if (!request.result.objectStoreNames.contains("entries")) request.result.createObjectStore("entries", { keyPath: "id" }); if (!request.result.objectStoreNames.contains("tags")) request.result.createObjectStore("tags", { keyPath: ["entry_id", "label"] }).createIndex("entry", "entry_id"); if (!request.result.objectStoreNames.contains("files")) request.result.createObjectStore("files", { keyPath: ["entry_id", "file_id"] }).createIndex("entry", "entry_id"); };
     request.onblocked = () => { blocked = true; connection = undefined; reject(new Error("Close other Memento tabs to upgrade journal storage.")); };
     request.onsuccess = () => { if (blocked) { request.result.close(); return; } request.result.onversionchange = () => { request.result.close(); connection = undefined; }; resolve(request.result); };
     request.onerror = () => { connection = undefined; reject(request.error); };
@@ -20,8 +22,8 @@ export async function deviceSaveJournal(input: JournalInput, id?: string) {
   if (id && !old) { await done; throw new Error("Journal entry not found."); } const now = new Date().toISOString(), item: JournalEntry = { ...value, id: id || crypto.randomUUID(), created: old?.created || now, updated: now }; store.put(item); await done; return item;
 }
 export async function deviceRemoveJournal(id: string) {
-  const db = await database(), tx = db.transaction(["entries", "tags"], "readwrite"), done = complete(tx), store = tx.objectStore("entries"), old = await read<JournalEntry | undefined>(store.get(id));
-  if (!old) { await done; throw new Error("Journal entry not found."); } store.delete(id); const tags = tx.objectStore("tags"), cursor = tags.index("entry").openKeyCursor(IDBKeyRange.only(id)); cursor.onsuccess = () => { const row = cursor.result; if (row) { tags.delete(row.primaryKey); row.continue(); } }; await done;
+  const db = await database(), tx = db.transaction(["entries", "tags", "files"], "readwrite"), done = complete(tx), store = tx.objectStore("entries"), old = await read<JournalEntry | undefined>(store.get(id));
+  if (!old) { await done; throw new Error("Journal entry not found."); } store.delete(id); const tags = tx.objectStore("tags"), cursor = tags.index("entry").openKeyCursor(IDBKeyRange.only(id)); cursor.onsuccess = () => { const row = cursor.result; if (row) { tags.delete(row.primaryKey); row.continue(); } }; const files = tx.objectStore("files"), fileCursor = files.index("entry").openKeyCursor(IDBKeyRange.only(id)); fileCursor.onsuccess = () => { const row = fileCursor.result; if (row) { files.delete(row.primaryKey); row.continue(); } }; await done;
 }
 
 export async function deviceJournalDay(day: string, page: number) {
@@ -44,4 +46,17 @@ export async function deviceAddJournalTag(entryId: string, raw: string) {
 export async function deviceRemoveJournalTag(entryId: string, raw: string) {
   const { label } = journalTagInput.parse({ label: raw }), db = await database(), tx = db.transaction("tags", "readwrite"), done = complete(tx), store = tx.objectStore("tags"), tag = await read<JournalTag | undefined>(store.get([entryId, label]));
   if (!tag) { await done; throw new Error("Journal tag not found."); } store.delete([entryId, label]); await done;
+}
+
+export async function deviceJournalFiles(entryId: string) {
+  z.string().uuid().parse(entryId); const db = await database(), links = await read<{ entry_id: string; file_id: string; created: string }[]>(db.transaction("files").objectStore("files").index("entry").getAll(entryId)), files = await deviceList();
+  return links.sort((a, b) => b.created.localeCompare(a.created) || b.file_id.localeCompare(a.file_id)).slice(0, 100).map((link) => { const file = files.find((item) => item.id === link.file_id && item.kind === "File"); return { file_id: link.file_id, created: link.created, file: file ? { id: file.id, title: file.title, kind: file.kind } : null }; });
+}
+export async function deviceLinkJournalFile(entryId: string, fileId: string) {
+  z.string().uuid().parse(entryId); z.string().uuid().parse(fileId); if (!(await deviceList()).some((item) => item.id === fileId && item.kind === "File")) throw new Error("File not found.");
+  const db = await database(), tx = db.transaction(["entries", "files"], "readwrite"), done = complete(tx), entry = await read<JournalEntry | undefined>(tx.objectStore("entries").get(entryId)), store = tx.objectStore("files"), existing = await read(store.get([entryId, fileId]));
+  if (!entry || existing) { await done; throw new Error(!entry ? "Journal entry not found." : "File is already linked."); } store.add({ entry_id: entryId, file_id: fileId, created: new Date().toISOString() }); await done;
+}
+export async function deviceUnlinkJournalFile(entryId: string, fileId: string) {
+  z.string().uuid().parse(entryId); z.string().uuid().parse(fileId); const db = await database(), tx = db.transaction("files", "readwrite"), done = complete(tx); tx.objectStore("files").delete([entryId, fileId]); await done;
 }

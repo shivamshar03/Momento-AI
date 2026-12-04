@@ -103,3 +103,5 @@ Upcoming warranty data is owner scoped and is not sent to AI by the overview.
 Lending overview records are owner scoped and are not sent to AI. Names are displayed as saved snapshots.
 
 Reminder calendar export includes the reminder title and notes in an unencrypted local file. Importing it into a calendar service may share those details with that service. Text is escaped to prevent injected calendar properties.
+
+Journal-linked files remain ordinary workspace File memories and do not gain separate password protection or end-to-end encryption. This feature does not send file contents or journal entries to AI, but the original File metadata remains available to normal workspace features. Device links are unencrypted browser-profile data.

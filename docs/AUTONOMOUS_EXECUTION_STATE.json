@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_and_phase_3_increments_phase_1_incomplete",
-  "current_feature": "reminder_icalendar_export",
+  "current_feature": "journal_file_links",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -91,7 +91,8 @@
     "reminder_month_calendar_loaded_workspace",
     "overview_upcoming_item_warranties",
     "overview_due_lending_records",
-    "reminder_standalone_icalendar_export"
+    "reminder_standalone_icalendar_export",
+    "journal_existing_file_links_managed_and_device"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -127,7 +128,7 @@
     "subscription_renewal_reminder_manual_one_time_unlinked",
     "goals_no_ai_breakdown",
     "habits_no_automatic_reminders_schedule_history_or_goal_links",
-    "journal_plain_text_no_attachments_voice_ai_reflections_or_private_vault",
+    "journal_plain_text_no_voice_ai_reflections_or_private_vault",
     "finance_category_totals_top_20_plus_remainder_no_category_budgets",
     "budgets_monthly_per_currency_no_category_recurrence_or_alerts",
     "habit_calendar_streak_bounded_365_dates",
@@ -162,7 +163,8 @@
     "calendar_reminders_only_loaded_workspace_device_timezone_no_provider_integration",
     "warranty_overview_next_30_days_manual_dates_no_automatic_notifications",
     "lending_overview_dated_outstanding_only_no_automatic_notifications",
-    "calendar_export_single_snapshot_no_alarm_recurrence_or_sync"
+    "calendar_export_single_snapshot_no_alarm_recurrence_or_sync",
+    "journal_files_existing_workspace_files_first_100_no_separate_encryption_device_stale_links"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -177,10 +179,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "Before export: typecheck, lint, all 131 tests and production build passed. Export: focused format and injection tests, typecheck and lint passed; browser and external-calendar behavior unverified.",
-  "latest_commit_sha": "73056afae093c0b6b00ac58610fdd1ebcab57f90",
-  "latest_confirmed_pushed_commit_sha": "73056afae093c0b6b00ac58610fdd1ebcab57f90",
-  "checkpoint_note": "Last verified pushed SHA before reminder iCalendar export commit; phases remain incomplete.",
+  "test_status": "Journal File links: typecheck, lint and focused upgrade/cascade and cross-user isolation tests passed; live Supabase and browser behavior unverified.",
+  "latest_commit_sha": "b8c6f8e6b0d0474184010c930fc46abfad894803",
+  "latest_confirmed_pushed_commit_sha": "b8c6f8e6b0d0474184010c930fc46abfad894803",
+  "checkpoint_note": "Last verified pushed SHA before journal File links commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -222,12 +224,13 @@
     "database/041_goal_progress_history.sql: production application unverified",
     "database/042_goal_habits.sql: production application unverified",
     "database/043_upcoming_warranties.sql: production application unverified",
-    "database/044_due_loans.sql: production application unverified"
+    "database/044_due_loans.sql: production application unverified",
+    "database/045_journal_files.sql: production application unverified"
   ],
   "external_dependencies": [
     "Supabase Auth, PostgreSQL and Storage for managed mode",
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push reminder calendar export, then continue remaining roadmap."
+  "next_executable_step": "Commit and push journal File links, then continue remaining roadmap."
 }

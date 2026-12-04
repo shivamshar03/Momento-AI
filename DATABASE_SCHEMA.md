@@ -81,3 +81,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `043_upcoming_warranties.sql` adds an owner-RLS invoker function for the next 30 calendar days of item warranty expirations, limited to six rows. It depends on 017, passed local isolation tests and is unverified in production.
 
 `044_due_loans.sql` adds an owner-RLS invoker function for overdue and upcoming dated outstanding loans, limited to six rows. It depends on 020, passed local isolation tests and is unverified in production.
+
+`045_journal_files.sql` adds owner-scoped journal-to-File links with composite foreign keys cascading when either parent is deleted. It depends on 017 and 037, passed local migration/isolation tests and is unverified in production.
