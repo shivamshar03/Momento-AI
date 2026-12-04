@@ -1,0 +1,22 @@
+import { z } from "zod";
+import { identity, HttpError } from "@/lib/server/auth";
+import { handle, protectMutation } from "@/lib/server/http";
+type Context = { params: Promise<{ id: string }> };
+const input = z.object({ habit_id: z.string().uuid() }).strict();
+export function GET(req: Request, ctx: Context) { return handle(async () => {
+  const { client, user } = await identity(req), id = z.string().uuid().parse((await ctx.params).id);
+  const links = await client.from("goal_habits").select("habit_id,created").eq("owner", user.id).eq("goal_id", id).order("created", { ascending: false }).order("habit_id", { ascending: false }).limit(100);
+  if (links.error) throw new HttpError(503, "Linked habits are unavailable. Check database setup.");
+  const ids = links.data.map((item) => item.habit_id), habits = ids.length ? await client.from("habits").select("id,title,archived").eq("owner", user.id).in("id", ids) : { data: [], error: null };
+  if (habits.error) throw new HttpError(503, "Linked habits are unavailable.");
+  return links.data.map((link) => ({ ...link, habit: habits.data.find((habit) => habit.id === link.habit_id) || null }));
+}, req); }
+export function POST(req: Request, ctx: Context) { return handle(async () => {
+  protectMutation(req); const { client, user } = await identity(req, "writable"), id = z.string().uuid().parse((await ctx.params).id), { habit_id } = input.parse(await req.json());
+  const { error } = await client.from("goal_habits").insert({ owner: user.id, goal_id: id, habit_id });
+  if (error?.code === "23503") throw new HttpError(404, "Goal or habit not found."); if (error?.code === "23505") throw new HttpError(409, "Habit is already linked."); if (error) throw new HttpError(503, "Habit could not be linked."); return { linked: true };
+}, req); }
+export function DELETE(req: Request, ctx: Context) { return handle(async () => {
+  protectMutation(req); const { client, user } = await identity(req, "writable"), id = z.string().uuid().parse((await ctx.params).id), { habit_id } = input.parse(await req.json());
+  const { error } = await client.from("goal_habits").delete().eq("owner", user.id).eq("goal_id", id).eq("habit_id", habit_id); if (error) throw new HttpError(503, "Habit could not be unlinked."); return { deleted: true };
+}, req); }

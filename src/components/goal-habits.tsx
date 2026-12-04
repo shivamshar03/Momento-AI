@@ -1,0 +1,20 @@
+"use client";
+import { useEffect, useState, type FormEvent } from "react";
+import { json } from "@/lib/client/workspace";
+import { deviceHabits } from "@/lib/client/device-habits";
+import { deviceGoalHabits, deviceLinkGoalHabit, deviceUnlinkGoalHabit } from "@/lib/client/device-goals";
+import type { Habit } from "@/lib/habits";
+import { message } from "./dialogs";
+import { Button } from "./ui/button";
+type Link = { habit_id: string; created: string; habit: { id: string; title: string; archived: boolean } | null };
+function today() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+export function GoalHabits({ goalId, managed, writable }: { goalId: string; managed: boolean; writable: boolean }) {
+  const [links, setLinks] = useState<Link[]>([]), [choices, setChoices] = useState<Habit[]>([]), [loading, setLoading] = useState(true), [failed, setFailed] = useState(false), [busy, setBusy] = useState(false), [reload, setReload] = useState(0), [status, setStatus] = useState(""), [confirm, setConfirm] = useState<string | null>(null);
+  useEffect(() => { let active = true; setLoading(true); setFailed(false); const day = today(); Promise.all([managed ? json<Link[]>(`/api/goals/${goalId}/habits`) : deviceGoalHabits(goalId), managed ? json<{ items: Habit[] }>(`/api/habits?page=0&day=${day}`) : deviceHabits(0, day)]).then(([rows, habits]) => { if (active) { setLinks(rows); setChoices(habits.items); } }).catch((error) => { if (active) { setFailed(true); setStatus(message(error)); } }).finally(() => { if (active) setLoading(false); }); return () => { active = false; }; }, [goalId, managed, reload]);
+  async function run(fn: () => Promise<void>) { setBusy(true); setStatus(""); try { await fn(); setReload((n) => n + 1); } catch (error) { setStatus(message(error)); } finally { setBusy(false); } }
+  function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const habitId = String(new FormData(event.currentTarget).get("habit_id") || ""); void run(async () => { if (!habitId) throw new Error("Choose a habit."); if (managed) await json(`/api/goals/${goalId}/habits`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ habit_id: habitId }) }); else await deviceLinkGoalHabit(goalId, habitId); setStatus("Habit linked."); }); }
+  return <section><h4>Linked habits</h4><p>Links are for reference; habit check-ins do not automatically change goal progress. The first 100 links and 25 most recently updated habits are shown. Removing a link does not delete the habit.</p>{status && <p role="status">{status}</p>}{loading && <p role="status">Loading linked habits…</p>}{!loading && !failed && !links.length && <p>No habits linked.</p>}
+    {writable && !loading && !failed && <form className="editor" onSubmit={submit}><label>Choose a habit<select name="habit_id" defaultValue=""><option value="">Choose a habit</option>{choices.filter((habit) => !links.some((link) => link.habit_id === habit.id)).map((habit) => <option key={habit.id} value={habit.id}>{habit.title}{habit.archived ? " (archived)" : ""}</option>)}</select></label><Button disabled={busy}>Link habit</Button></form>}
+    {!failed && links.map((link) => <div key={link.habit_id}><p>{link.habit ? `${link.habit.title}${link.habit.archived ? " (archived)" : ""}` : "Habit unavailable; you can remove the link."}</p>{writable && (confirm === link.habit_id ? <><button disabled={busy} onClick={() => run(async () => { if (managed) await json(`/api/goals/${goalId}/habits`, { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ habit_id: link.habit_id }) }); else await deviceUnlinkGoalHabit(goalId, link.habit_id); setConfirm(null); setStatus("Habit link removed."); })}>Confirm unlink</button><button onClick={() => setConfirm(null)}>Cancel</button></> : <button disabled={busy} onClick={() => setConfirm(link.habit_id)}>Unlink habit</button>)}</div>)}
+  </section>;
+}

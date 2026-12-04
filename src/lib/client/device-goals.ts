@@ -1,9 +1,11 @@
+import { z } from "zod";
+import { deviceGetHabit } from "./device-habits";
 import { goalInput, milestoneInput, goalProgressChanged, type GoalHistory, type Goal, type GoalInput, type Milestone, type MilestoneInput } from "../goals";
 let connection: Promise<IDBDatabase> | undefined;
 function database() {
   if (!connection) connection = new Promise((resolve, reject) => {
-    let blocked = false; const request = indexedDB.open("memento-goals-v1", 3);
-    request.onupgradeneeded = () => { if (!request.result.objectStoreNames.contains("goals")) request.result.createObjectStore("goals", { keyPath: "id" }); if (!request.result.objectStoreNames.contains("milestones")) request.result.createObjectStore("milestones", { keyPath: "id" }).createIndex("goal", "goal_id"); if (!request.result.objectStoreNames.contains("history")) request.result.createObjectStore("history", { keyPath: "id" }).createIndex("goal", "goal_id"); };
+    let blocked = false; const request = indexedDB.open("memento-goals-v1", 4);
+    request.onupgradeneeded = () => { if (!request.result.objectStoreNames.contains("goals")) request.result.createObjectStore("goals", { keyPath: "id" }); if (!request.result.objectStoreNames.contains("milestones")) request.result.createObjectStore("milestones", { keyPath: "id" }).createIndex("goal", "goal_id"); if (!request.result.objectStoreNames.contains("history")) request.result.createObjectStore("history", { keyPath: "id" }).createIndex("goal", "goal_id"); if (!request.result.objectStoreNames.contains("habit_links")) request.result.createObjectStore("habit_links", { keyPath: ["goal_id", "habit_id"] }).createIndex("goal", "goal_id"); };
     request.onblocked = () => { blocked = true; connection = undefined; reject(new Error("Close other Memento tabs to upgrade goals storage.")); };
     request.onsuccess = () => { if (blocked) { request.result.close(); return; } request.result.onversionchange = () => { request.result.close(); connection = undefined; }; resolve(request.result); };
     request.onerror = () => { connection = undefined; reject(request.error); };
@@ -21,8 +23,8 @@ export async function deviceSaveGoal(input: GoalInput, id?: string) {
   const now = new Date().toISOString(), item: Goal = { ...value, priority: value.priority ?? old?.priority ?? "", horizon: value.horizon ?? old?.horizon ?? "", id: id || crypto.randomUUID(), created: old?.created || now, updated: now }; store.put(item); if (!old || goalProgressChanged(old, item)) tx.objectStore("history").add({ id: crypto.randomUUID(), goal_id: item.id, target: item.target, progress: item.progress, unit: item.unit, completed: item.completed, recorded_at: now }); await done; return item;
 }
 export async function deviceRemoveGoal(id: string) {
-  const db = await database(), tx = db.transaction(["goals", "milestones", "history"], "readwrite"), done = complete(tx), store = tx.objectStore("goals"), old = await read<Goal | undefined>(store.get(id));
-  if (!old) { await done; throw new Error("Goal not found."); } store.delete(id); const milestones = tx.objectStore("milestones"), cursor = milestones.index("goal").openKeyCursor(IDBKeyRange.only(id)); cursor.onsuccess = () => { const row = cursor.result; if (row) { milestones.delete(row.primaryKey); row.continue(); } }; const history = tx.objectStore("history"), historyCursor = history.index("goal").openKeyCursor(IDBKeyRange.only(id)); historyCursor.onsuccess = () => { const row = historyCursor.result; if (row) { history.delete(row.primaryKey); row.continue(); } }; await done;
+  const db = await database(), tx = db.transaction(["goals", "milestones", "history", "habit_links"], "readwrite"), done = complete(tx), store = tx.objectStore("goals"), old = await read<Goal | undefined>(store.get(id));
+  if (!old) { await done; throw new Error("Goal not found."); } store.delete(id); const milestones = tx.objectStore("milestones"), cursor = milestones.index("goal").openKeyCursor(IDBKeyRange.only(id)); cursor.onsuccess = () => { const row = cursor.result; if (row) { milestones.delete(row.primaryKey); row.continue(); } }; const history = tx.objectStore("history"), historyCursor = history.index("goal").openKeyCursor(IDBKeyRange.only(id)); historyCursor.onsuccess = () => { const row = historyCursor.result; if (row) { history.delete(row.primaryKey); row.continue(); } }; const links = tx.objectStore("habit_links"), linkCursor = links.index("goal").openKeyCursor(IDBKeyRange.only(id)); linkCursor.onsuccess = () => { const row = linkCursor.result; if (row) { links.delete(row.primaryKey); row.continue(); } }; await done;
 }
 
 export async function deviceMilestones(goalId: string) {
@@ -40,4 +42,18 @@ export async function deviceRemoveMilestone(goalId: string, id: string) {
 
 export async function deviceGoalHistory(goalId: string) {
   const db = await database(), rows = await read<GoalHistory[]>(db.transaction("history").objectStore("history").index("goal").getAll(goalId)); return rows.sort((a, b) => b.recorded_at.localeCompare(a.recorded_at) || b.id.localeCompare(a.id)).slice(0, 100);
+}
+
+export async function deviceGoalHabits(goalId: string) {
+  z.string().uuid().parse(goalId); const db = await database(), links = await read<{ goal_id: string; habit_id: string; created: string }[]>(db.transaction("habit_links").objectStore("habit_links").index("goal").getAll(goalId));
+  links.sort((a, b) => b.created.localeCompare(a.created) || b.habit_id.localeCompare(a.habit_id));
+  return Promise.all(links.slice(0, 100).map(async (link) => { const habit = await deviceGetHabit(link.habit_id); return { habit_id: link.habit_id, created: link.created, habit: habit ? { id: habit.id, title: habit.title, archived: habit.archived } : null }; }));
+}
+export async function deviceLinkGoalHabit(goalId: string, habitId: string) {
+  z.string().uuid().parse(goalId); z.string().uuid().parse(habitId); if (!await deviceGetHabit(habitId)) throw new Error("Habit not found.");
+  const db = await database(), tx = db.transaction(["goals", "habit_links"], "readwrite"), done = complete(tx), goal = await read<Goal | undefined>(tx.objectStore("goals").get(goalId)), links = tx.objectStore("habit_links"), old = await read(links.get([goalId, habitId]));
+  if (!goal || old) { await done; throw new Error(!goal ? "Goal not found." : "Habit is already linked."); } links.add({ goal_id: goalId, habit_id: habitId, created: new Date().toISOString() }); await done;
+}
+export async function deviceUnlinkGoalHabit(goalId: string, habitId: string) {
+  z.string().uuid().parse(goalId); z.string().uuid().parse(habitId); const db = await database(), tx = db.transaction("habit_links", "readwrite"), done = complete(tx); tx.objectStore("habit_links").delete([goalId, habitId]); await done;
 }

@@ -93,3 +93,5 @@ Finance transaction lists support inclusive date bounds combined with type and c
 Finance text search matches literal substrings in description, category and notes before pagination, with managed search scoped by owner RLS and device search local.
 
 Goal history records creation and changes to target, progress, unit or completion, starting when the feature is enabled. Managed snapshots are trigger-written; device snapshots share an IndexedDB transaction with the goal.
+
+Goal–habit links are references, independent of progress and check-ins. Managed links cascade when either parent is deleted. Device goals and habits are in separate IndexedDB databases, so a deleted habit can leave a removable stale goal link.

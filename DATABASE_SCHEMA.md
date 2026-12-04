@@ -75,3 +75,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `040_finance_search.sql` adds owner-RLS invoker transaction substring search with optional filters and bounded pages. It depends on 021, passed local migration/isolation tests, and is unverified in production.
 
 `041_goal_progress_history.sql` adds owner-readable progress snapshots written by a restricted trigger and cascading with goal deletion. Existing goals are not backfilled. It depends on 031, passed local migration/isolation tests, and is unverified in production.
+
+`042_goal_habits.sql` adds owner-scoped goal–habit links with composite foreign keys cascading on either parent deletion. It depends on 025 and 031, passed local migration/isolation tests and is unverified in production.

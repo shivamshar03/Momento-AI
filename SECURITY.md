@@ -95,3 +95,5 @@ Finance CSV export is generated locally from the visible page and includes notes
 Managed finance search text is sent in request bodies and subject to owner RLS; this feature does not transmit transactions or queries to AI.
 
 Goal history is owner readable; managed clients cannot directly insert, alter or delete snapshots. A restricted trigger records goal changes, and deleting a goal cascades history. Device history is unencrypted browser-profile data.
+
+Goal–habit links use owner-scoped policies and composite owner foreign keys in managed mode. Device links are unencrypted browser-profile data and are not sent to AI.

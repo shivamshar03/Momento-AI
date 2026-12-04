@@ -60,3 +60,7 @@ export async function deviceHabitCalendar(id: string, month: string) {
   const checks = await read<Checkin[]>(tx.objectStore("checkins").getAll(IDBKeyRange.bound([id, start], [id, end], false, true)));
   return checks.map((row) => row.day);
 }
+
+export async function deviceGetHabit(id: string) {
+  const db = await database(); return (await read<StoredHabit | undefined>(db.transaction("habits").objectStore("habits").get(id))) || null;
+}
