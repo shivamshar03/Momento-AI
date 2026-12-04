@@ -117,3 +117,5 @@ The workspace creation timeline filters and pages currently loaded memories loca
 Plain-text file capture explicitly downloads or reads a .txt/.md file into the browser, validates bounded UTF-8 text, and prepares a separate unsaved note for review. It is not PDF/OCR extraction.
 
 Quick Capture can use the browser speech-recognition API after a user action; final transcripts enter an unsaved draft. Browser/provider availability and audio processing are outside the app’s control.
+
+The initial Connections view visualizes existing collection membership from loaded workspace records locally; it does not infer or persist graph relationships.

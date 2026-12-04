@@ -5,6 +5,7 @@ import {
   Bell,
   CalendarDays,
   History,
+  Network,
   ChevronDown,
   Shield,
   Layers3,
@@ -55,6 +56,7 @@ import { Habits } from "./habits";
 import { Journal } from "./journal";
 import { ReminderCalendar } from "./reminder-calendar";
 import { Timeline } from "./timeline";
+import { MemoryGraph } from "./memory-graph";
 import type { TransactionInput } from "@/lib/finance";
 import type { AiMemoryInput } from "@/lib/ai-memory";
 import { Button } from "./ui/button";
@@ -72,6 +74,7 @@ const navigation: [string, LucideIcon][] = [
   ["Habits", CheckCircle2],
   ["Journal", BookOpen],
   ["Timeline", History],
+  ["Connections", Network],
   ["Ask Memento", Sparkles],
   ["AI memories", Brain],
 ];
@@ -89,6 +92,7 @@ const descriptions: Record<string, string> = {
   Habits: "Build a record of daily routines.",
   Journal: "Keep a record of your thoughts.",
   Timeline: "Browse when workspace memories were created.",
+  Connections: "Explore workspace collection membership.",
   "Ask Memento": "Find answers across your saved memories.",
   "AI memories": "Manage what the assistant may remember.",
 };
@@ -480,7 +484,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
                   "Memories in your " + view.toLowerCase() + " collection."}
               </p>
             </div>
-            {access.writable && view !== "People" && view !== "Locations" && view !== "Finance" && view !== "Subscriptions" && view !== "Goals" && view !== "Habits" && view !== "Journal" && view !== "Timeline" && view !== "AI memories" && (
+            {access.writable && view !== "People" && view !== "Locations" && view !== "Finance" && view !== "Subscriptions" && view !== "Goals" && view !== "Habits" && view !== "Journal" && view !== "Timeline" && view !== "Connections" && view !== "AI memories" && (
               <Button
                 onClick={() =>
                   create(view === "Reminders" ? "Reminder" : "Note")
@@ -561,6 +565,8 @@ export default function Workspace({ managed }: { managed: boolean }) {
             <Journal managed={managed} writable={access.writable} />
           ) : view === "Timeline" ? (
             <Timeline items={items} open={show} />
+          ) : view === "Connections" ? (
+            <MemoryGraph items={items} open={show} />
           ) : view === "AI memories" && access.ai ? (
             <AiMemories managed={managed} writable={access.writable} initialSuggestion={memorySuggestion} initialDraft={memoryDraft} />
           ) : view === "Ask Memento" ? (
