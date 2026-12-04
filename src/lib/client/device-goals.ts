@@ -44,11 +44,15 @@ export async function deviceGoalHistory(goalId: string) {
   const db = await database(), rows = await read<GoalHistory[]>(db.transaction("history").objectStore("history").index("goal").getAll(goalId)); return rows.sort((a, b) => b.recorded_at.localeCompare(a.recorded_at) || b.id.localeCompare(a.id)).slice(0, 100);
 }
 
-export async function deviceGoalHabits(goalId: string) {
-  z.string().uuid().parse(goalId); const db = await database(), links = await read<{ goal_id: string; habit_id: string; created: string }[]>(db.transaction("habit_links").objectStore("habit_links").index("goal").getAll(goalId));
-  links.sort((a, b) => b.created.localeCompare(a.created) || b.habit_id.localeCompare(a.habit_id));
-  return Promise.all(links.slice(0, 100).map(async (link) => { const habit = await deviceGetHabit(link.habit_id); return { habit_id: link.habit_id, created: link.created, habit: habit ? { id: habit.id, title: habit.title, archived: habit.archived } : null }; }));
+async function deviceGoalHabitList(goalId: string, page: number | null) {
+  z.string().uuid().parse(goalId); if (page !== null) z.number().int().min(0).max(10000).parse(page);
+  const db = await database(), links = await read<{ goal_id: string; habit_id: string; created: string }[]>(db.transaction("habit_links").objectStore("habit_links").index("goal").getAll(goalId));
+  links.sort((a, b) => b.created.localeCompare(a.created) || b.habit_id.localeCompare(a.habit_id)); const visible = page === null ? links.slice(0, 100) : links.slice(page * 25, page * 25 + 25);
+  const items = await Promise.all(visible.map(async (link) => { const habit = await deviceGetHabit(link.habit_id); return { habit_id: link.habit_id, created: link.created, habit: habit ? { id: habit.id, title: habit.title, archived: habit.archived } : null }; }));
+  return { items, nextPage: page !== null && links.length > (page + 1) * 25 ? page + 1 : null };
 }
+export async function deviceGoalHabits(goalId: string) { return (await deviceGoalHabitList(goalId, null)).items; }
+export async function deviceGoalHabitPage(goalId: string, page: number) { return deviceGoalHabitList(goalId, page); }
 export async function deviceLinkGoalHabit(goalId: string, habitId: string) {
   z.string().uuid().parse(goalId); z.string().uuid().parse(habitId); if (!await deviceGetHabit(habitId)) throw new Error("Habit not found.");
   const db = await database(), tx = db.transaction(["goals", "habit_links"], "readwrite"), done = complete(tx), goal = await read<Goal | undefined>(tx.objectStore("goals").get(goalId)), links = tx.objectStore("habit_links"), old = await read(links.get([goalId, habitId]));

@@ -395,3 +395,7 @@ Goals can reference habits in managed and device modes. Links do not change goal
 ### Goal habit picker pagination — Phase 2 increment
 
 The goal habit picker now browses existing habits in 25-record pages instead of limiting selection to the first page. The linked-habit display remains limited to 100 links, so a link beyond that display can still produce an already-linked response if selected again. Existing managed and device habit pagination is reused; no migration is needed. Focused multi-page device linking and habit tests, typecheck and lint passed; browser and live Supabase interaction remain unverified.
+
+### Goal linked-habit pagination — Phase 2 increment
+
+Linked habits can be browsed in pages of 25 in managed and device modes; the existing unpaged API continues to return up to 100 for compatibility. Newly linked habits return the view to the first page. A habit linked on another page can still appear in the picker and returns an already-linked response if selected. Device pagination is computed locally and does not provide a stable snapshot during concurrent changes. No migration is needed. Focused tests cover more than 100 device links, legacy behavior, cascade and migration isolation; typecheck and lint passed. Live Supabase and browser interaction remain unverified.

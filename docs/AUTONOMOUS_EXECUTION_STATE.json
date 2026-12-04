@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_personal_management_started_phase_1_incomplete",
-  "current_feature": "goal_habit_picker_pagination",
+  "current_feature": "goal_linked_habit_pagination",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -85,7 +85,8 @@
     "finance_owner_scoped_transaction_text_search",
     "goal_progress_history_managed_and_device",
     "goal_habit_reference_links_managed_and_device",
-    "goal_habit_picker_pagination"
+    "goal_habit_picker_pagination",
+    "goal_linked_habit_pagination"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -151,7 +152,7 @@
     "device_receipt_links_can_be_stale_after_file_deletion_picker_lists_loaded_files",
     "finance_csv_export_current_page_only_no_full_dataset_export",
     "goal_history_new_changes_only_latest_100_no_restore",
-    "goal_habit_links_reference_only_no_auto_progress_first_100_links_device_stale_links"
+    "goal_habit_links_reference_only_no_auto_progress_device_stale_links"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -166,10 +167,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "Habit-picker pagination: typecheck, lint and focused multi-page device linking/habit tests passed; live Supabase and browser behavior unverified.",
-  "latest_commit_sha": "f7f51daa17f88893109206278203d1fee05d5129",
-  "latest_confirmed_pushed_commit_sha": "f7f51daa17f88893109206278203d1fee05d5129",
-  "checkpoint_note": "Last verified pushed SHA before goal habit-picker pagination commit; phases remain incomplete.",
+  "test_status": "Linked-habit pagination: typecheck, lint and focused >100-link device and migration/isolation tests passed; live Supabase and browser behavior unverified.",
+  "latest_commit_sha": "38d56cce106fa6378a4acb45957bb75409a41b46",
+  "latest_confirmed_pushed_commit_sha": "38d56cce106fa6378a4acb45957bb75409a41b46",
+  "checkpoint_note": "Last verified pushed SHA before linked-habit pagination commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -216,5 +217,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push goal habit-picker pagination, then continue remaining roadmap."
+  "next_executable_step": "Commit and push linked-habit pagination, then continue remaining roadmap."
 }
