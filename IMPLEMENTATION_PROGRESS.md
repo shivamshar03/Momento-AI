@@ -455,3 +455,7 @@ An active reminder can repeat every 24 or 168 elapsed hours. Completing an occur
 Recurrence regression coverage also checks stale completion attempts, changing type while recurrence is active, and completing normally after repeat is disabled. Focused tests, typecheck and lint passed.
 
 In an isolated local device-mode browser test with sample data, enabling daily repeat, snoozing and completing the occurrence advanced the reminder to the next scheduled day at the original time. Managed production delivery and simultaneous requests remain unverified.
+
+### Reviewed AI-memory version copy — Phase 1/4 increment
+
+An earlier AI-memory version can be copied into a separate unsaved new-memory draft for review. The current memory is not overwritten, and approval for AI or local assistant use is reset to off even if the historical version was approved. Saving remains explicit and duplicate warnings apply. This is not an in-place restore. No migration is required. Focused consent, validation and owner-isolation tests, typecheck and lint passed; browser interaction remains unverified.

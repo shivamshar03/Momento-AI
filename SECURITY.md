@@ -113,3 +113,5 @@ Plain-text capture does not send content to an AI provider. If the user saves th
 Browser voice capture is opt-in per session. The browser may send microphone audio to its speech service even in device mode; the app does not store audio. A user can separately choose AI preview, which sends the resulting text to the configured AI provider.
 
 Reminder recurrence settings are owner scoped and require writable access. Managed notification actions still match the displayed due time; device recurrence is unencrypted browser-profile data.
+
+Copying an AI-memory version creates an unapproved draft; prior consent is not inherited.

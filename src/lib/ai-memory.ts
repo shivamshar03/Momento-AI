@@ -53,6 +53,11 @@ export function prepareMemorySuggestion(value: unknown): AiMemoryInput {
   return { ...parsed, provenance: "AI suggestion from text supplied by me", confidence: "inferred", include_in_ai: false };
 }
 export type AiMemoryVersion = AiMemoryInput & { id: string; changed_at: string };
+/** A historical copy is a new, unapproved draft and never changes the source. */
+export function copyAiMemoryVersion(version: AiMemoryVersion): AiMemoryInput {
+  const { id: _id, changed_at: _changedAt, ...content } = version; void _id; void _changedAt;
+  return aiMemoryInput.parse({ ...content, include_in_ai: false });
+}
 
 /** Rank approved candidates by cosine similarity; vectors are never persisted here. */
 export function rankSemanticAiMemories<T>(query: number[], candidates: { item: T; vector: number[] }[]) {
