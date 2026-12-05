@@ -119,3 +119,5 @@ Copying an AI-memory version creates an unapproved draft; prior consent is not i
 Tasks use owner-scoped RLS and writable-account restrictions in managed mode. Device tasks are unencrypted browser-profile data. Task notes are not sent to AI by this feature.
 
 Task subtasks are owner scoped in managed mode and unencrypted browser-profile data in device mode.
+
+Task history includes prior titles and notes. Managed history is owner readable and trigger written; device history is unencrypted browser-profile data. Deleting a task cascades its history.

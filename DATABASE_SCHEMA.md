@@ -89,3 +89,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `047_tasks.sql` adds owner-scoped tasks with status, priority and due date. It depends on 003, passed local migration/isolation tests and is unverified in production.
 
 `048_task_subtasks.sql` adds owner-scoped subtasks with a composite task/owner foreign key and cascading deletion. It depends on 047, passed local isolation tests and is unverified in production.
+
+`049_task_history.sql` adds owner-readable task snapshots written by a restricted trigger and cascading on task deletion. It depends on 048, passed local isolation tests and is unverified in production.

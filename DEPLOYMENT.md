@@ -93,3 +93,5 @@ Apply `database/046_reminder_recurrence.sql` after 003 and 017 for managed recur
 Apply `database/047_tasks.sql` after 003 for managed tasks. Device tasks use a separate IndexedDB database. Production application remains unverified.
 
 Apply `database/048_task_subtasks.sql` after 047 for managed subtasks. Device task storage upgrades to IndexedDB version 2; close other tabs if blocked. Production application remains unverified.
+
+Apply `database/049_task_history.sql` after 048 for managed task history. Device task storage upgrades to IndexedDB version 3; close other tabs if blocked. Production application remains unverified.

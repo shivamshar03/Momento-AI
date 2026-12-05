@@ -473,3 +473,9 @@ Managed and device workspaces can create, edit, delete and move tasks between To
 Tasks can have separately managed subtasks with titles and completion states in managed and device modes. The first 100 are shown; completing a subtask does not automatically change the parent status. Deleting a task removes its subtasks. Managed storage uses owner-scoped RLS and a composite owner/task foreign key; device task storage upgrades to IndexedDB version 2. `048_task_subtasks.sql` depends on 047 and is unverified in production. Focused upgrade, deletion, isolation and read-only tests passed; live Supabase and browser interaction remain unverified.
 
 Subtask milestone validation: typecheck, lint, all 146 tests and the production build passed. An isolated device-mode browser test added and completed a sample subtask.
+
+### Task history — Phase 3 increment
+
+Task creation and changes to task title, notes, status, priority or due date create read-only snapshots, with the latest 100 shown. Existing tasks are not backfilled; their history starts with the first qualifying change after enablement. Subtask changes are not included. Deleting a task deletes its history. Managed snapshots are trigger-written and owner readable; device task storage upgrades to IndexedDB version 3. Snapshots with identical timestamps may be ordered by ID rather than exact occurrence. `049_task_history.sql` depends on 048 and is unverified in production. Focused upgrade, cascade, permissions and isolation tests passed; live Supabase and browser interaction remain unverified.
+
+Task-history milestone validation: typecheck, lint, all 147 tests and the production build passed. An isolated device-mode browser test changed a sample task and displayed the resulting snapshot.

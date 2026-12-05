@@ -125,3 +125,5 @@ Recurring reminders use a schedule anchor distinct from the snoozed due time. Co
 Tasks are a separate owner-scoped managed table or local IndexedDB store. The list and board display the current paginated task set; task dates do not schedule reminder delivery.
 
 Subtasks belong to tasks and cascade on parent deletion; their completion state does not automatically change the parent.
+
+Task snapshots record creation and qualifying changes after enablement, without recording subtask changes or backfilling earlier tasks.

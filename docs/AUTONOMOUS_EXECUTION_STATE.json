@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_to_5_increments_phase_1_incomplete",
-  "current_feature": "task_subtasks",
+  "current_feature": "task_history",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -102,7 +102,8 @@
     "recurrence_stale_action_regression",
     "reviewed_ai_memory_version_copy_as_new_draft",
     "core_task_manager_managed_device_list_board",
-    "task_subtasks_managed_and_device"
+    "task_subtasks_managed_and_device",
+    "task_history_managed_and_device"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -181,8 +182,9 @@
     "voice_capture_browser_speech_service_only_no_audio_storage_or_offline_guarantee",
     "graph_collection_membership_only_no_semantic_or_cross_module_edges",
     "recurrence_fixed_elapsed_intervals_no_wall_clock_rules_or_occurrence_history",
-    "tasks_no_dependencies_tags_recurrence_history_calendar_notifications_ai",
-    "subtasks_first_100_no_auto_parent_completion"
+    "tasks_no_dependencies_tags_recurrence_calendar_notifications_ai",
+    "subtasks_first_100_no_auto_parent_completion",
+    "task_history_latest_100_no_backfill_subtask_history_or_restore"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -197,10 +199,10 @@
   "blocked_features": [
     "live_supabase_migration_and_provider_verification_requires_database_or_project_credentials_and_target_configuration"
   ],
-  "test_status": "Subtasks: typecheck, lint, all 146 tests and production build passed; isolated device-mode browser add/complete verified. Live Supabase unverified.",
-  "latest_commit_sha": "100aebf6af212cbc502822ebd0fc9f2bc9b6244f",
-  "latest_confirmed_pushed_commit_sha": "100aebf6af212cbc502822ebd0fc9f2bc9b6244f",
-  "checkpoint_note": "Last verified pushed SHA before task subtasks commit; phases remain incomplete.",
+  "test_status": "Task history: typecheck, lint, all 147 tests and production build passed; isolated device-mode browser change/history verified. Live Supabase unverified.",
+  "latest_commit_sha": "4ad841647006eeebc2578142c7dfe8d114da2754",
+  "latest_confirmed_pushed_commit_sha": "4ad841647006eeebc2578142c7dfe8d114da2754",
+  "checkpoint_note": "Last verified pushed SHA before task history commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -246,12 +248,13 @@
     "database/045_journal_files.sql: production application unverified",
     "database/046_reminder_recurrence.sql: production application unverified",
     "database/047_tasks.sql: production application unverified",
-    "database/048_task_subtasks.sql: production application unverified"
+    "database/048_task_subtasks.sql: production application unverified",
+    "database/049_task_history.sql: production application unverified"
   ],
   "external_dependencies": [
     "Supabase Auth, PostgreSQL and Storage for managed mode",
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push subtasks after full validation; continue remaining task and roadmap features."
+  "next_executable_step": "Commit and push task history after full validation; continue remaining roadmap."
 }
