@@ -85,3 +85,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `045_journal_files.sql` adds owner-scoped journal-to-File links with composite foreign keys cascading when either parent is deleted. It depends on 017 and 037, passed local migration/isolation tests and is unverified in production.
 
 `046_reminder_recurrence.sql` adds owner-scoped fixed-interval recurrence settings and a completion trigger. It depends on 003 and 017, passed local migration/isolation tests, and is unverified in production.
+
+`047_tasks.sql` adds owner-scoped tasks with status, priority and due date. It depends on 003, passed local migration/isolation tests and is unverified in production.

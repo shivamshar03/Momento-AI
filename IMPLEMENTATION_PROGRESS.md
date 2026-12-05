@@ -463,3 +463,7 @@ An earlier AI-memory version can be copied into a separate unsaved new-memory dr
 ### Repository development instructions
 
 Added repository-level `AGENTS.md` covering compatibility, isolation, validation, checkpointing and the authorized commit/push workflow. The roadmap remains incomplete.
+
+### Core task manager — Phase 3 increment
+
+Managed and device workspaces can create, edit, delete and move tasks between To do, In progress and Done, with priority, notes and optional calendar due dates. List and board views show the current 25-task page; overdue status uses the device date at view load. Task due dates do not send reminders or notifications. Managed tasks use owner RLS and write restrictions; device tasks are stored unencrypted in a separate IndexedDB database. Updates do not currently have an optimistic concurrency guard. Subtasks, dependencies, tags, task recurrence, history, calendar integration, focus mode and AI breakdown remain incomplete. `047_tasks.sql` depends on 003 and is unverified in production. Typecheck, lint, all 145 tests and the production build passed. An isolated device-mode browser test created a sample task and moved it on the board. Live Supabase and simultaneous edits remain unverified.

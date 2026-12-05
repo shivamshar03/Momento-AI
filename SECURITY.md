@@ -115,3 +115,5 @@ Browser voice capture is opt-in per session. The browser may send microphone aud
 Reminder recurrence settings are owner scoped and require writable access. Managed notification actions still match the displayed due time; device recurrence is unencrypted browser-profile data.
 
 Copying an AI-memory version creates an unapproved draft; prior consent is not inherited.
+
+Tasks use owner-scoped RLS and writable-account restrictions in managed mode. Device tasks are unencrypted browser-profile data. Task notes are not sent to AI by this feature.

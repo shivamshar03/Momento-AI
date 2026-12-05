@@ -6,6 +6,7 @@ import {
   CalendarDays,
   History,
   Network,
+  ListChecks,
   ChevronDown,
   Shield,
   Layers3,
@@ -57,6 +58,7 @@ import { Journal } from "./journal";
 import { ReminderCalendar } from "./reminder-calendar";
 import { Timeline } from "./timeline";
 import { MemoryGraph } from "./memory-graph";
+import { Tasks } from "./tasks";
 import type { TransactionInput } from "@/lib/finance";
 import type { AiMemoryInput } from "@/lib/ai-memory";
 import { Button } from "./ui/button";
@@ -66,6 +68,7 @@ const navigation: [string, LucideIcon][] = [
   ["All memories", Layers3],
   ["Pinned", Pin],
   ["Reminders", Bell],
+  ["Tasks", ListChecks],
   ["People", Users],
   ["Locations", MapPin],
   ["Finance", Wallet],
@@ -84,6 +87,7 @@ const descriptions: Record<string, string> = {
   "All memories": "Browse everything you’ve saved in your workspace.",
   Pinned: "The memories you want to keep close.",
   Reminders: "Keep track of what’s coming up.",
+  Tasks: "Organize work and track progress.",
   People: "Keep important contact details in one place.",
   Locations: "Organize the places where you keep things.",
   Finance: "Keep track of income and spending.",
@@ -485,7 +489,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
                   "Memories in your " + view.toLowerCase() + " collection."}
               </p>
             </div>
-            {access.writable && view !== "People" && view !== "Locations" && view !== "Finance" && view !== "Subscriptions" && view !== "Goals" && view !== "Habits" && view !== "Journal" && view !== "Timeline" && view !== "Connections" && view !== "AI memories" && (
+            {access.writable && view !== "Tasks" && view !== "People" && view !== "Locations" && view !== "Finance" && view !== "Subscriptions" && view !== "Goals" && view !== "Habits" && view !== "Journal" && view !== "Timeline" && view !== "Connections" && view !== "AI memories" && (
               <Button
                 onClick={() =>
                   create(view === "Reminders" ? "Reminder" : "Note")
@@ -550,6 +554,8 @@ export default function Workspace({ managed }: { managed: boolean }) {
                 <Empty text="No reminders here yet." />
               )}
             </section>
+          ) : view === "Tasks" ? (
+            <Tasks managed={managed} writable={access.writable} />
           ) : view === "People" ? (
             <People managed={managed} writable={access.writable} reviewReminder={(draft) => setOverlay({ type: "editor", kind: "Reminder", draft })} />
           ) : view === "Locations" ? (

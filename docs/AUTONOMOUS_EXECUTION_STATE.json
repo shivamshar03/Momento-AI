@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_to_5_increments_phase_1_incomplete",
-  "current_feature": "repository_development_instructions",
+  "current_feature": "core_task_manager",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -100,7 +100,8 @@
     "workspace_collection_membership_graph",
     "fixed_interval_daily_weekly_recurring_reminders",
     "recurrence_stale_action_regression",
-    "reviewed_ai_memory_version_copy_as_new_draft"
+    "reviewed_ai_memory_version_copy_as_new_draft",
+    "core_task_manager_managed_device_list_board"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -178,7 +179,8 @@
     "document_capture_txt_md_only_no_pdf_ocr_or_automatic_save",
     "voice_capture_browser_speech_service_only_no_audio_storage_or_offline_guarantee",
     "graph_collection_membership_only_no_semantic_or_cross_module_edges",
-    "recurrence_fixed_elapsed_intervals_no_wall_clock_rules_or_occurrence_history"
+    "recurrence_fixed_elapsed_intervals_no_wall_clock_rules_or_occurrence_history",
+    "tasks_core_only_no_subtasks_dependencies_tags_recurrence_history_calendar_notifications_ai"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -191,12 +193,12 @@
     "security_integrations_production_phase_5"
   ],
   "blocked_features": [
-    "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
+    "live_supabase_migration_and_provider_verification_requires_database_or_project_credentials_and_target_configuration"
   ],
-  "test_status": "AI-memory version copy: typecheck, lint and focused consent/isolation tests passed; browser interaction unverified.",
-  "latest_commit_sha": "97401e61080a5e690c8e72bcac4d07c0135ccb33",
-  "latest_confirmed_pushed_commit_sha": "97401e61080a5e690c8e72bcac4d07c0135ccb33",
-  "checkpoint_note": "Last verified pushed SHA before repository instructions commit; phases remain incomplete.",
+  "test_status": "Core tasks: typecheck, lint, all 145 tests and production build passed; isolated device-mode browser create/move verified. Live Supabase and concurrent edits unverified.",
+  "latest_commit_sha": "d74595a7baa5f9aa025dbc23e4e5fb3f7845bdf7",
+  "latest_confirmed_pushed_commit_sha": "d74595a7baa5f9aa025dbc23e4e5fb3f7845bdf7",
+  "checkpoint_note": "Last verified pushed SHA before core task manager commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -240,12 +242,13 @@
     "database/043_upcoming_warranties.sql: production application unverified",
     "database/044_due_loans.sql: production application unverified",
     "database/045_journal_files.sql: production application unverified",
-    "database/046_reminder_recurrence.sql: production application unverified"
+    "database/046_reminder_recurrence.sql: production application unverified",
+    "database/047_tasks.sql: production application unverified"
   ],
   "external_dependencies": [
     "Supabase Auth, PostgreSQL and Storage for managed mode",
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Implement a substantive task-management module, validate, document, commit and push."
+  "next_executable_step": "Commit and push core task manager; continue substantial task features and remaining roadmap."
 }

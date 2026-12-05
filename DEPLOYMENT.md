@@ -89,3 +89,5 @@ Apply `database/045_journal_files.sql` after 017 and 037 for managed journal fil
 The offline notice requires an online service-worker installation and activation. An updated worker may wait for older controlled tabs to close. It is not an offline workspace or synchronization mechanism.
 
 Apply `database/046_reminder_recurrence.sql` after 003 and 017 for managed recurring reminders. Existing reminders work without it. Device workspace IndexedDB upgrades to version 6; close other tabs if blocked. Production application and live delivery remain unverified.
+
+Apply `database/047_tasks.sql` after 003 for managed tasks. Device tasks use a separate IndexedDB database. Production application remains unverified.
