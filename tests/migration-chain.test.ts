@@ -19,11 +19,16 @@ test("non-destructive migration chain preserves records and isolates two users",
     await db.exec(await readFile("database/001_workspace.sql", "utf8"));
     await db.query("insert into auth.users(id,email) values ($1,'alice@example.test'),($2,'bob@example.test')", [alice,bob]);
     await db.query("insert into public.memories(owner,title,kind,collection,content) values ($1,'Existing record','Note','Personal','Kept safe')", [alice]);
-    for (const file of ["003_accounts", "004_search", "005_assistant_history", "006_conversations", "007_ai_memories", "008_conversation_search", "009_conversation_ai_sources", "010_ai_memory_versions", "011_ai_memory_search", "012_people", "013_people_interactions", "014_people_profile", "015_people_ai_consent", "016_conversation_people_sources", "017_inventory_details", "018_inventory_location_history", "019_locations", "020_inventory_loans", "021_finance_transactions", "022_finance_monthly_summary", "023_subscriptions", "024_goals", "025_habits", "026_journal", "027_finance_category_summary", "028_finance_budgets", "029_journal_search", "030_subscription_estimate", "031_goal_milestones", "032_journal_mood_search", "033_goal_classification", "034_habit_schedule", "035_finance_trend", "036_journal_calendar_counts", "037_journal_tags", "038_journal_tag_search", "039_finance_receipts", "040_finance_search", "041_goal_progress_history", "042_goal_habits", "043_upcoming_warranties", "044_due_loans", "045_journal_files", "046_reminder_recurrence", "047_tasks"])
+    for (const file of ["003_accounts", "004_search", "005_assistant_history", "006_conversations", "007_ai_memories", "008_conversation_search", "009_conversation_ai_sources", "010_ai_memory_versions", "011_ai_memory_search", "012_people", "013_people_interactions", "014_people_profile", "015_people_ai_consent", "016_conversation_people_sources", "017_inventory_details", "018_inventory_location_history", "019_locations", "020_inventory_loans", "021_finance_transactions", "022_finance_monthly_summary", "023_subscriptions", "024_goals", "025_habits", "026_journal", "027_finance_category_summary", "028_finance_budgets", "029_journal_search", "030_subscription_estimate", "031_goal_milestones", "032_journal_mood_search", "033_goal_classification", "034_habit_schedule", "035_finance_trend", "036_journal_calendar_counts", "037_journal_tags", "038_journal_tag_search", "039_finance_receipts", "040_finance_search", "041_goal_progress_history", "042_goal_habits", "043_upcoming_warranties", "044_due_loans", "045_journal_files", "046_reminder_recurrence", "047_tasks", "048_task_subtasks"])
       await db.exec(await readFile(`database/${file}.sql`, "utf8"));
     await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({ sub: alice })]);
     await db.exec("set role authenticated");
     const task = (await db.query<{id: string}>("insert into public.tasks(owner,title,status,priority,due_date) values ($1,'Private task','todo','high','2027-01-01') returning id", [alice])).rows[0];
+    await db.query("insert into public.task_subtasks(owner,task_id,title) values ($1,$2,'Step one')", [alice,task.id]);
+    await assert.rejects(db.query("insert into public.task_subtasks(owner,task_id,title) values ($1,$2,'Forbidden')", [bob,task.id]));
+    const temporaryTask = (await db.query<{id: string}>("insert into public.tasks(owner,title) values ($1,'Temporary') returning id", [alice])).rows[0];
+    await db.query("insert into public.task_subtasks(owner,task_id,title) values ($1,$2,'Step')", [alice,temporaryTask.id]); await db.query("delete from public.tasks where id=$1", [temporaryTask.id]);
+    assert.equal((await db.query("select * from public.task_subtasks where task_id=$1", [temporaryTask.id])).rows.length,0);
     await assert.rejects(db.query("insert into public.tasks(owner,title) values ($1,'Forbidden')", [bob]));
     await db.query("update public.tasks set status='in_progress' where id=$1", [task.id]);
     await assert.rejects(db.query("update public.tasks set status='invalid' where id=$1", [task.id]));
@@ -212,7 +217,7 @@ test("non-destructive migration chain preserves records and isolates two users",
     assert.equal((await db.query("select * from public.memento_search_ai_memories('50%',20,20)")).rows.length, 4);
     assert.equal((await db.query("select * from public.memento_search_ai_memories('50_',0,20)")).rows.length, 0);
     await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({ sub: bob })]);
-    for (const table of ["memories", "assistant_history", "ai_conversations", "ai_conversation_turns", "ai_memories", "ai_memory_versions", "people", "people_interactions", "inventory_details", "inventory_location_history", "inventory_locations", "inventory_loans", "finance_transactions", "subscriptions", "goals", "habits", "habit_checkins", "journal_entries", "finance_budgets", "goal_milestones", "journal_tags", "finance_receipt_links", "goal_progress_history", "goal_habits", "journal_file_links", "reminder_recurrences", "tasks"])
+    for (const table of ["memories", "assistant_history", "ai_conversations", "ai_conversation_turns", "ai_memories", "ai_memory_versions", "people", "people_interactions", "inventory_details", "inventory_location_history", "inventory_locations", "inventory_loans", "finance_transactions", "subscriptions", "goals", "habits", "habit_checkins", "journal_entries", "finance_budgets", "goal_milestones", "journal_tags", "finance_receipt_links", "goal_progress_history", "goal_habits", "journal_file_links", "reminder_recurrences", "tasks", "task_subtasks"])
       assert.equal((await db.query(`select * from public.${table}`)).rows.length, 0, table);
     await assert.rejects(db.query("insert into public.journal_tags(owner,entry_id,label) values ($1,$2,'Forbidden')", [bob,entry.id]));
     assert.equal((await db.query("select * from public.memento_search_journal_tags('','','Personal',0,26)")).rows.length, 0);
@@ -260,6 +265,9 @@ test("non-destructive migration chain preserves records and isolates two users",
     assert.equal((await db.query("select * from public.habits")).rows.length, 1);
     assert.equal((await db.query("delete from public.habit_checkins returning habit_id")).rows.length, 0);
     await assert.rejects(db.query("insert into public.habit_checkins(owner,habit_id,day) values ($1,$2,'2026-12-06')", [alice,habit.id]));
+    assert.equal((await db.query("select * from public.task_subtasks")).rows.length, 1);
+    assert.equal((await db.query("delete from public.task_subtasks returning id")).rows.length, 0);
+    await assert.rejects(db.query("insert into public.task_subtasks(owner,task_id,title) values ($1,$2,'Forbidden')", [alice,task.id]));
     assert.equal((await db.query("select * from public.tasks")).rows.length, 1);
     assert.equal((await db.query("update public.tasks set title='Forbidden' returning id")).rows.length, 0);
     assert.equal((await db.query("delete from public.tasks returning id")).rows.length, 0);

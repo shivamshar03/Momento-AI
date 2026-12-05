@@ -1,0 +1,7 @@
+import { z } from "zod";
+import { identity, HttpError } from "@/lib/server/auth";
+import { handle, protectMutation } from "@/lib/server/http";
+import { subtaskInput } from "@/lib/tasks";
+type Context = { params: Promise<{ id: string; subtaskId: string }> };
+export function PATCH(req: Request, ctx: Context) { return handle(async () => { protectMutation(req); const { client,user } = await identity(req,"writable"), params = await ctx.params, id = z.string().uuid().parse(params.id), sub = z.string().uuid().parse(params.subtaskId), value = subtaskInput.parse(await req.json()); const { data,error } = await client.from("task_subtasks").update({ ...value,updated:new Date().toISOString() }).eq("owner",user.id).eq("task_id",id).eq("id",sub).select("id,task_id,title,done,created,updated").maybeSingle(); if (error) throw new HttpError(503,"Subtask could not be saved."); if (!data) throw new HttpError(404,"Subtask not found."); return data; },req); }
+export function DELETE(req: Request, ctx: Context) { return handle(async () => { protectMutation(req); const { client,user } = await identity(req,"writable"), params = await ctx.params, id = z.string().uuid().parse(params.id), sub = z.string().uuid().parse(params.subtaskId); const { data,error } = await client.from("task_subtasks").delete().eq("owner",user.id).eq("task_id",id).eq("id",sub).select("id").maybeSingle(); if (error) throw new HttpError(503,"Subtask could not be deleted."); if (!data) throw new HttpError(404,"Subtask not found."); return { deleted:true }; },req); }

@@ -91,3 +91,5 @@ The offline notice requires an online service-worker installation and activation
 Apply `database/046_reminder_recurrence.sql` after 003 and 017 for managed recurring reminders. Existing reminders work without it. Device workspace IndexedDB upgrades to version 6; close other tabs if blocked. Production application and live delivery remain unverified.
 
 Apply `database/047_tasks.sql` after 003 for managed tasks. Device tasks use a separate IndexedDB database. Production application remains unverified.
+
+Apply `database/048_task_subtasks.sql` after 047 for managed subtasks. Device task storage upgrades to IndexedDB version 2; close other tabs if blocked. Production application remains unverified.

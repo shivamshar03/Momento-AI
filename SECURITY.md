@@ -117,3 +117,5 @@ Reminder recurrence settings are owner scoped and require writable access. Manag
 Copying an AI-memory version creates an unapproved draft; prior consent is not inherited.
 
 Tasks use owner-scoped RLS and writable-account restrictions in managed mode. Device tasks are unencrypted browser-profile data. Task notes are not sent to AI by this feature.
+
+Task subtasks are owner scoped in managed mode and unencrypted browser-profile data in device mode.

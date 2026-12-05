@@ -87,3 +87,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `046_reminder_recurrence.sql` adds owner-scoped fixed-interval recurrence settings and a completion trigger. It depends on 003 and 017, passed local migration/isolation tests, and is unverified in production.
 
 `047_tasks.sql` adds owner-scoped tasks with status, priority and due date. It depends on 003, passed local migration/isolation tests and is unverified in production.
+
+`048_task_subtasks.sql` adds owner-scoped subtasks with a composite task/owner foreign key and cascading deletion. It depends on 047, passed local isolation tests and is unverified in production.

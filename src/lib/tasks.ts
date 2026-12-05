@@ -5,3 +5,7 @@ export const taskInput = z.object({ title: z.string().trim().min(1).max(150), no
 export type TaskInput = z.infer<typeof taskInput>;
 export type Task = TaskInput & { id: string; created: string; updated: string };
 export function taskOverdue(task: Pick<Task, "status" | "due_date">, day: string) { calendarDate.parse(day); return task.status !== "done" && !!task.due_date && task.due_date < day; }
+
+export const subtaskInput = z.object({ title: z.string().trim().min(1).max(150), done: z.boolean() }).strict();
+export type SubtaskInput = z.infer<typeof subtaskInput>;
+export type Subtask = SubtaskInput & { id: string; task_id: string; created: string; updated: string };

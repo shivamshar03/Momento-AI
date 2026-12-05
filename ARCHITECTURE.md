@@ -123,3 +123,5 @@ The initial Connections view visualizes existing collection membership from load
 Recurring reminders use a schedule anchor distinct from the snoozed due time. Completion advances to the first future fixed 24- or 168-hour occurrence; editing the due time or saving repeat settings resets the anchor.
 
 Tasks are a separate owner-scoped managed table or local IndexedDB store. The list and board display the current paginated task set; task dates do not schedule reminder delivery.
+
+Subtasks belong to tasks and cascade on parent deletion; their completion state does not automatically change the parent.

@@ -467,3 +467,9 @@ Added repository-level `AGENTS.md` covering compatibility, isolation, validation
 ### Core task manager — Phase 3 increment
 
 Managed and device workspaces can create, edit, delete and move tasks between To do, In progress and Done, with priority, notes and optional calendar due dates. List and board views show the current 25-task page; overdue status uses the device date at view load. Task due dates do not send reminders or notifications. Managed tasks use owner RLS and write restrictions; device tasks are stored unencrypted in a separate IndexedDB database. Updates do not currently have an optimistic concurrency guard. Subtasks, dependencies, tags, task recurrence, history, calendar integration, focus mode and AI breakdown remain incomplete. `047_tasks.sql` depends on 003 and is unverified in production. Typecheck, lint, all 145 tests and the production build passed. An isolated device-mode browser test created a sample task and moved it on the board. Live Supabase and simultaneous edits remain unverified.
+
+### Task subtasks — Phase 3 increment
+
+Tasks can have separately managed subtasks with titles and completion states in managed and device modes. The first 100 are shown; completing a subtask does not automatically change the parent status. Deleting a task removes its subtasks. Managed storage uses owner-scoped RLS and a composite owner/task foreign key; device task storage upgrades to IndexedDB version 2. `048_task_subtasks.sql` depends on 047 and is unverified in production. Focused upgrade, deletion, isolation and read-only tests passed; live Supabase and browser interaction remain unverified.
+
+Subtask milestone validation: typecheck, lint, all 146 tests and the production build passed. An isolated device-mode browser test added and completed a sample subtask.
