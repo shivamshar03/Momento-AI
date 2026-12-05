@@ -148,6 +148,7 @@ export async function removeMemory(owner: string, id: string) {
 // Match the displayed occurrence so an old notification cannot snooze a newer one.
 export async function snoozeReminder(owner: string, id: string, minutes: number, due: string) {
   return scoped(owner, async (tx) => {
+    await tx.execute(sql`select set_config('memento.snoozing', '1', true)`);
     const [row] = await tx.update(m)
       .set({ due: new Date(Date.now() + minutes * 60_000).toISOString(), updated: new Date().toISOString() })
       .where(and(eq(m.owner, owner), eq(m.id, id), eq(m.kind, "Reminder"), eq(m.done, false), eq(m.due, due)))

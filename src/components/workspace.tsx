@@ -268,7 +268,8 @@ export default function Workspace({ managed }: { managed: boolean }) {
   const toggle = async (m: Memory) => {
     try {
       await save({ ...m, done: !m.done }, m.id);
-      report(m.done ? "Reminder reopened" : "Reminder completed");
+      const current = useWorkspace.getState().items.find((item) => item.id === m.id);
+      report(m.done ? "Reminder reopened" : current && !current.done ? "Occurrence completed; next reminder scheduled" : "Reminder completed");
     } catch (e) {
       report(message(e));
     }

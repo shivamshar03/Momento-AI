@@ -83,3 +83,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `044_due_loans.sql` adds an owner-RLS invoker function for overdue and upcoming dated outstanding loans, limited to six rows. It depends on 020, passed local isolation tests and is unverified in production.
 
 `045_journal_files.sql` adds owner-scoped journal-to-File links with composite foreign keys cascading when either parent is deleted. It depends on 017 and 037, passed local migration/isolation tests and is unverified in production.
+
+`046_reminder_recurrence.sql` adds owner-scoped fixed-interval recurrence settings and a completion trigger. It depends on 003 and 017, passed local migration/isolation tests, and is unverified in production.

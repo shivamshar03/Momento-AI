@@ -1,5 +1,6 @@
 "use client";
 import { WarrantyOverview } from "./warranty-overview";
+import { deviceSnoozeReminder } from "@/lib/client/device";
 import { LoanOverview } from "./loan-overview";
 import { useState } from "react";
 import {
@@ -93,7 +94,7 @@ export function ReminderRows({
   toggle: (m: Memory) => void;
   open: (id: string) => void;
 }) {
-  const { access, managed, save, load, preferences } = useWorkspace();
+  const { access, managed, load, preferences } = useWorkspace();
   const writable = access.writable;
   const [snoozing, setSnoozing] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -105,7 +106,7 @@ export function ReminderRows({
       if (managed) {
         await json(`/api/memories/${m.id}/snooze`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ minutes, due: m.due }) });
         await load(true);
-      } else await save({ ...m, due: new Date(Date.now() + minutes * 60_000).toISOString() }, m.id);
+      } else { const updated = await deviceSnoozeReminder(m.id, m.due, minutes); useWorkspace.setState((state) => ({ items: [updated, ...state.items.filter((item) => item.id !== updated.id)] })); }
     } catch (e) { setError(e instanceof Error ? e.message : "Could not snooze reminder."); }
     finally { setSnoozing(null); }
   }

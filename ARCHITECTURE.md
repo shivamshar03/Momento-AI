@@ -119,3 +119,5 @@ Plain-text file capture explicitly downloads or reads a .txt/.md file into the b
 Quick Capture can use the browser speech-recognition API after a user action; final transcripts enter an unsaved draft. Browser/provider availability and audio processing are outside the app’s control.
 
 The initial Connections view visualizes existing collection membership from loaded workspace records locally; it does not infer or persist graph relationships.
+
+Recurring reminders use a schedule anchor distinct from the snoozed due time. Completion advances to the first future fixed 24- or 168-hour occurrence; editing the due time or saving repeat settings resets the anchor.

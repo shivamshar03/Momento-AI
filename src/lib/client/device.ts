@@ -1,4 +1,5 @@
 import { fileLimit, inputSchema, type Input, type Memory } from "../memory";
+import { recurrenceFrequency, nextRecurringDue, type RecurrenceFrequency, type ReminderRecurrence } from "../reminder-recurrence";
 import { starterMemories } from "../seed";
 import { loanInput, dueLoans, type Loan, type LoanInput } from "../loans";
 import { locationCreate, locationName, type Location } from "../locations";
@@ -9,7 +10,7 @@ function open() {
   if (!connection)
     connection = new Promise<IDBDatabase>((resolve, reject) => {
       let blocked = false;
-      const opening = indexedDB.open("memento-workspace-v1", 5);
+      const opening = indexedDB.open("memento-workspace-v1", 6);
       opening.onupgradeneeded = () => {
         const db = opening.result;
         if (!db.objectStoreNames.contains("memories")) {
@@ -21,6 +22,7 @@ function open() {
         if (!db.objectStoreNames.contains("inventory_history")) db.createObjectStore("inventory_history", { keyPath: "id" }).createIndex("memory", "memory_id");
         if (!db.objectStoreNames.contains("loans")) db.createObjectStore("loans", { keyPath: "id" }).createIndex("memory", "memory_id");
         if (!db.objectStoreNames.contains("locations")) db.createObjectStore("locations", { keyPath: "id" }).createIndex("parent", "parent_id");
+        if (!db.objectStoreNames.contains("recurrences")) db.createObjectStore("recurrences", { keyPath: "memory_id" });
       };
       opening.onblocked = () => { blocked = true; connection = undefined; reject(new Error("Close other Memento tabs to upgrade local workspace storage, then retry.")); };
       opening.onsuccess = () => { if (blocked) { opening.result.close(); return; } opening.result.onversionchange = () => { opening.result.close(); connection = undefined; }; resolve(opening.result); };
@@ -53,13 +55,16 @@ export async function deviceSave(input: Input, id?: string, file?: File) {
   if (file && file.size > fileLimit)
     throw new Error("Choose a file under 4 MB.");
   const db = await open(),
-    tx = db.transaction(["memories", "files", "inventory"], "readwrite");
+    tx = db.transaction(["memories", "files", "inventory", "recurrences"], "readwrite");
   const done = completed(tx),
     store = tx.objectStore("memories");
   const previous: Memory | undefined = id
     ? await read(store.get(id))
     : undefined;
   if (id && !previous) { await done; throw new Error("This memory has been removed."); }
+  const recurrence = previous ? await read<(ReminderRecurrence & { memory_id: string }) | undefined>(tx.objectStore("recurrences").get(previous.id)) : undefined;
+  if (recurrence && value.kind !== "Reminder") { await done; throw new Error("Disable recurrence before changing the record type."); }
+  if (recurrence && previous && !previous.done && value.done && previous.due !== value.due) { await done; throw new Error("Save the new due time before completing this recurring reminder."); }
   if (previous?.kind === "Item" && value.kind !== "Item") {
     const detail = await read<Inventory | undefined>(tx.objectStore("inventory").get(previous.id));
     if (detail) { await done; throw new Error("Remove inventory details before changing the record type."); }
@@ -72,6 +77,9 @@ export async function deviceSave(input: Input, id?: string, file?: File) {
     updated: now,
     filename: file?.name ?? previous?.filename ?? null,
   };
+  if (recurrence && previous && !previous.done && item.done) {
+    const due = nextRecurringDue(recurrence.scheduled_due, recurrence.frequency); item.due = due; item.done = false; tx.objectStore("recurrences").put({ ...recurrence, scheduled_due: due });
+  } else if (recurrence && previous && item.due !== previous.due && item.due) tx.objectStore("recurrences").put({ ...recurrence, scheduled_due: item.due });
   if (item.kind === "File" && !item.filename)
     throw new Error("Choose a file to attach.");
   store.put(item);
@@ -89,10 +97,11 @@ function deleteInventoryHistory(tx: IDBTransaction, id: string) {
 }
 export async function deviceRemove(id: string) {
   const db = await open(),
-    tx = db.transaction(["memories", "files", "inventory", "inventory_history", "loans"], "readwrite");
+    tx = db.transaction(["memories", "files", "inventory", "inventory_history", "loans", "recurrences"], "readwrite");
   const done = completed(tx);
   deleteInventoryHistory(tx, id); deleteLoans(tx, id);
   tx.objectStore("inventory").delete(id);
+  tx.objectStore("recurrences").delete(id);
   tx.objectStore("files").delete(id);
   tx.objectStore("memories").delete(id);
   await done;
@@ -183,4 +192,21 @@ export async function deviceUpcomingWarranties(day: string) {
 export async function deviceDueLoans(day: string) {
   const db = await open(), tx = db.transaction(["memories", "loans"]), records = await read<Memory[]>(tx.objectStore("memories").getAll()), loans = await read<Loan[]>(tx.objectStore("loans").getAll());
   return dueLoans(records, loans, day);
+}
+
+export async function deviceReminderRecurrence(id: string): Promise<ReminderRecurrence | null> {
+  const db = await open(), row = await read<(ReminderRecurrence & { memory_id: string }) | undefined>(db.transaction("recurrences").objectStore("recurrences").get(id)); return row ? { frequency: row.frequency, scheduled_due: row.scheduled_due } : null;
+}
+export async function deviceSetReminderRecurrence(id: string, frequency: RecurrenceFrequency): Promise<ReminderRecurrence> {
+  const value = recurrenceFrequency.parse(frequency), db = await open(), tx = db.transaction(["memories", "recurrences"], "readwrite"), done = completed(tx), item = await read<Memory | undefined>(tx.objectStore("memories").get(id));
+  if (!item || item.kind !== "Reminder" || item.done || !item.due) { await done; throw new Error("Active reminder not found."); } const row = { memory_id: id, frequency: value, scheduled_due: item.due }; tx.objectStore("recurrences").put(row); await done; return { frequency: row.frequency, scheduled_due: row.scheduled_due };
+}
+export async function deviceRemoveReminderRecurrence(id: string) {
+  const db = await open(), tx = db.transaction("recurrences", "readwrite"), done = completed(tx); tx.objectStore("recurrences").delete(id); await done;
+}
+export async function deviceSnoozeReminder(id: string, due: string, minutes: number) {
+  if (!Number.isInteger(minutes) || minutes < 1 || minutes > 1440) throw new Error("Invalid snooze duration.");
+  const db = await open(), tx = db.transaction("memories", "readwrite"), done = completed(tx), store = tx.objectStore("memories"), item = await read<Memory | undefined>(store.get(id));
+  if (!item || item.kind !== "Reminder" || item.done || item.due !== due) { await done; throw new Error("This reminder has changed or is no longer active."); }
+  const updated = { ...item, due: new Date(Date.now() + minutes * 60000).toISOString(), updated: new Date().toISOString() }; store.put(updated); await done; return updated;
 }
