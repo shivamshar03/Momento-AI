@@ -29,6 +29,7 @@ test("non-destructive migration chain preserves records and isolates two users",
     assert.equal((await db.query<{scheduled_due: Date}>("select scheduled_due from public.reminder_recurrences where memory_id=$1", [recurring.id])).rows[0].scheduled_due.toISOString(), "2020-01-01T09:00:00.000Z");
     await db.query("update public.memories set done=true where id=$1", [recurring.id]);
     const advanced = (await db.query<{done: boolean; future: boolean}>("select done,due>now() as future from public.memories where id=$1", [recurring.id])).rows[0]; assert.equal(advanced.done, false); assert.equal(advanced.future, true);
+    assert.equal((await db.query("update public.memories set done=true where id=$1 and due='2020-01-01T09:10:00Z' returning id", [recurring.id])).rows.length, 0);
     await db.query("update public.memories set due='2030-01-01T09:00:00Z' where id=$1", [recurring.id]);
     assert.equal((await db.query<{scheduled_due: Date}>("select scheduled_due from public.reminder_recurrences where memory_id=$1", [recurring.id])).rows[0].scheduled_due.toISOString(), "2030-01-01T09:00:00.000Z");
     await db.exec("reset role"); await db.query("update memento_jobs.accounts set writable=false where owner=$1", [alice]); await db.exec("set role authenticated");

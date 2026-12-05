@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_to_5_increments_phase_1_incomplete",
-  "current_feature": "fixed_interval_recurring_reminders",
+  "current_feature": "recurrence_stale_action_regression",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -98,7 +98,8 @@
     "reviewed_plain_text_file_to_note_capture",
     "optional_browser_speech_to_quick_capture_draft",
     "workspace_collection_membership_graph",
-    "fixed_interval_daily_weekly_recurring_reminders"
+    "fixed_interval_daily_weekly_recurring_reminders",
+    "recurrence_stale_action_regression"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -191,10 +192,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "Recurring reminders: typecheck, lint, all 142 tests and production build passed; focused read-only, isolation, device-upgrade and notification tests passed. Live services, browser UI and simultaneous requests unverified.",
-  "latest_commit_sha": "7699f36b803c7375bad75eafc6affedab5f0aa2e",
-  "latest_confirmed_pushed_commit_sha": "7699f36b803c7375bad75eafc6affedab5f0aa2e",
-  "checkpoint_note": "Last verified pushed SHA before recurring reminder commit; phases remain incomplete.",
+  "test_status": "Recurrence stale-action and disable tests, typecheck and lint passed; full 142-test suite and build passed at the preceding milestone. Live services and simultaneous requests unverified.",
+  "latest_commit_sha": "e0647e7e4373273f9f30e03cfcd8ddbb839fe8dd",
+  "latest_confirmed_pushed_commit_sha": "e0647e7e4373273f9f30e03cfcd8ddbb839fe8dd",
+  "checkpoint_note": "Last verified pushed SHA before recurrence regression-test commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -245,5 +246,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push recurring reminders, then continue remaining roadmap."
+  "next_executable_step": "Commit and push recurrence regression coverage, then continue remaining roadmap."
 }
