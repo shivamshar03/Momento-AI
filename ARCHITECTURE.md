@@ -127,3 +127,5 @@ Tasks are a separate owner-scoped managed table or local IndexedDB store. The li
 Subtasks belong to tasks and cascade on parent deletion; their completion state does not automatically change the parent.
 
 Task snapshots record creation and qualifying changes after enablement, without recording subtask changes or backfilling earlier tasks.
+
+Task calendar counts are owner-scoped or local and include every status. A selected date loads its tasks before pagination.

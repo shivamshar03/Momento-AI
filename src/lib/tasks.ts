@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { calendarDate } from "./calendar-date";
+import { monthBounds } from "./finance";
 export const taskStatuses = ["todo", "in_progress", "done"] as const;
 export const taskInput = z.object({ title: z.string().trim().min(1).max(150), notes: z.string().trim().max(2000), status: z.enum(taskStatuses), priority: z.enum(["low", "medium", "high"]), due_date: calendarDate.nullable() }).strict();
 export type TaskInput = z.infer<typeof taskInput>;
@@ -12,3 +13,6 @@ export type Subtask = SubtaskInput & { id: string; task_id: string; created: str
 
 export type TaskHistory = TaskInput & { id: string; task_id: string; recorded_at: string };
 export function taskChanged(before: TaskInput, after: TaskInput) { return before.title !== after.title || before.notes !== after.notes || before.status !== after.status || before.priority !== after.priority || before.due_date !== after.due_date; }
+
+export type TaskDayCount = { day: string; task_count: number };
+export function taskCalendarCounts(tasks: Task[], month: string): TaskDayCount[] { const { start,end } = monthBounds(month), counts = new Map<string,number>(); for (const task of tasks) if (task.due_date && task.due_date >= start && task.due_date < end) counts.set(task.due_date,(counts.get(task.due_date) || 0)+1); return Array.from(counts,([day,task_count]) => ({ day,task_count })).sort((a,b) => a.day.localeCompare(b.day)); }

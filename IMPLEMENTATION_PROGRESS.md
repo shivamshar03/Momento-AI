@@ -479,3 +479,9 @@ Subtask milestone validation: typecheck, lint, all 146 tests and the production 
 Task creation and changes to task title, notes, status, priority or due date create read-only snapshots, with the latest 100 shown. Existing tasks are not backfilled; their history starts with the first qualifying change after enablement. Subtask changes are not included. Deleting a task deletes its history. Managed snapshots are trigger-written and owner readable; device task storage upgrades to IndexedDB version 3. Snapshots with identical timestamps may be ordered by ID rather than exact occurrence. `049_task_history.sql` depends on 048 and is unverified in production. Focused upgrade, cascade, permissions and isolation tests passed; live Supabase and browser interaction remain unverified.
 
 Task-history milestone validation: typecheck, lint, all 147 tests and the production build passed. An isolated device-mode browser test changed a sample task and displayed the resulting snapshot.
+
+### Task calendar — Phase 3 increment
+
+The task view can display a month grid with counts for all dated tasks, including completed tasks, and paginated tasks for a selected day. Existing task controls remain available. Calendar dates do not schedule notifications. Managed counts use an owner-RLS invoker function; selecting dates remains possible if the counts migration is unavailable. Device calculations are local. `050_task_calendar.sql` depends on 047 and is unverified in production. Focused leap-day, pagination and owner-isolation tests passed; live Supabase and browser interaction remain unverified.
+
+Task-calendar milestone validation: typecheck, lint, all 148 tests and the production build passed. An isolated device-mode browser test verified a sample due date, count and day selection.

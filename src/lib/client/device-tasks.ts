@@ -1,4 +1,5 @@
-import { taskInput, subtaskInput, taskChanged, type TaskHistory, type Subtask, type SubtaskInput, type Task, type TaskInput } from "../tasks";
+import { calendarDate } from "../calendar-date";
+import { taskInput, subtaskInput, taskChanged, taskCalendarCounts, type TaskHistory, type Subtask, type SubtaskInput, type Task, type TaskInput } from "../tasks";
 let connection: Promise<IDBDatabase> | undefined;
 function database() { if (!connection) connection = new Promise((resolve, reject) => {
  let blocked = false; const request = indexedDB.open("memento-tasks-v1", 3);
@@ -18,3 +19,6 @@ export async function deviceSaveSubtask(taskId: string, input: SubtaskInput, id?
 export async function deviceRemoveSubtask(taskId: string, id: string) { const db = await database(), tx = db.transaction("subtasks","readwrite"), done = complete(tx), store = tx.objectStore("subtasks"), old = await read<Subtask | undefined>(store.get(id)); if (!old || old.task_id !== taskId) { await done; throw new Error("Subtask not found."); } store.delete(id); await done; }
 
 export async function deviceTaskHistory(taskId: string) { const db = await database(), rows = await read<TaskHistory[]>(db.transaction("history").objectStore("history").index("task").getAll(taskId)); return rows.sort((a,b) => b.recorded_at.localeCompare(a.recorded_at) || b.id.localeCompare(a.id)).slice(0,100); }
+
+export async function deviceTaskCalendarCounts(month: string) { const db = await database(), rows = await read<Task[]>(db.transaction("tasks").objectStore("tasks").getAll()); return taskCalendarCounts(rows,month); }
+export async function deviceTaskDay(day: string,page: number) { calendarDate.parse(day); const db = await database(), rows = (await read<Task[]>(db.transaction("tasks").objectStore("tasks").getAll())).filter((item) => item.due_date === day).sort((a,b) => b.id.localeCompare(a.id)); return { items:rows.slice(page*25,page*25+25),nextPage:rows.length > (page+1)*25 ? page+1 : null }; }
