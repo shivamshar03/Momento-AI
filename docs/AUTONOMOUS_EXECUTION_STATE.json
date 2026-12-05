@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_to_5_increments_phase_1_incomplete",
-  "current_feature": "recurrence_stale_action_regression",
+  "current_feature": "recurrence_local_ui_verification",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -192,10 +192,10 @@
   "blocked_features": [
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
-  "test_status": "Recurrence stale-action and disable tests, typecheck and lint passed; full 142-test suite and build passed at the preceding milestone. Live services and simultaneous requests unverified.",
-  "latest_commit_sha": "e0647e7e4373273f9f30e03cfcd8ddbb839fe8dd",
-  "latest_confirmed_pushed_commit_sha": "e0647e7e4373273f9f30e03cfcd8ddbb839fe8dd",
-  "checkpoint_note": "Last verified pushed SHA before recurrence regression-test commit; phases remain incomplete.",
+  "test_status": "All 142 tests, typecheck, lint and production build passed at the recurrence milestone. Isolated device-mode UI verified repeat, snooze and completion. Managed live delivery and simultaneous requests unverified.",
+  "latest_commit_sha": "c1c823607f6b84977d39b168a9b20b99213f6c14",
+  "latest_confirmed_pushed_commit_sha": "c1c823607f6b84977d39b168a9b20b99213f6c14",
+  "checkpoint_note": "Last verified pushed SHA before recurrence local UI verification commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -246,5 +246,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push recurrence regression coverage, then continue remaining roadmap."
+  "next_executable_step": "Commit and push local UI verification, then continue remaining roadmap."
 }
