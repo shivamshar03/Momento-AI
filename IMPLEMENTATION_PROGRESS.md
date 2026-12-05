@@ -459,3 +459,7 @@ In an isolated local device-mode browser test with sample data, enabling daily r
 ### Reviewed AI-memory version copy — Phase 1/4 increment
 
 An earlier AI-memory version can be copied into a separate unsaved new-memory draft for review. The current memory is not overwritten, and approval for AI or local assistant use is reset to off even if the historical version was approved. Saving remains explicit and duplicate warnings apply. This is not an in-place restore. No migration is required. Focused consent, validation and owner-isolation tests, typecheck and lint passed; browser interaction remains unverified.
+
+### Repository development instructions
+
+Added repository-level `AGENTS.md` covering compatibility, isolation, validation, checkpointing and the authorized commit/push workflow. The roadmap remains incomplete.

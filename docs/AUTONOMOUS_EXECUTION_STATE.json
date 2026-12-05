@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_to_5_increments_phase_1_incomplete",
-  "current_feature": "ai_memory_version_copy_draft",
+  "current_feature": "repository_development_instructions",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -194,9 +194,9 @@
     "live_supabase_and_external_provider_verification_requires_credentials_and_target_configuration"
   ],
   "test_status": "AI-memory version copy: typecheck, lint and focused consent/isolation tests passed; browser interaction unverified.",
-  "latest_commit_sha": "c8f4ff31c64fa4914961c0c06d76c93809aa8608",
-  "latest_confirmed_pushed_commit_sha": "c8f4ff31c64fa4914961c0c06d76c93809aa8608",
-  "checkpoint_note": "Last verified pushed SHA before AI-memory version copy commit; phases remain incomplete.",
+  "latest_commit_sha": "97401e61080a5e690c8e72bcac4d07c0135ccb33",
+  "latest_confirmed_pushed_commit_sha": "97401e61080a5e690c8e72bcac4d07c0135ccb33",
+  "checkpoint_note": "Last verified pushed SHA before repository instructions commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -247,5 +247,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push AI-memory version copy, then continue remaining roadmap."
+  "next_executable_step": "Implement a substantive task-management module, validate, document, commit and push."
 }
