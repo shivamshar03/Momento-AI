@@ -131,3 +131,5 @@ Task snapshots record creation and qualifying changes after enablement, without 
 Task calendar counts are owner-scoped or local and include every status. A selected date loads its tasks before pagination.
 
 Task prerequisites are advisory directed edges. Managed insertion serializes cycle checks per owner; device insertion checks cycles inside a single IndexedDB write transaction.
+
+Task focus sessions are transient browser timers based on the device clock and do not alter task status or send background alerts.

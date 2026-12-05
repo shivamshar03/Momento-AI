@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_to_5_increments_phase_1_incomplete",
-  "current_feature": "task_dependencies",
+  "current_feature": "task_focus_timer",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -105,7 +105,8 @@
     "task_subtasks_managed_and_device",
     "task_history_managed_and_device",
     "task_calendar_counts_and_day_pagination",
-    "task_dependencies_managed_and_device"
+    "task_dependencies_managed_and_device",
+    "task_focus_timer_transient"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -187,7 +188,8 @@
     "tasks_no_tags_recurrence_notifications_ai",
     "subtasks_first_100_no_auto_parent_completion",
     "task_history_latest_100_no_backfill_subtask_history_or_restore",
-    "task_dependencies_advisory_first_100_no_auto_blocking"
+    "task_dependencies_advisory_first_100_no_auto_blocking",
+    "focus_timer_no_persistence_background_alerts_or_automatic_breaks"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -202,10 +204,10 @@
   "blocked_features": [
     "live_supabase_migration_and_provider_verification_requires_database_or_project_credentials_and_target_configuration"
   ],
-  "test_status": "Task dependencies: typecheck, lint, all 149 tests and production build passed; isolated device-mode browser link/cycle test passed. Live Supabase concurrency unverified.",
-  "latest_commit_sha": "87f64132284a46850710d9704e0935d30c5a74ab",
-  "latest_confirmed_pushed_commit_sha": "87f64132284a46850710d9704e0935d30c5a74ab",
-  "checkpoint_note": "Last verified pushed SHA before task dependencies commit; phases remain incomplete.",
+  "test_status": "Focus timer: typecheck, lint, all 150 tests and production build passed; isolated device-mode browser start/pause verified. Background behavior unverified.",
+  "latest_commit_sha": "df880b8613344bce99e14c56ae491f807d8f2293",
+  "latest_confirmed_pushed_commit_sha": "df880b8613344bce99e14c56ae491f807d8f2293",
+  "checkpoint_note": "Last verified pushed SHA before task focus timer commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -261,5 +263,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push task dependencies after validation; continue remaining roadmap."
+  "next_executable_step": "Commit and push focus timer after validation; continue remaining roadmap."
 }

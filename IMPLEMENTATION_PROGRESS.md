@@ -491,3 +491,9 @@ Task-calendar milestone validation: typecheck, lint, all 148 tests and the produ
 Tasks can reference prerequisite tasks in managed and device modes. Self-dependencies, duplicate edges and cycles are rejected; dependencies are advisory and do not automatically block completion. The first 100 dependencies are shown and the prerequisite picker is paginated. Deleting either task removes its edges. Managed insertion uses an owner-checked restricted function and a per-owner transaction advisory lock to serialize cycle checks; device insertion uses one IndexedDB read-write transaction. Task storage upgrades to IndexedDB version 4. `051_task_dependencies.sql` depends on 048 and is unverified in production. Focused upgrade, cycle, deletion, owner isolation and read-only tests passed; live concurrent database behavior, Supabase and browser interaction remain unverified.
 
 Task-dependency milestone validation: typecheck, lint, all 149 tests and the production build passed. An isolated device-mode browser test added a sample edge and rejected its reverse cycle.
+
+### Task focus timer — Phase 3 increment
+
+A task can open a 1–120 minute focus countdown, defaulting to 25 minutes, with start, pause, resume and reset. The timer uses the device clock; clock changes can affect it. It does not mark the task complete, send background alerts, automatically start breaks or persist when leaving the view. No migration or external service is required. Focused timer tests passed; live browser interaction and background behavior remain unverified.
+
+Focus-timer milestone validation: typecheck, lint, all 150 tests and the production build passed. An isolated device-mode browser test started and paused a sample session.
