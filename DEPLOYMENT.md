@@ -97,3 +97,5 @@ Apply `database/048_task_subtasks.sql` after 047 for managed subtasks. Device ta
 Apply `database/049_task_history.sql` after 048 for managed task history. Device task storage upgrades to IndexedDB version 3; close other tabs if blocked. Production application remains unverified.
 
 Apply `database/050_task_calendar.sql` after 047 for managed task calendar counts. Browsing tasks for a selected date remains available without it. Production application remains unverified.
+
+Apply `database/051_task_dependencies.sql` after 048 for managed task dependencies. Device task storage upgrades to IndexedDB version 4; close other tabs if blocked. Production application remains unverified.

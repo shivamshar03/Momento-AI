@@ -123,3 +123,5 @@ Task subtasks are owner scoped in managed mode and unencrypted browser-profile d
 Task history includes prior titles and notes. Managed history is owner readable and trigger written; device history is unencrypted browser-profile data. Deleting a task cascades its history.
 
 Task calendar counts and date queries are owner scoped and do not send task content to AI.
+
+Task dependency edges are owner scoped. Managed inserts go through a restricted owner-checked function; direct client inserts are not granted. Device edges are unencrypted browser-profile data.

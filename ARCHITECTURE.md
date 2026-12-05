@@ -129,3 +129,5 @@ Subtasks belong to tasks and cascade on parent deletion; their completion state 
 Task snapshots record creation and qualifying changes after enablement, without recording subtask changes or backfilling earlier tasks.
 
 Task calendar counts are owner-scoped or local and include every status. A selected date loads its tasks before pagination.
+
+Task prerequisites are advisory directed edges. Managed insertion serializes cycle checks per owner; device insertion checks cycles inside a single IndexedDB write transaction.

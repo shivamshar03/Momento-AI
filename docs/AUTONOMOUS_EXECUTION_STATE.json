@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_to_5_increments_phase_1_incomplete",
-  "current_feature": "task_calendar",
+  "current_feature": "task_dependencies",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -104,7 +104,8 @@
     "core_task_manager_managed_device_list_board",
     "task_subtasks_managed_and_device",
     "task_history_managed_and_device",
-    "task_calendar_counts_and_day_pagination"
+    "task_calendar_counts_and_day_pagination",
+    "task_dependencies_managed_and_device"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -183,9 +184,10 @@
     "voice_capture_browser_speech_service_only_no_audio_storage_or_offline_guarantee",
     "graph_collection_membership_only_no_semantic_or_cross_module_edges",
     "recurrence_fixed_elapsed_intervals_no_wall_clock_rules_or_occurrence_history",
-    "tasks_no_dependencies_tags_recurrence_notifications_ai",
+    "tasks_no_tags_recurrence_notifications_ai",
     "subtasks_first_100_no_auto_parent_completion",
-    "task_history_latest_100_no_backfill_subtask_history_or_restore"
+    "task_history_latest_100_no_backfill_subtask_history_or_restore",
+    "task_dependencies_advisory_first_100_no_auto_blocking"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -200,10 +202,10 @@
   "blocked_features": [
     "live_supabase_migration_and_provider_verification_requires_database_or_project_credentials_and_target_configuration"
   ],
-  "test_status": "Task calendar: typecheck, lint, all 148 tests and production build passed; isolated device-mode browser count/day selection verified. Live Supabase unverified.",
-  "latest_commit_sha": "8d5734acde4132f0183f779ac5f89d75bdea0c8d",
-  "latest_confirmed_pushed_commit_sha": "8d5734acde4132f0183f779ac5f89d75bdea0c8d",
-  "checkpoint_note": "Last verified pushed SHA before task calendar commit; phases remain incomplete.",
+  "test_status": "Task dependencies: typecheck, lint, all 149 tests and production build passed; isolated device-mode browser link/cycle test passed. Live Supabase concurrency unverified.",
+  "latest_commit_sha": "87f64132284a46850710d9704e0935d30c5a74ab",
+  "latest_confirmed_pushed_commit_sha": "87f64132284a46850710d9704e0935d30c5a74ab",
+  "checkpoint_note": "Last verified pushed SHA before task dependencies commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -251,12 +253,13 @@
     "database/047_tasks.sql: production application unverified",
     "database/048_task_subtasks.sql: production application unverified",
     "database/049_task_history.sql: production application unverified",
-    "database/050_task_calendar.sql: production application unverified"
+    "database/050_task_calendar.sql: production application unverified",
+    "database/051_task_dependencies.sql: production application unverified"
   ],
   "external_dependencies": [
     "Supabase Auth, PostgreSQL and Storage for managed mode",
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push task calendar after validation; continue remaining roadmap."
+  "next_executable_step": "Commit and push task dependencies after validation; continue remaining roadmap."
 }

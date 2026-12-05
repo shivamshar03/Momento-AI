@@ -485,3 +485,9 @@ Task-history milestone validation: typecheck, lint, all 147 tests and the produc
 The task view can display a month grid with counts for all dated tasks, including completed tasks, and paginated tasks for a selected day. Existing task controls remain available. Calendar dates do not schedule notifications. Managed counts use an owner-RLS invoker function; selecting dates remains possible if the counts migration is unavailable. Device calculations are local. `050_task_calendar.sql` depends on 047 and is unverified in production. Focused leap-day, pagination and owner-isolation tests passed; live Supabase and browser interaction remain unverified.
 
 Task-calendar milestone validation: typecheck, lint, all 148 tests and the production build passed. An isolated device-mode browser test verified a sample due date, count and day selection.
+
+### Task dependencies — Phase 3 increment
+
+Tasks can reference prerequisite tasks in managed and device modes. Self-dependencies, duplicate edges and cycles are rejected; dependencies are advisory and do not automatically block completion. The first 100 dependencies are shown and the prerequisite picker is paginated. Deleting either task removes its edges. Managed insertion uses an owner-checked restricted function and a per-owner transaction advisory lock to serialize cycle checks; device insertion uses one IndexedDB read-write transaction. Task storage upgrades to IndexedDB version 4. `051_task_dependencies.sql` depends on 048 and is unverified in production. Focused upgrade, cycle, deletion, owner isolation and read-only tests passed; live concurrent database behavior, Supabase and browser interaction remain unverified.
+
+Task-dependency milestone validation: typecheck, lint, all 149 tests and the production build passed. An isolated device-mode browser test added a sample edge and rejected its reverse cycle.

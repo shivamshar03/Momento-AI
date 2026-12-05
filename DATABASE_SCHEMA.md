@@ -93,3 +93,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `049_task_history.sql` adds owner-readable task snapshots written by a restricted trigger and cascading on task deletion. It depends on 048, passed local isolation tests and is unverified in production.
 
 `050_task_calendar.sql` adds an owner/due-date index and an invoker-security per-day task count function. It depends on 047, passed local isolation tests and is unverified in production.
+
+`051_task_dependencies.sql` adds owner-scoped task edges with composite owner foreign keys and a restricted, serialized cycle-checking insertion function. It depends on 048, passed local tests and is unverified in production.
