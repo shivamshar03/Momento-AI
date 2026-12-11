@@ -34,7 +34,7 @@ export function People({ managed, writable, reviewReminder }: { managed: boolean
       setItems((current) => [saved, ...current.filter((item) => item.id !== saved.id)]); setInteractionPerson((current) => current?.id === saved.id ? saved : current); setEditing(null); setCreating(false); setStatus("Person saved.");
     });
   }
-  return <section className="list-panel" style={{ padding: 20 }}>
+  return <section className="list-panel module-panel">
     <h2>People</h2><p>{managed ? "Keep personal contact details in your account. AI recall requires both account-level and per-person approval; automatic reminders are not available." : "Contacts stay in this browser profile and are not synchronized or sent to a provider. You can approve individual people for local assistant search in Preferences."}</p><p>Birthday, anniversary and follow-up reminders are one-time drafts at 9:00 AM in your device time zone. February 29 uses February 28 in non-leap years. Review before saving.</p>
     {status && <p role="status">{status}</p>}
     {!extendedAvailable && <p role="status">Apply database migration 014 to enable occupation, interests and anniversary fields.</p>}

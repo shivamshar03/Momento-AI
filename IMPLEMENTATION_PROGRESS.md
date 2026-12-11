@@ -564,3 +564,10 @@ Typecheck, lint, all 165 tests and the production build passed; focused tests co
 The dashboard independently loads up to five incomplete tasks with due dates before the viewer's device date, oldest first, and indicates when more exist. Completed and undated tasks are excluded. Managed mode uses a bounded owner-filtered query under the existing task RLS policy; device mode computes the preview from local task storage. An unavailable overdue query has its own retry state, separate from today's tasks. Opening a preview goes to the general Tasks view. No migration, notifications or AI requests are required.
 
 Typecheck, lint, all 167 tests and the production build passed. Tests cover ordering, bounds, dates, device state and two-user RLS on the corresponding query. An isolated device-mode browser test showed a sample overdue task and confirmed it disappeared after completion. Live Supabase query behavior, concurrency and comprehensive dashboard responsiveness remain unverified. The full dashboard and remaining functional phases are incomplete.
+
+
+### Shared module hierarchy — UI increment
+
+Tasks, People, Locations, Finance, Subscriptions, Goals, Habits, Journal and AI Memories now share a restrained heading hierarchy, paragraph spacing, responsive panel padding and date/month control styling. Existing record actions, forms and data flows are unchanged. This is a styling foundation rather than a complete redesign of those modules or the application-wide design system. No migration is required.
+
+Typecheck, lint, all 167 existing tests and the production build passed. In an isolated device-mode browser, empty Finance was inspected in light and dark modes; the Habit editor had no document-level horizontal overflow at requested widths 360, 390, 768, 1024, 1440 and 1920 pixels. Populated charts, the remaining module screens, managed UI and comprehensive contrast, keyboard and screen-reader testing remain unverified.

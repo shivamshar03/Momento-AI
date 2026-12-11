@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_to_5_increments_phase_1_incomplete",
-  "current_feature": "dashboard_overdue_task_preview",
+  "current_feature": "shared_module_hierarchy",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -116,7 +116,8 @@
     "memory_search_keyboard_navigation_literal_highlights_previews",
     "search_commands_for_authorized_navigation_and_unsaved_creation",
     "ephemeral_owner_scoped_recent_record_searches",
-    "owner_scoped_bounded_overdue_task_dashboard_preview"
+    "owner_scoped_bounded_overdue_task_dashboard_preview",
+    "shared_module_heading_spacing_and_date_controls"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -207,7 +208,8 @@
     "search_keyboard_preview_only_no_cross_module_grouping_recent_searches_or_full_commands",
     "search_commands_fixed_subset_no_recent_searches_or_cross_module_record_results",
     "recent_searches_tab_memory_only_record_opens_max_five",
-    "overdue_task_preview_five_items_device_date_general_tasks_link"
+    "overdue_task_preview_five_items_device_date_general_tasks_link",
+    "module_hierarchy_foundation_only_full_redesign_and_accessibility_incomplete"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -222,10 +224,10 @@
   "blocked_features": [
     "live_supabase_migration_and_provider_verification_requires_database_or_project_credentials_and_target_configuration"
   ],
-  "test_status": "Overdue preview: typecheck, lint, 167 tests and production build passed; device ordering/state and two-user RLS query tested; isolated device UI showed and cleared a completed task. Live Supabase and full dashboard responsive checks unverified.",
-  "latest_commit_sha": "66d8b2f08e5e582074f70ca19689d86cbf23778b",
-  "latest_confirmed_pushed_commit_sha": "66d8b2f08e5e582074f70ca19689d86cbf23778b",
-  "checkpoint_note": "Last verified pushed SHA before overdue dashboard commit; full dashboard, UI redesign and functional roadmap remain incomplete.",
+  "test_status": "Shared module hierarchy: typecheck, lint, 167 tests and production build passed; isolated device Finance inspected in both themes and Habit editor overflow checked at six widths. Other modules, populated charts, managed UI and full a11y remain unverified.",
+  "latest_commit_sha": "c813c65d8156dcfd2dda4cb333b78dab49e53d59",
+  "latest_confirmed_pushed_commit_sha": "c813c65d8156dcfd2dda4cb333b78dab49e53d59",
+  "checkpoint_note": "Last verified pushed SHA before shared module hierarchy commit; full module redesign and functional roadmap remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -282,5 +284,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Continue remaining functional phases and dashboard/assistant/search and module theme improvements; verify managed services when configured."
+  "next_executable_step": "Continue module-specific visual/accessibility improvements, complete cross-module search and dashboard/assistant work, and proceed through remaining functional phases."
 }

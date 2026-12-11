@@ -25,7 +25,7 @@ export function Goals({ managed, writable, reviewReminder }: { managed: boolean;
     if (managed) await json(editing ? `/api/goals/${editing.id}` : "/api/goals", { method: editing ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(value) }); else await deviceSaveGoal(value, editing?.id);
     setEditing(null); setCreating(false); setPage(0); setReload((n) => n + 1); setStatus("Goal saved.");
   }); }
-  return <section className="list-panel" style={{ padding: 20 }}><h2>Goals</h2><p>Set a target and update your progress manually. Reaching the target does not automatically mark the goal complete. Reminder drafts use 9:00 AM on the target date in your device time zone and must be reviewed and saved. {managed ? "Goals are private to your account." : "Goals stay in this browser profile and are not synchronized."}</p>
+  return <section className="list-panel module-panel"><h2>Goals</h2><p>Set a target and update your progress manually. Reaching the target does not automatically mark the goal complete. Reminder drafts use 9:00 AM on the target date in your device time zone and must be reviewed and saved. {managed ? "Goals are private to your account." : "Goals stay in this browser profile and are not synchronized."}</p>
     {!classificationAvailable && <p role="status">Apply database migration 033 to use goal priority and time horizon.</p>}
     {status && <p role="status">{status}</p>}{loading && <p role="status">Loading goals…</p>}
     {writable && !failed && !creating && !editing && <Button disabled={loading} onClick={() => setCreating(true)}>Add goal</Button>}

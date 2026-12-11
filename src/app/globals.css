@@ -1814,3 +1814,19 @@ html[data-theme="dark"] .search-results mark { color: #1b1720; background: #e7ca
 .search-commands h3 { margin: 12px 0 3px; color: var(--muted); font-size: 12px; font-weight: 650; }
 .search-commands strong { overflow-wrap: anywhere; }
 .overdue-heading { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; font-size: 13px; font-weight: 650; }
+
+/* Shared hierarchy for the personal-management and productivity modules. */
+.module-panel { padding: 20px; }
+.module-panel > h2 { font-size: 19px; line-height: 1.35; font-weight: 680; letter-spacing: -0.025em; margin-bottom: 8px; }
+.module-panel h3 { font-size: 16px; line-height: 1.4; font-weight: 650; margin: 20px 0 6px; }
+.module-panel h4 { font-size: 14px; line-height: 1.4; font-weight: 650; margin: 16px 0 5px; }
+.module-panel > p, .module-panel section > p { line-height: 1.55; margin: 6px 0 12px; }
+.module-panel > p:first-of-type { color: var(--muted); max-width: 85ch; }
+.module-panel > .btn { margin-top: 12px; }
+.module-panel > .btn + .btn { margin-left: 6px; }
+.module-panel > footer { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.module-panel :where(input[type="date"], input[type="month"]) { min-height: 40px; max-width: 100%; padding: 8px 10px; color: var(--ink); background: var(--surface); border: 1px solid var(--color-control-border); border-radius: var(--radius-control); }
+@media (max-width: 540px) {
+  .module-panel { padding: 16px; }
+  .module-panel > .btn + .btn { margin-left: 4px; }
+}

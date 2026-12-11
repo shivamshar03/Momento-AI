@@ -30,7 +30,7 @@ export function Finance({ managed, writable, initialDraft }: { managed: boolean;
     if (managed) await json(editing ? `/api/finance/transactions/${editing.id}` : "/api/finance/transactions", { method: editing ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(value) }); else await deviceSaveTransaction(value, editing?.id);
     setEditing(null); setCreating(false); setDraft(undefined); setPage(0); setReload((n) => n + 1); setStatus("Transaction saved.");
   }); }
-  return <section className="list-panel" style={{ padding: 20 }}><h2>Personal finance</h2><p>Record income and expenses manually. Amounts are stored in the selected currency; there is no currency conversion or bank connection. {managed ? "Your records are private to your account." : "Records stay in this browser profile and are not synchronized."}</p>
+  return <section className="list-panel module-panel"><h2>Personal finance</h2><p>Record income and expenses manually. Amounts are stored in the selected currency; there is no currency conversion or bank connection. {managed ? "Your records are private to your account." : "Records stay in this browser profile and are not synchronized."}</p>
     <FinanceMonthlySummary managed={managed} writable={writable} reload={reload} />
     {status && <p role="status">{status}</p>}{loading && <p role="status">Loading transactions…</p>}
     {writable && !failed && !creating && !editing && <Button disabled={loading} onClick={() => { setDraft(undefined); setCreating(true); }}>Add transaction</Button>}
