@@ -1,0 +1,40 @@
+/* Shared primitives. Legacy aliases keep existing modules compatible while they
+   migrate to these semantic names. All colors here describe the light theme. */
+:root {
+  --font-sans: "Inter Variable", Arial, sans-serif;
+  --color-text: #25232e;
+  --color-text-muted: #625d70;
+  --color-background: #f8f8fb;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f8f8fb;
+  --color-border: #e5e4eb;
+  --color-control-border: #dcd8e3;
+  --color-accent: #6742c4;
+  --color-accent-hover: #5835ae;
+  --color-accent-soft: #eee9fb;
+  --color-on-accent: #ffffff;
+  --color-success: #246c52;
+  --color-warning: #805000;
+  --color-danger: #a82b4c;
+  --color-danger-soft: #fff0f1;
+  --color-focus: #6842c9;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --radius-control: 7px;
+  --radius-surface: 10px;
+  --radius-dialog: 15px;
+  --shadow-surface: 0 2px 4px #241c3603;
+  --shadow-dialog: 0 20px 90px #22152f36;
+  --ink: var(--color-text);
+  --muted: var(--color-text-muted);
+  --line: var(--color-border);
+  --purple: var(--color-accent);
+  --paper: var(--color-background);
+  --surface: var(--color-surface);
+  --surface-subtle: var(--color-surface-subtle);
+  --accent-soft: var(--color-accent-soft);
+  --focus-ring: var(--color-focus);
+}

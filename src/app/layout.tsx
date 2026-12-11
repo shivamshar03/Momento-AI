@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/dm-sans/wght.css";
+import "@fontsource-variable/inter/wght.css";
+import "./design-tokens.css";
 import "./globals.css";
 export const metadata: Metadata = {
   title: "Memento AI · Personal workspace",

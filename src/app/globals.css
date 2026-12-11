@@ -3,11 +3,6 @@
 @tailwind utilities;
 
 :root {
-  --ink: #25232e;
-  --muted: #73727f;
-  --line: #e5e4eb;
-  --purple: #7655d9;
-  --paper: #f8f8fb;
   --side: 222px;
   --work: #8860cf;
   --personal: #4a9c83;
@@ -19,7 +14,7 @@
 }
 body {
   margin: 0;
-  font-family: "DM Sans Variable", Arial, sans-serif;
+  font-family: var(--font-sans);
   color: var(--ink);
   background: var(--paper);
   font-size: 15px;
@@ -396,19 +391,19 @@ p {
   white-space: nowrap;
 }
 .btn-primary {
-  background: #7654d5;
-  color: white;
-  border: 1px solid #6b49ce;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  border: 1px solid var(--color-accent);
   box-shadow:
     0 2px 2px #39247a0d,
     inset 0 1px 0 #ffffff29;
 }
 .btn-primary:hover {
-  background: #6845c6;
+  background: var(--color-accent-hover);
 }
 .btn-outline {
   border: 1px solid var(--line);
-  background: white;
+  background: var(--surface);
 }
 .btn-outline:hover,
 .btn-ghost:hover {
@@ -607,9 +602,9 @@ p {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-surface);
   padding: 17px 17px 14px;
   text-align: left;
   box-shadow: 0 2px 4px #24202e03;
@@ -697,11 +692,11 @@ p {
 }
 .list-panel,
 .assistant-view {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 11px;
   overflow: hidden;
-  box-shadow: 0 2px 4px #241c3603;
+  box-shadow: var(--shadow-surface);
 }
 .panel-head {
   display: flex;
@@ -993,12 +988,12 @@ p {
   width: 465px;
   max-height: 85dvh;
   overflow: auto;
-  background: white;
+  background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--line);
-  border-radius: 15px;
+  border-radius: var(--radius-dialog);
   padding: 22px;
-  box-shadow: 0 20px 90px #22152f36;
+  box-shadow: var(--shadow-dialog);
 }
 .dialog::backdrop {
   background: #231b354f;
@@ -1034,12 +1029,12 @@ p {
 .editor input,
 .editor select,
 .editor textarea {
-  background: white;
-  border: 1px solid #dcd8e3;
-  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
   padding: 9px 10px;
   min-width: 0;
-  color: #38323e;
+  color: var(--ink);
   font-size: 14px;
   font-weight: 430;
 }
@@ -1121,8 +1116,8 @@ p {
   margin-right: 6px;
 }
 .error {
-  color: #a82b4c;
-  background: #fff0f1;
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
   padding: 9px;
   border-radius: 6px;
   font-size: 13px;
@@ -1712,14 +1707,6 @@ p {
 .people-actions { flex-wrap: wrap; flex-shrink: 1; max-width: 100%; }
 
 /* Shared shell tokens and responsive navigation. */
-:root {
-  --surface: #ffffff;
-  --surface-subtle: #f8f8fb;
-  --accent-soft: #eee9fb;
-  --focus-ring: #6842c9;
-  --radius-control: 7px;
-  --space-navigation: 12px;
-}
 :focus-visible { outline-color: var(--focus-ring); }
 .sidebar, .topbar { background: var(--surface); }
 .side-main { padding-top: 12px; overscroll-behavior: contain; }
