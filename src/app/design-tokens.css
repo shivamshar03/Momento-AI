@@ -38,3 +38,25 @@
   --accent-soft: var(--color-accent-soft);
   --focus-ring: var(--color-focus);
 }
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-text: #f0edf5;
+  --color-text-muted: #c0b9ca;
+  --color-background: #151219;
+  --color-surface: #221e28;
+  --color-surface-subtle: #302b38;
+  --color-border: #49424f;
+  --color-control-border: #70687a;
+  --color-accent: #beaaff;
+  --color-accent-hover: #d0c1ff;
+  --color-accent-soft: #3c3056;
+  --color-on-accent: #21172e;
+  --color-success: #99dab9;
+  --color-warning: #f0cd8c;
+  --color-danger: #ffd0d6;
+  --color-danger-soft: #562d38;
+  --color-focus: #d3c1ff;
+  --shadow-surface: none;
+  --shadow-dialog: 0 20px 90px #00000099;
+}

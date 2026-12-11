@@ -12,6 +12,7 @@ import {
 } from "@/lib/client/mobile";
 import { signOut } from "@/app/actions";
 import { Button } from "./ui/button";
+import { AppearanceSettings } from "./appearance-settings";
 import { message } from "./dialogs";
 
 type InstallPrompt = Event & {
@@ -123,6 +124,7 @@ export function AccountSettings({
       <fieldset disabled={busy}>
         {section === "Preferences" && (
           <>
+            <AppearanceSettings />
             <form
               className="editor"
               onSubmit={(e) =>

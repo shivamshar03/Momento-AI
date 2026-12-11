@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const css = readFileSync(new URL("../src/app/design-tokens.css", import.meta.url), "utf8");
-function color(name: string) {
-  const value = css.match(new RegExp(`--color-${name}:\\s*(#[0-9a-fA-F]{6})\\s*;`))?.[1];
+function color(name: string, source = css) {
+  const value = source.match(new RegExp(`--color-${name}:\\s*(#[0-9a-fA-F]{6})\\s*;`))?.[1];
   assert.ok(value, `Missing color token: ${name}`);
   return value;
 }
@@ -19,5 +19,13 @@ function contrast(a: string, b: string) {
 test("shared light palette maintains text contrast for standard surfaces", () => {
   for (const [foreground, background] of [["text", "surface"], ["text-muted", "surface"], ["text", "background"], ["on-accent", "accent"], ["danger", "danger-soft"]]) {
     assert.ok(contrast(color(foreground), color(background)) >= 4.5, `${foreground} on ${background} must reach 4.5:1`);
+  }
+});
+
+
+test("dark palette maintains text contrast for standard surfaces", () => {
+  const dark = css.slice(css.indexOf('html[data-theme="dark"]'));
+  for (const [foreground, background] of [["text", "surface"], ["text-muted", "surface"], ["text", "background"], ["on-accent", "accent"], ["danger", "danger-soft"]]) {
+    assert.ok(contrast(color(foreground, dark), color(background, dark)) >= 4.5, `${foreground} on ${background} must reach 4.5:1`);
   }
 });

@@ -135,3 +135,6 @@ Task prerequisites are advisory directed edges. Managed insertion serializes cyc
 Task focus sessions are transient browser timers based on the device clock and do not alter task status or send background alerts.
 
 Reviewed AI-memory restoration compares the editable current snapshot and update timestamp before replacing it; the existing version trigger preserves the previous state. Device mode checks within one IndexedDB write transaction.
+
+
+Appearance selection is browser-local (`memento.appearance`), independent of account and workspace data. A same-origin head script applies the saved light/dark/system choice before the body; system changes are observed in the browser. It does not contain personal data or require a database migration. Coverage of legacy module styling is still being expanded.

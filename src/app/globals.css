@@ -1737,3 +1737,49 @@ p {
   .mobile-menu { width: 44px; height: 44px; }
   .toast { bottom: calc(72px + env(safe-area-inset-bottom)); }
 }
+
+.appearance-setting { margin-bottom: 18px; }
+html[data-theme="dark"] .nav-item,
+html[data-theme="dark"] .sidebar-toggle,
+html[data-theme="dark"] .mobile-menu,
+html[data-theme="dark"] .mobile-bottom-nav button,
+html[data-theme="dark"] .bell-trigger,
+html[data-theme="dark"] .crumb,
+html[data-theme="dark"] .date-label,
+html[data-theme="dark"] .collection-card small,
+html[data-theme="dark"] .panel-head button,
+html[data-theme="dark"] .row-copy small,
+html[data-theme="dark"] .reminder-copy small,
+html[data-theme="dark"] .editor label,
+html[data-theme="dark"] .answer > p { color: var(--muted); }
+html[data-theme="dark"] .crumb strong { color: var(--ink); }
+html[data-theme="dark"] .nav-item:hover,
+html[data-theme="dark"] .profile:hover,
+html[data-theme="dark"] .btn-outline:hover,
+html[data-theme="dark"] .btn-ghost:hover,
+html[data-theme="dark"] .search-trigger:hover,
+html[data-theme="dark"] .search-results button:hover,
+html[data-theme="dark"] .memory-row:hover,
+html[data-theme="dark"] .suggestions button:hover { background: var(--surface-subtle); }
+html[data-theme="dark"] .nav-item.selected,
+html[data-theme="dark"] .filter-bar .chosen,
+html[data-theme="dark"] .filter-bar button:hover,
+html[data-theme="dark"] .mobile-bottom-nav button[aria-current="page"] { color: #ded2ff; background: var(--accent-soft); }
+html[data-theme="dark"] .search-trigger,
+html[data-theme="dark"] .search-trigger kbd,
+html[data-theme="dark"] .check-box,
+html[data-theme="dark"] .password-field,
+html[data-theme="dark"] .settings-tabs button[aria-pressed="true"] { background: var(--surface-subtle); color: var(--ink); border-color: var(--color-control-border); }
+html[data-theme="dark"] .panel-head,
+html[data-theme="dark"] .memory-row,
+html[data-theme="dark"] .reminder-row { border-color: var(--line); }
+html[data-theme="dark"] .section-count,
+html[data-theme="dark"] .nav-item small,
+html[data-theme="dark"] .ai-label,
+html[data-theme="dark"] .avatar,
+html[data-theme="dark"] .snooze-actions button { background: var(--accent-soft); color: #ded2ff; border-color: var(--line); }
+html[data-theme="dark"] .linked,
+html[data-theme="dark"] .text-link,
+html[data-theme="dark"] .password-field button,
+html[data-theme="dark"] .inline-add { color: #d0bfff; }
+html[data-theme="dark"] .finished .check-box { background: var(--purple); color: var(--color-on-accent); }
