@@ -16,3 +16,12 @@ export function taskChanged(before: TaskInput, after: TaskInput) { return before
 
 export type TaskDayCount = { day: string; task_count: number };
 export function taskCalendarCounts(tasks: Task[], month: string): TaskDayCount[] { const { start,end } = monthBounds(month), counts = new Map<string,number>(); for (const task of tasks) if (task.due_date && task.due_date >= start && task.due_date < end) counts.set(task.due_date,(counts.get(task.due_date) || 0)+1); return Array.from(counts,([day,task_count]) => ({ day,task_count })).sort((a,b) => a.day.localeCompare(b.day)); }
+
+export type OverdueTask = Pick<Task, "id" | "title" | "status" | "due_date">;
+/** Order oldest due date first, then ID descending, matching the managed query. */
+export function overdueTaskPreview(tasks: Task[], day: string): { items: OverdueTask[]; more: boolean } {
+  calendarDate.parse(day);
+  const rows = tasks.filter((task) => task.status !== "done" && task.due_date !== null && task.due_date < day)
+    .sort((a, b) => a.due_date! < b.due_date! ? -1 : a.due_date! > b.due_date! ? 1 : a.id < b.id ? 1 : a.id > b.id ? -1 : 0);
+  return { items: rows.slice(0, 5).map(({ id, title, status, due_date }) => ({ id, title, status, due_date })), more: rows.length > 5 };
+}

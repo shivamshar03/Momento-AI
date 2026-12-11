@@ -557,3 +557,10 @@ Typecheck, lint, all 163 tests and the production build passed. Permission and l
 Searches used to open a record appear in a deduplicated list of up to five recent queries while the workspace remains open in the current tab. Users can repeat or clear the list; it is held in memory and is lost on reload, not persisted to browser storage. Commands and searches that do not open records are not recorded. Connected workspaces scope the list to the authenticated owner ID returned by the session endpoint; a missing owner ID disables recent history in managed mode. Scope changes hide and clear the prior list. No database migration is required.
 
 Typecheck, lint, all 165 tests and the production build passed; focused tests cover bounded history, owner/device separation and the session owner ID. An isolated device-mode browser test opened a matching record, showed its recent query and cleared it. Live account switching and managed Supabase behavior remain unverified. Cross-module search and the full command palette remain incomplete.
+
+
+### Overdue task preview — dashboard and productivity increment
+
+The dashboard independently loads up to five incomplete tasks with due dates before the viewer's device date, oldest first, and indicates when more exist. Completed and undated tasks are excluded. Managed mode uses a bounded owner-filtered query under the existing task RLS policy; device mode computes the preview from local task storage. An unavailable overdue query has its own retry state, separate from today's tasks. Opening a preview goes to the general Tasks view. No migration, notifications or AI requests are required.
+
+Typecheck, lint, all 167 tests and the production build passed. Tests cover ordering, bounds, dates, device state and two-user RLS on the corresponding query. An isolated device-mode browser test showed a sample overdue task and confirmed it disappeared after completion. Live Supabase query behavior, concurrency and comprehensive dashboard responsiveness remain unverified. The full dashboard and remaining functional phases are incomplete.

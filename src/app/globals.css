@@ -1813,3 +1813,4 @@ html[data-theme="dark"] .finished .check-box { background: var(--purple); color:
 html[data-theme="dark"] .search-results mark { color: #1b1720; background: #e7ca7a; }
 .search-commands h3 { margin: 12px 0 3px; color: var(--muted); font-size: 12px; font-weight: 650; }
 .search-commands strong { overflow-wrap: anywhere; }
+.overdue-heading { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; font-size: 13px; font-weight: 650; }
