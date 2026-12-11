@@ -63,6 +63,7 @@ import type { TransactionInput } from "@/lib/finance";
 import type { AiMemoryInput } from "@/lib/ai-memory";
 import { Button } from "./ui/button";
 import { navigationGroups, visibleNavigation } from "@/lib/navigation";
+import { dashboardDay, dashboardGreeting } from "@/lib/dashboard";
 
 const navigation: [string, LucideIcon][] = [
   ["Overview", LayoutGrid],
@@ -507,7 +508,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
           </div>
           <div className="page-heading">
             <div>
-              <h1>{view === "Overview" ? "Workspace overview" : view}</h1>
+              <h1>{view === "Overview" ? (now ? dashboardGreeting(now, name) : "Workspace overview") : view}</h1>
               <p>
                 {descriptions[view] ||
                   "Memories in your " + view.toLowerCase() + " collection."}
@@ -537,6 +538,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
               onAsk={askQuestion}
               toggle={toggle}
               addReminder={() => create("Reminder")}
+              day={now ? dashboardDay(now) : ""}
             />
           ) : view === "Reminders" ? (
             <section className="list-panel full-list">

@@ -1783,3 +1783,12 @@ html[data-theme="dark"] .text-link,
 html[data-theme="dark"] .password-field button,
 html[data-theme="dark"] .inline-add { color: #d0bfff; }
 html[data-theme="dark"] .finished .check-box { background: var(--purple); color: var(--color-on-accent); }
+
+.today-tasks { margin-top: 20px; }
+.today-tasks-content { padding: 0 18px 16px; }
+.today-tasks-hint { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+.today-task { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; text-align: left; border-top: 1px solid var(--line); }
+.today-task span { overflow-wrap: anywhere; }
+.today-task small { color: var(--muted); flex-shrink: 0; }
+.today-task:hover { color: var(--purple); }
+.page-heading h1 { overflow-wrap: anywhere; }

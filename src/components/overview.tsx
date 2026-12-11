@@ -19,6 +19,7 @@ import { collections, type Memory } from "@/lib/memory";
 import { useWorkspace, json } from "@/lib/client/workspace";
 import { age, color, dueLabel, FolderArt, MemoryIcon, Tag } from "./visuals";
 import { SubscriptionOverview } from "./subscription-overview";
+import { TodayTasks } from "./today-tasks";
 
 export function AssistantBanner({ onAsk }: { onAsk: (q: string) => void }) {
   const [q, setQ] = useState("");
@@ -156,6 +157,7 @@ export default function Overview({
   onAsk,
   toggle,
   addReminder,
+  day,
 }: {
   items: Memory[];
   go: (s: string) => void;
@@ -163,6 +165,7 @@ export default function Overview({
   onAsk: (q: string) => void;
   toggle: (m: Memory) => void;
   addReminder: () => void;
+  day: string;
 }) {
   const access = useWorkspace((s) => s.access);
   const managed = useWorkspace((s) => s.managed);
@@ -173,6 +176,7 @@ export default function Overview({
   return (
     <>
       {access.ai && <AssistantBanner onAsk={onAsk} />}
+      <TodayTasks managed={managed} day={day} go={go} />
       <section className="collection-section">
         <div className="section-heading">
           <h2>Collections</h2>

@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_to_5_increments_phase_1_incomplete",
-  "current_feature": "browser_local_appearance_foundation",
+  "current_feature": "dashboard_greeting_today_tasks_preview",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -110,7 +110,8 @@
     "reviewed_ai_memory_in_place_restore_with_stale_guard",
     "responsive_grouped_navigation_and_mobile_actions",
     "shared_light_palette_inter_and_core_control_tokens",
-    "browser_local_light_dark_system_preference"
+    "browser_local_light_dark_system_preference",
+    "dashboard_greeting_and_bounded_due_today_tasks"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -195,7 +196,8 @@
     "focus_timer_no_persistence_background_alerts_or_automatic_breaks",
     "ui_shell_tokens_only_no_complete_design_system_dark_theme_or_full_accessibility_audit",
     "shared_design_tokens_core_controls_only_legacy_module_styles_remain",
-    "dark_theme_legacy_modules_charts_and_managed_visual_coverage_incomplete"
+    "dark_theme_legacy_modules_charts_and_managed_visual_coverage_incomplete",
+    "dashboard_today_first_five_from_first_task_day_page_no_overdue_or_direct_task_link"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -210,10 +212,10 @@
   "blocked_features": [
     "live_supabase_migration_and_provider_verification_requires_database_or_project_credentials_and_target_configuration"
   ],
-  "test_status": "Appearance: typecheck, lint, all 157 tests and production build passed; isolated device light/dark selection, dark reload persistence, dashboard/settings/empty finance and dark finance overflow at six widths inspected. Other modules, charts, full contrast/accessibility audit and managed UI unverified.",
-  "latest_commit_sha": "d1edb625ad941fb04c863df92ad3ee8e373f52fc",
-  "latest_confirmed_pushed_commit_sha": "d1edb625ad941fb04c863df92ad3ee8e373f52fc",
-  "checkpoint_note": "Last verified pushed SHA before browser-local appearance commit; theme coverage, design system and functional phases remain incomplete.",
+  "test_status": "Dashboard increment: typecheck, lint, 159 tests and production build passed; isolated device sample task appeared in today preview and opened Tasks. Managed mode and comprehensive dashboard responsive/a11y checks unverified.",
+  "latest_commit_sha": "8bc27411e63746815c63109a3ec6d22c3d092b35",
+  "latest_confirmed_pushed_commit_sha": "8bc27411e63746815c63109a3ec6d22c3d092b35",
+  "checkpoint_note": "Last verified pushed SHA before dashboard greeting and today tasks commit; complete dashboard, themes, design system and functional roadmap remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -270,5 +272,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Complete shared component and dark styling coverage across modules and charts, then continue dashboard and assistant redesign and remaining functional roadmap."
+  "next_executable_step": "Continue dashboard with real owner-scoped data and remaining shared/dark module styling; redesign assistant and continue functional roadmap."
 }
