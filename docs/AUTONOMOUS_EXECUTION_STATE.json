@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_to_5_increments_phase_1_incomplete",
-  "current_feature": "dashboard_greeting_today_tasks_preview",
+  "current_feature": "conversation_layout_markdown_copy",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -111,7 +111,8 @@
     "responsive_grouped_navigation_and_mobile_actions",
     "shared_light_palette_inter_and_core_control_tokens",
     "browser_local_light_dark_system_preference",
-    "dashboard_greeting_and_bounded_due_today_tasks"
+    "dashboard_greeting_and_bounded_due_today_tasks",
+    "conversation_split_layout_basic_markdown_copy_and_multiline_composer"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -197,7 +198,8 @@
     "ui_shell_tokens_only_no_complete_design_system_dark_theme_or_full_accessibility_audit",
     "shared_design_tokens_core_controls_only_legacy_module_styles_remain",
     "dark_theme_legacy_modules_charts_and_managed_visual_coverage_incomplete",
-    "dashboard_today_first_five_from_first_task_day_page_no_overdue_or_direct_task_link"
+    "dashboard_today_first_five_from_first_task_day_page_no_overdue_or_direct_task_link",
+    "assistant_conversation_layout_basic_markdown_no_streaming_or_full_redesign"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -212,10 +214,10 @@
   "blocked_features": [
     "live_supabase_migration_and_provider_verification_requires_database_or_project_credentials_and_target_configuration"
   ],
-  "test_status": "Dashboard increment: typecheck, lint, 159 tests and production build passed; isolated device sample task appeared in today preview and opened Tasks. Managed mode and comprehensive dashboard responsive/a11y checks unverified.",
-  "latest_commit_sha": "8bc27411e63746815c63109a3ec6d22c3d092b35",
-  "latest_confirmed_pushed_commit_sha": "8bc27411e63746815c63109a3ec6d22c3d092b35",
-  "checkpoint_note": "Last verified pushed SHA before dashboard greeting and today tasks commit; complete dashboard, themes, design system and functional roadmap remain incomplete.",
+  "test_status": "Assistant increment: typecheck, lint, all 160 tests and production build passed; isolated device conversation, sources and response copy verified, with no document overflow at 390px. Managed provider, remaining widths and comprehensive accessibility unverified.",
+  "latest_commit_sha": "6d06daf9b237fe1432768bb04ec6d47a5b4be807",
+  "latest_confirmed_pushed_commit_sha": "6d06daf9b237fe1432768bb04ec6d47a5b4be807",
+  "checkpoint_note": "Last verified pushed SHA before conversation UI commit; full assistant, dashboard, design system, themes and roadmap remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -272,5 +274,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Continue dashboard with real owner-scoped data and remaining shared/dark module styling; redesign assistant and continue functional roadmap."
+  "next_executable_step": "Continue assistant and dashboard redesign, extend shared/dark styles and responsive checks across modules, then proceed with remaining functional roadmap."
 }

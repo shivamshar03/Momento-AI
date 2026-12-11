@@ -529,3 +529,10 @@ Typecheck, lint, all 157 tests and the production build passed. Automated tests 
 The overview displays a greeting based on the device clock and the configured workspace name, and a read-only preview of up to five tasks due on the device's current calendar date. It uses the existing owner-scoped managed task-day endpoint or device task store; completed tasks are included. The preview draws from the first task-day page, indicates when more results exist and opens the general Tasks view rather than a specific task. Failed loads can be retried. It does not create notifications or send tasks to an AI provider. No migration is required.
 
 Typecheck, lint, all 159 tests and the production build passed. An isolated device-mode browser test created a sample task due today, showed it in the overview and opened Tasks from the preview. Live managed-mode behavior is unverified. The requested full dashboard redesign, other data sections, comprehensive responsive and accessibility testing remain incomplete.
+
+
+### Conversation presentation and response copy — assistant increment
+
+The existing conversation list and selected conversation use a two-column layout on desktop and stack on mobile. Follow-up questions use a multiline composer. Conversation answers use the existing escaped basic Markdown renderer for headings, lists, emphasis and fenced code; HTML and links remain text. A copy action copies only the selected answer and reports success or a recoverable browser error. Existing source references, consent controls and unsaved action review remain in place. No streaming or stop-generation behavior was added. No migration is required.
+
+Typecheck, lint, all 160 tests and the production build passed, including escaped Markdown and unsafe-link coverage. In an isolated device-mode browser test, a new conversation returned local search results with sources, and the sample response copied successfully. The conversation page had no document-level horizontal overflow at a requested 390-pixel width. Live managed AI providers, full responsive coverage and a comprehensive accessibility audit remain unverified; the full assistant redesign is incomplete.

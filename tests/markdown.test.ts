@@ -14,3 +14,9 @@ test("Markdown preview escapes raw HTML and does not create links from untrusted
   const result = spawnSync(process.execPath, ["--import", "tsx", "-e", script], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr); assert.match(result.stdout, /&lt;img/); assert.doesNotMatch(result.stdout, /<img|href=/i); assert.match(result.stdout, /<h4>/);
 });
+test("assistant formatting preserves code and treats executable markup as text", () => {
+  const blocks = markdownBlocks("## Summary\n\n- **Safe** item\n\n```js\n<script>alert(1)</script>\n```\n\n[bad](javascript:alert(1))");
+  assert.deepEqual(blocks.map((item) => item.type), ["heading", "list", "code", "paragraph"]);
+  assert.deepEqual(blocks[2], { type: "code", text: "<script>alert(1)</script>" });
+  assert.deepEqual(markdownInline("[bad](javascript:alert(1))"), [{ type: "text", text: "[bad](javascript:alert(1))" }]);
+});
