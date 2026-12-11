@@ -23,3 +23,23 @@ export function searchResultIndex(current: number, key: string, count: number) {
   if (key === "End" && current >= 0) return count - 1;
   return -1;
 }
+
+export type SearchCommand = { id: string; label: string; group: "Navigate" | "Create" };
+/** Commands expose only implemented views and actions authorized in this workspace. */
+export function searchCommands(query: string, access: { writable: boolean; ai: boolean }): SearchCommand[] {
+  const commands: SearchCommand[] = [
+    { id: "overview", label: "Go to overview", group: "Navigate" },
+    { id: "tasks", label: "Go to tasks", group: "Navigate" },
+    { id: "reminders", label: "Go to reminders", group: "Navigate" },
+    { id: "people", label: "Go to people", group: "Navigate" },
+    { id: "finance", label: "Go to finance", group: "Navigate" },
+    ...(access.ai ? [{ id: "assistant", label: "Open AI assistant", group: "Navigate" as const }] : []),
+    ...(access.writable ? [
+      { id: "note", label: "Create note", group: "Create" as const },
+      { id: "reminder", label: "Create reminder", group: "Create" as const },
+      { id: "capture", label: "Open quick capture", group: "Create" as const },
+    ] : []),
+  ];
+  const term = query.trim().toLocaleLowerCase();
+  return term ? commands.filter((command) => command.label.toLocaleLowerCase().includes(term)) : commands;
+}

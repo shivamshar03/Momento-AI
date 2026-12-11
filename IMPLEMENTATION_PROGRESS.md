@@ -543,3 +543,10 @@ Typecheck, lint, all 160 tests and the production build passed, including escape
 The existing global memory search keeps its managed pagination and ranking. The search field has an explicit label and initial focus; Arrow Down moves to the first visible result, Up and Down move among results, and Up from the first returns to the field. Home and End move within the visible result list. Matching title text is highlighted literally, and up to 120 Unicode characters of record content are shown as a text preview. Search errors no longer also claim there were no matches. No migration is required.
 
 Typecheck, lint, all 162 tests and the production build passed; tests cover literal matching, unusual Unicode and keyboard bounds. In an isolated device workspace, Ctrl+K opened search with focus on the query; arrow keys moved through results and returned to the query, and Enter opened a selected result. Managed-mode search, expanded module coverage, grouped results, recent searches and full command-palette functionality remain unverified or unimplemented.
+
+
+### Search navigation and creation commands — search increment
+
+The existing search dialog now offers matching commands for implemented views and unsaved note, reminder and Quick Capture forms. Commands participate in the same keyboard navigation as search results, and are hidden while record type or collection filters are active. Creation commands require workspace write access; the assistant command requires AI access. They reuse existing navigation and editors, so selecting a creation command does not save a record. Managed memory search and pagination remain unchanged. No migration is required.
+
+Typecheck, lint, all 163 tests and the production build passed. Permission and label filtering have automated coverage. In an isolated device-mode browser, keyboard commands opened an unsaved reminder form and navigated to Tasks. Managed-mode UI, cross-module record search, recent search history, full command coverage and comprehensive accessibility remain unverified or incomplete.

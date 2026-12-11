@@ -19,3 +19,11 @@ test("search keyboard navigation respects list bounds", () => {
   assert.equal(searchResultIndex(-1, "Home", 3), -1);
   assert.equal(searchResultIndex(0, "ArrowDown", 0), -1);
 });
+test("search commands reflect workspace permissions and match labels", async () => {
+  const { searchCommands } = await import("../src/lib/search-presentation");
+  const readonly = searchCommands("", { writable: false, ai: false });
+  assert.ok(readonly.every((command) => command.group === "Navigate"));
+  assert.ok(!readonly.some((command) => command.id === "assistant"));
+  assert.deepEqual(searchCommands("reminder", { writable: true, ai: true }).map((command) => command.id), ["reminders", "reminder"]);
+  assert.equal(searchCommands("assistant", { writable: true, ai: false }).length, 0);
+});

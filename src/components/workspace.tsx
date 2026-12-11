@@ -730,7 +730,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
         </div>
       )}
       {overlay?.type === "search" && (
-        <SearchDialog close={() => setOverlay(null)} select={show} />
+        <SearchDialog close={() => setOverlay(null)} select={show} navigate={go} create={create} capture={() => setOverlay({ type: "capture" })} />
       )}
       {overlay?.type === "capture" && access.writable && <QuickCapture collection={preferences.collection} close={() => setOverlay(null)} review={(draft) => setOverlay({ type: "editor", kind: draft.kind, draft })} saved={() => { setOverlay(null); report("Capture saved to your workspace"); }} />}
       {overlay?.type === "editor" && access.writable && (

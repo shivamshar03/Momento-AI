@@ -30,7 +30,7 @@ import {
 } from "@/lib/memory";
 import { useWorkspace, download, json } from "@/lib/client/workspace";
 import { Button } from "./ui/button";
-import { searchResultIndex, searchTitleSegments } from "@/lib/search-presentation";
+import { searchCommands, searchResultIndex, searchTitleSegments } from "@/lib/search-presentation";
 import { InventoryDetails } from "./inventory-details";
 import { prepareCapture } from "@/lib/capture";
 import { captureBatch } from "@/lib/capture-batch";
@@ -476,11 +476,17 @@ export function Detail({
 export function SearchDialog({
   close,
   select,
+  navigate,
+  create,
+  capture,
 }: {
   close: () => void;
   select: (id: string) => void;
+  navigate: (view: string) => void;
+  create: (kind: Kind) => void;
+  capture: () => void;
 }) {
-  const { items, managed } = useWorkspace();
+  const { items, managed, access } = useWorkspace();
   const resultsRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState(""),
@@ -523,6 +529,14 @@ export function SearchDialog({
           q,
         );
   const filtered = found.filter((item) => (!kindFilter || item.kind === kindFilter) && (!collectionFilter || item.collection === collectionFilter));
+  const commands = !kindFilter && !collectionFilter ? searchCommands(q, access) : [];
+  function runCommand(id: string) {
+    const views: Record<string, string> = { overview: "Overview", tasks: "Tasks", reminders: "Reminders", people: "People", finance: "Finance", assistant: "Ask Memento" };
+    if (views[id]) navigate(views[id]);
+    else if (id === "note") create("Note");
+    else if (id === "reminder") create("Reminder");
+    else if (id === "capture") capture();
+  }
   return (
     <Dialog title="Search workspace" close={close} initialFocusRef={searchInputRef}>
       <div className="search-field" onKeyDown={(event) => {
@@ -561,6 +575,7 @@ export function SearchDialog({
         const next = searchResultIndex(current, event.key, buttons.length);
         if (next >= 0) { event.preventDefault(); buttons[next].focus(); }
       }}>
+        {commands.length > 0 && <div className="search-commands"><h3>Commands</h3>{commands.map((command) => <button type="button" key={command.id} data-search-result onClick={() => runCommand(command.id)}><span><strong>{command.label}</strong><small>{command.group}</small></span></button>)}</div>}
         {error && <p className="error" role="alert">{error}</p>}
         {loading && q ? (
           <p role="status">Searching…</p>

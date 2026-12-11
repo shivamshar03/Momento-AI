@@ -1811,3 +1811,4 @@ html[data-theme="dark"] .finished .check-box { background: var(--purple); color:
 .search-results mark { color: var(--ink); background: #eee0a8; border-radius: 2px; }
 .search-preview { overflow-wrap: anywhere; white-space: normal; }
 html[data-theme="dark"] .search-results mark { color: #1b1720; background: #e7ca7a; }
+.search-commands h3 { margin: 12px 0 3px; color: var(--muted); font-size: 12px; font-weight: 650; }
