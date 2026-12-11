@@ -4,7 +4,7 @@ import { reminderIcalendar } from "@/lib/reminder-ical";
 import { FileTextCapture } from "./file-text-capture";
 import { VoiceCapture } from "./voice-capture";
 import { ReminderRecurrenceSettings } from "./reminder-recurrence";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useForm } from "react-hook-form";
 import {
   X,
@@ -30,6 +30,7 @@ import {
 } from "@/lib/memory";
 import { useWorkspace, download, json } from "@/lib/client/workspace";
 import { Button } from "./ui/button";
+import { searchResultIndex, searchTitleSegments } from "@/lib/search-presentation";
 import { InventoryDetails } from "./inventory-details";
 import { prepareCapture } from "@/lib/capture";
 import { captureBatch } from "@/lib/capture-batch";
@@ -40,17 +41,20 @@ export function Dialog({
   title,
   close,
   children,
+  initialFocusRef,
 }: {
   title: string;
   close: () => void;
   children: ReactNode;
+  initialFocusRef?: RefObject<HTMLElement | null>;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
     d?.showModal();
+    initialFocusRef?.current?.focus();
     return () => d?.close();
-  }, []);
+  }, [initialFocusRef]);
   return (
     <dialog
       ref={ref}
@@ -477,6 +481,8 @@ export function SearchDialog({
   select: (id: string) => void;
 }) {
   const { items, managed } = useWorkspace();
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState(""),
     [remote, setRemote] = useState<Memory[]>([]),
     [error, setError] = useState(""),
@@ -518,11 +524,17 @@ export function SearchDialog({
         );
   const filtered = found.filter((item) => (!kindFilter || item.kind === kindFilter) && (!collectionFilter || item.collection === collectionFilter));
   return (
-    <Dialog title="Search workspace" close={close}>
-      <div className="search-field">
+    <Dialog title="Search workspace" close={close} initialFocusRef={searchInputRef}>
+      <div className="search-field" onKeyDown={(event) => {
+        if (event.key !== "ArrowDown") return;
+        const first = resultsRef.current?.querySelector<HTMLButtonElement>("button[data-search-result]");
+        if (first) { event.preventDefault(); first.focus(); }
+      }}>
         <Search size={18} />
         <input
           autoFocus
+          ref={searchInputRef}
+          aria-label="Search memories and reminders"
           value={q}
           maxLength={600}
           onChange={(e) => {
@@ -540,16 +552,25 @@ export function SearchDialog({
         <label>Type<select value={kindFilter} onChange={(event) => { setKindFilter(event.target.value); setRemote([]); setVisible(20); setPage(0); setNextPage(null); if (managed && q.trim()) setLoading(true); }}><option value="">All types</option>{kinds.map((kind) => <option key={kind} value={kind}>{kind}</option>)}</select></label>
         <label>Collection<select value={collectionFilter} onChange={(event) => { setCollectionFilter(event.target.value); setRemote([]); setVisible(20); setPage(0); setNextPage(null); if (managed && q.trim()) setLoading(true); }}><option value="">All collections</option>{collections.map((collection) => <option key={collection} value={collection}>{collection}</option>)}</select></label>
       </div>
-      <div className="search-results">
-        {error && <p className="error">{error}</p>}
+      <small>Use the up and down arrow keys to move between results.</small>
+      <div className="search-results" ref={resultsRef} onKeyDown={(event) => {
+        if (!(event.target instanceof HTMLButtonElement)) return;
+        const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("button[data-search-result]"));
+        const current = buttons.indexOf(event.target);
+        if (current === 0 && event.key === "ArrowUp") { event.preventDefault(); searchInputRef.current?.focus(); return; }
+        const next = searchResultIndex(current, event.key, buttons.length);
+        if (next >= 0) { event.preventDefault(); buttons[next].focus(); }
+      }}>
+        {error && <p className="error" role="alert">{error}</p>}
         {loading && q ? (
-          <p>Searching…</p>
-        ) : filtered.length ? (
+          <p role="status">Searching…</p>
+        ) : error ? null : filtered.length ? (
           filtered.slice(0, managed && q.trim() ? undefined : visible).map((m) => (
-            <button key={m.id} onClick={() => select(m.id)}>
+            <button key={m.id} data-search-result onClick={() => select(m.id)}>
               <MemoryIcon kind={m.kind} />
               <span>
-                <strong>{m.title}</strong>
+                <strong>{searchTitleSegments(m.title, q).map((part, index) => part.match ? <mark key={index}>{part.text}</mark> : <span key={index}>{part.text}</span>)}</strong>
+                {m.content && <small className="search-preview">{Array.from(m.content).slice(0, 120).join("")}{Array.from(m.content).length > 120 ? "…" : ""}</small>}
                 <small>
                   {m.kind} · {m.collection} · Updated {new Date(m.updated).toLocaleDateString()}
                 </small>

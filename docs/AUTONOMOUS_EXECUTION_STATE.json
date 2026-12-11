@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_to_5_increments_phase_1_incomplete",
-  "current_feature": "conversation_layout_markdown_copy",
+  "current_feature": "keyboard_search_highlights_and_previews",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -112,7 +112,8 @@
     "shared_light_palette_inter_and_core_control_tokens",
     "browser_local_light_dark_system_preference",
     "dashboard_greeting_and_bounded_due_today_tasks",
-    "conversation_split_layout_basic_markdown_copy_and_multiline_composer"
+    "conversation_split_layout_basic_markdown_copy_and_multiline_composer",
+    "memory_search_keyboard_navigation_literal_highlights_previews"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -199,7 +200,8 @@
     "shared_design_tokens_core_controls_only_legacy_module_styles_remain",
     "dark_theme_legacy_modules_charts_and_managed_visual_coverage_incomplete",
     "dashboard_today_first_five_from_first_task_day_page_no_overdue_or_direct_task_link",
-    "assistant_conversation_layout_basic_markdown_no_streaming_or_full_redesign"
+    "assistant_conversation_layout_basic_markdown_no_streaming_or_full_redesign",
+    "search_keyboard_preview_only_no_cross_module_grouping_recent_searches_or_full_commands"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -214,10 +216,10 @@
   "blocked_features": [
     "live_supabase_migration_and_provider_verification_requires_database_or_project_credentials_and_target_configuration"
   ],
-  "test_status": "Assistant increment: typecheck, lint, all 160 tests and production build passed; isolated device conversation, sources and response copy verified, with no document overflow at 390px. Managed provider, remaining widths and comprehensive accessibility unverified.",
-  "latest_commit_sha": "6d06daf9b237fe1432768bb04ec6d47a5b4be807",
-  "latest_confirmed_pushed_commit_sha": "6d06daf9b237fe1432768bb04ec6d47a5b4be807",
-  "checkpoint_note": "Last verified pushed SHA before conversation UI commit; full assistant, dashboard, design system, themes and roadmap remain incomplete.",
+  "test_status": "Search increment: typecheck, lint, all 162 tests and production build passed; isolated device Ctrl+K and arrow navigation tested. Managed-mode search and complete command palette remain unverified or incomplete.",
+  "latest_commit_sha": "524a0c59ef2abc14bcf9bba7415bfd756e97fbab",
+  "latest_confirmed_pushed_commit_sha": "524a0c59ef2abc14bcf9bba7415bfd756e97fbab",
+  "checkpoint_note": "Last verified pushed SHA before search UI commit; full command palette, dashboard, assistant, design system, themes and roadmap remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -274,5 +276,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Continue assistant and dashboard redesign, extend shared/dark styles and responsive checks across modules, then proceed with remaining functional roadmap."
+  "next_executable_step": "Continue owner-scoped global search and command palette, complete module theme coverage, dashboard and assistant redesign, and remaining functional roadmap."
 }

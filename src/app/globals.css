@@ -1808,3 +1808,6 @@ html[data-theme="dark"] .finished .check-box { background: var(--purple); color:
   .conversation-sidebar { padding-right: 0; padding-bottom: 12px; border-right: 0; border-bottom: 1px solid var(--line); }
 }
 .conversation-sidebar .reminder-copy[aria-pressed="true"] { color: var(--purple); font-weight: 650; }
+.search-results mark { color: var(--ink); background: #eee0a8; border-radius: 2px; }
+.search-preview { overflow-wrap: anywhere; white-space: normal; }
+html[data-theme="dark"] .search-results mark { color: #1b1720; background: #e7ca7a; }
