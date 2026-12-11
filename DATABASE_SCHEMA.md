@@ -95,3 +95,5 @@ Migration ledger: `004_search.sql` (search index; depends on 001; PGlite tested;
 `050_task_calendar.sql` adds an owner/due-date index and an invoker-security per-day task count function. It depends on 047, passed local isolation tests and is unverified in production.
 
 `051_task_dependencies.sql` adds owner-scoped task edges with composite owner foreign keys and a restricted, serialized cycle-checking insertion function. It depends on 048, passed local tests and is unverified in production.
+
+`052_ai_memory_restore.sql` adds an invoker-security conditional AI-memory update for reviewed restoration. It depends on 007 and 010, passed local isolation tests and is unverified in production.

@@ -99,3 +99,5 @@ Apply `database/049_task_history.sql` after 048 for managed task history. Device
 Apply `database/050_task_calendar.sql` after 047 for managed task calendar counts. Browsing tasks for a selected date remains available without it. Production application remains unverified.
 
 Apply `database/051_task_dependencies.sql` after 048 for managed task dependencies. Device task storage upgrades to IndexedDB version 4; close other tabs if blocked. Production application remains unverified.
+
+Apply `database/052_ai_memory_restore.sql` after 007 and 010 for managed in-place AI-memory restoration. Existing AI-memory editing and version copying remain available without it. Production application remains unverified.

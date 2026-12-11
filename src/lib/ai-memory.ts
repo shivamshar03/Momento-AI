@@ -10,6 +10,9 @@ export const aiMemoryInput = z.object({
 });
 export type AiMemoryInput = z.infer<typeof aiMemoryInput>;
 export type AiMemory = AiMemoryInput & { id: string; created: string; updated: string };
+/** Snapshot precisely the editable fields for stale-write checks. */
+export function aiMemorySnapshot(value: AiMemoryInput): AiMemoryInput { return aiMemoryInput.parse({ title:value.title,content:value.content,category:value.category,provenance:value.provenance,confidence:value.confidence,importance:value.importance,include_in_ai:value.include_in_ai }); }
+export function sameAiMemorySnapshot(left: AiMemoryInput, right: AiMemoryInput) { const a=aiMemorySnapshot(left), b=aiMemorySnapshot(right); return (Object.keys(a) as (keyof AiMemoryInput)[]).every((key) => a[key] === b[key]); }
 
 /** Find relevant approved memory candidates without sending unrelated records. */
 export function selectRelevantAiMemories<T extends { title: string; content: string; category: string }>(items: T[], question: string, brief = false): T[] {

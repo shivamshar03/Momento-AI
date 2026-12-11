@@ -1,4 +1,4 @@
-import { aiMemoryRequest, selectRelevantAiMemories, type AiMemory, type AiMemoryInput, type AiMemoryVersion } from "../ai-memory";
+import { aiMemoryRequest, sameAiMemorySnapshot, selectRelevantAiMemories, type AiMemory, type AiMemoryInput, type AiMemoryVersion } from "../ai-memory";
 
 type StoredAiMemory = AiMemory & { versions: AiMemoryVersion[] };
 let connection: Promise<IDBDatabase> | undefined;
@@ -20,13 +20,14 @@ export async function deviceAiMemoryPage(query: string, page: number) {
   const matches = rows.filter((item) => [item.title, item.content, item.category, item.provenance].some((value) => value.toLocaleLowerCase().includes(term))).sort((a, b) => b.updated.localeCompare(a.updated));
   return { items: matches.slice(page * 20, page * 20 + 20).map(publicMemory), nextPage: matches.length > (page + 1) * 20 ? page + 1 : null };
 }
-export async function deviceSaveAiMemory(input: AiMemoryInput & { sensitive_acknowledged?: boolean }, id?: string): Promise<AiMemory> {
+export async function deviceSaveAiMemory(input: AiMemoryInput & { sensitive_acknowledged?: boolean }, id?: string, expected?: AiMemory): Promise<AiMemory> {
   // On a device, this approval only permits local search; no provider is contacted.
   const { sensitive_acknowledged: _acknowledged, ...value } = aiMemoryRequest.parse(input);
   void _acknowledged;
   const db = await database(), tx = db.transaction("memories", "readwrite"), done = complete(tx), store = tx.objectStore("memories");
   const previous = id ? await read<StoredAiMemory | undefined>(store.get(id)) : undefined;
   if (id && !previous) { await done; throw new Error("AI memory not found."); }
+  if (expected && (!previous || previous.updated !== expected.updated || !sameAiMemorySnapshot(previous,expected))) { await done; throw new Error("This memory changed or is unavailable. Refresh before restoring."); }
   const now = new Date().toISOString();
   const versions = previous?.versions || [];
   if (previous && (Object.keys(value) as (keyof AiMemoryInput)[]).some((key) => previous[key] !== value[key])) {

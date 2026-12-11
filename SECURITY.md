@@ -125,3 +125,5 @@ Task history includes prior titles and notes. Managed history is owner readable 
 Task calendar counts and date queries are owner scoped and do not send task content to AI.
 
 Task dependency edges are owner scoped. Managed inserts go through a restricted owner-checked function; direct client inserts are not granted. Device edges are unencrypted browser-profile data.
+
+Historical AI-memory restoration requires a review and explicit save. Approval for provider or local assistant use starts off; the existing sensitive-memory review applies if re-enabled. Conditional updates reject changed snapshots.

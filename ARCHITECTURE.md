@@ -133,3 +133,5 @@ Task calendar counts are owner-scoped or local and include every status. A selec
 Task prerequisites are advisory directed edges. Managed insertion serializes cycle checks per owner; device insertion checks cycles inside a single IndexedDB write transaction.
 
 Task focus sessions are transient browser timers based on the device clock and do not alter task status or send background alerts.
+
+Reviewed AI-memory restoration compares the editable current snapshot and update timestamp before replacing it; the existing version trigger preserves the previous state. Device mode checks within one IndexedDB write transaction.

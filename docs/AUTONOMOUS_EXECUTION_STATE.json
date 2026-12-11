@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_to_5_increments_phase_1_incomplete",
-  "current_feature": "task_focus_timer",
+  "current_feature": "reviewed_ai_memory_in_place_restore",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -106,7 +106,8 @@
     "task_history_managed_and_device",
     "task_calendar_counts_and_day_pagination",
     "task_dependencies_managed_and_device",
-    "task_focus_timer_transient"
+    "task_focus_timer_transient",
+    "reviewed_ai_memory_in_place_restore_with_stale_guard"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -118,7 +119,6 @@
     "memory_conflict_detection_heuristic_limited_to_loaded_records",
     "ai_memory_suggestions_single_ephemeral_require_explicit_review",
     "conversation_memory_extraction_requires_explicit_review_and_single_suggestion",
-    "ai_memory_history_copy_as_new_draft_no_in_place_restore",
     "ai_memory_semantic_recall_ephemeral_bounded_not_indexed",
     "ai_actions_reminder_update_deletion_proposals_require_user_review",
     "automatic_memory_extraction_single_ephemeral_suggestion",
@@ -204,10 +204,10 @@
   "blocked_features": [
     "live_supabase_migration_and_provider_verification_requires_database_or_project_credentials_and_target_configuration"
   ],
-  "test_status": "Focus timer: typecheck, lint, all 150 tests and production build passed; isolated device-mode browser start/pause verified. Background behavior unverified.",
-  "latest_commit_sha": "df880b8613344bce99e14c56ae491f807d8f2293",
-  "latest_confirmed_pushed_commit_sha": "df880b8613344bce99e14c56ae491f807d8f2293",
-  "checkpoint_note": "Last verified pushed SHA before task focus timer commit; phases remain incomplete.",
+  "test_status": "AI-memory restoration: typecheck, lint, all 152 tests and production build passed; isolated device-mode review, restore and history verified. Live Supabase and concurrent requests remain unverified.",
+  "latest_commit_sha": "84143503419af5a094ea7b337fbf09f5fde1b1db",
+  "latest_confirmed_pushed_commit_sha": "84143503419af5a094ea7b337fbf09f5fde1b1db",
+  "checkpoint_note": "Last verified pushed SHA before AI-memory restoration commit; phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -256,12 +256,13 @@
     "database/048_task_subtasks.sql: production application unverified",
     "database/049_task_history.sql: production application unverified",
     "database/050_task_calendar.sql: production application unverified",
-    "database/051_task_dependencies.sql: production application unverified"
+    "database/051_task_dependencies.sql: production application unverified",
+    "database/052_ai_memory_restore.sql: production application unverified"
   ],
   "external_dependencies": [
     "Supabase Auth, PostgreSQL and Storage for managed mode",
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push focus timer after validation; continue remaining roadmap."
+  "next_executable_step": "Commit and push AI-memory restoration after validation; continue remaining roadmap."
 }
