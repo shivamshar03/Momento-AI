@@ -160,6 +160,7 @@ test("sign-in creates secure HTTP-only cookies and fresh requests retain the ses
     assert.equal(response.status, 200);
     const account = await response.json();
     assert.equal(account.name, "member");
+    assert.equal(account.userId, member.id);
     assert.equal(account.access.admin, false);
     assert.equal(account.preferences.home, "Overview");
     assert.ok(!JSON.stringify(account).includes("synthetic-refresh-token"));

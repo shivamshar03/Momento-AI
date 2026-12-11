@@ -479,12 +479,18 @@ export function SearchDialog({
   navigate,
   create,
   capture,
+  recent,
+  remember,
+  clearRecent,
 }: {
   close: () => void;
   select: (id: string) => void;
   navigate: (view: string) => void;
   create: (kind: Kind) => void;
   capture: () => void;
+  recent: string[];
+  remember: (query: string) => void;
+  clearRecent: () => void;
 }) {
   const { items, managed, access } = useWorkspace();
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -530,6 +536,10 @@ export function SearchDialog({
         );
   const filtered = found.filter((item) => (!kindFilter || item.kind === kindFilter) && (!collectionFilter || item.collection === collectionFilter));
   const commands = !kindFilter && !collectionFilter ? searchCommands(q, access) : [];
+  function changeQuery(value: string) {
+    setQ(value); setVisible(20); setPage(0); setNextPage(null); setRemote([]); setError("");
+    setLoading(managed && Boolean(value.trim()));
+  }
   function runCommand(id: string) {
     const views: Record<string, string> = { overview: "Overview", tasks: "Tasks", reminders: "Reminders", people: "People", finance: "Finance", assistant: "Ask Memento" };
     if (views[id]) navigate(views[id]);
@@ -551,14 +561,7 @@ export function SearchDialog({
           aria-label="Search memories and reminders"
           value={q}
           maxLength={600}
-          onChange={(e) => {
-            setQ(e.target.value);
-            setVisible(20);
-            setPage(0); setNextPage(null);
-            setRemote([]);
-            setError("");
-            setLoading(managed && Boolean(e.target.value.trim()));
-          }}
+          onChange={(e) => changeQuery(e.target.value)}
           placeholder="Search memories and reminders…"
         />
       </div>
@@ -575,13 +578,14 @@ export function SearchDialog({
         const next = searchResultIndex(current, event.key, buttons.length);
         if (next >= 0) { event.preventDefault(); buttons[next].focus(); }
       }}>
+        {!q.trim() && recent.length > 0 && <div className="search-commands"><h3>Recent searches</h3><small>Kept in this tab until reload; only searches used to open a record are listed.</small>{recent.map((query) => <button type="button" key={query} data-search-result onClick={() => { changeQuery(query); searchInputRef.current?.focus(); }}><span><strong>{query}</strong></span></button>)}<button type="button" className="text-link" onClick={() => { clearRecent(); searchInputRef.current?.focus(); }}>Clear recent searches</button></div>}
         {commands.length > 0 && <div className="search-commands"><h3>Commands</h3>{commands.map((command) => <button type="button" key={command.id} data-search-result onClick={() => runCommand(command.id)}><span><strong>{command.label}</strong><small>{command.group}</small></span></button>)}</div>}
         {error && <p className="error" role="alert">{error}</p>}
         {loading && q ? (
           <p role="status">Searching…</p>
         ) : error ? null : filtered.length ? (
           filtered.slice(0, managed && q.trim() ? undefined : visible).map((m) => (
-            <button key={m.id} data-search-result onClick={() => select(m.id)}>
+            <button key={m.id} data-search-result onClick={() => { if (q.trim()) remember(q); select(m.id); }}>
               <MemoryIcon kind={m.kind} />
               <span>
                 <strong>{searchTitleSegments(m.title, q).map((part, index) => part.match ? <mark key={index}>{part.text}</mark> : <span key={index}>{part.text}</span>)}</strong>

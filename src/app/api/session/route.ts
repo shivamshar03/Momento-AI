@@ -12,6 +12,7 @@ export function GET(req: Request) {
       Array.from(providers().keys()),
     );
     return {
+      userId: user.id,
       name: preferences.name || user.email?.split("@")[0] || "My workspace",
       access,
       preferences,

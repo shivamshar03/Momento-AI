@@ -64,6 +64,7 @@ import type { AiMemoryInput } from "@/lib/ai-memory";
 import { Button } from "./ui/button";
 import { navigationGroups, visibleNavigation } from "@/lib/navigation";
 import { dashboardDay, dashboardGreeting } from "@/lib/dashboard";
+import { recentForScope, rememberForScope } from "@/lib/search-presentation";
 
 const navigation: [string, LucideIcon][] = [
   ["Overview", LayoutGrid],
@@ -120,6 +121,7 @@ function initialView(home: string = "Overview") {
 export default function Workspace({ managed }: { managed: boolean }) {
   const {
     items,
+    account,
     load,
     save,
     name,
@@ -130,6 +132,9 @@ export default function Workspace({ managed }: { managed: boolean }) {
     access,
   } = useWorkspace();
   const install = useInstall();
+  const [recentSearches, setRecentSearches] = useState<{ scope: string; entries: string[] } | null>(null);
+  const recentScope = managed ? (account?.userId ? `account:${account.userId}` : null) : "device";
+  useEffect(() => { setRecentSearches((current) => current && current.scope !== recentScope ? null : current); }, [recentScope]);
   const [financeDraft, setFinanceDraft] = useState<TransactionInput | undefined>();
   const [memorySuggestion, setMemorySuggestion] = useState<string | undefined>();
   const [memoryDraft, setMemoryDraft] = useState<AiMemoryInput | undefined>();
@@ -730,7 +735,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
         </div>
       )}
       {overlay?.type === "search" && (
-        <SearchDialog close={() => setOverlay(null)} select={show} navigate={go} create={create} capture={() => setOverlay({ type: "capture" })} />
+        <SearchDialog close={() => setOverlay(null)} select={show} navigate={go} create={create} capture={() => setOverlay({ type: "capture" })} recent={recentForScope(recentSearches, recentScope)} remember={(query) => { if (recentScope) setRecentSearches((current) => rememberForScope(current, recentScope, query)); }} clearRecent={() => setRecentSearches(null)} />
       )}
       {overlay?.type === "capture" && access.writable && <QuickCapture collection={preferences.collection} close={() => setOverlay(null)} review={(draft) => setOverlay({ type: "editor", kind: draft.kind, draft })} saved={() => { setOverlay(null); report("Capture saved to your workspace"); }} />}
       {overlay?.type === "editor" && access.writable && (

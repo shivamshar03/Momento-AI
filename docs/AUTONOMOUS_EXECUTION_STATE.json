@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_to_5_increments_phase_1_incomplete",
-  "current_feature": "search_navigation_and_creation_commands",
+  "current_feature": "tab_local_owner_scoped_recent_searches",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -114,7 +114,8 @@
     "dashboard_greeting_and_bounded_due_today_tasks",
     "conversation_split_layout_basic_markdown_copy_and_multiline_composer",
     "memory_search_keyboard_navigation_literal_highlights_previews",
-    "search_commands_for_authorized_navigation_and_unsaved_creation"
+    "search_commands_for_authorized_navigation_and_unsaved_creation",
+    "ephemeral_owner_scoped_recent_record_searches"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -203,7 +204,8 @@
     "dashboard_today_first_five_from_first_task_day_page_no_overdue_or_direct_task_link",
     "assistant_conversation_layout_basic_markdown_no_streaming_or_full_redesign",
     "search_keyboard_preview_only_no_cross_module_grouping_recent_searches_or_full_commands",
-    "search_commands_fixed_subset_no_recent_searches_or_cross_module_record_results"
+    "search_commands_fixed_subset_no_recent_searches_or_cross_module_record_results",
+    "recent_searches_tab_memory_only_record_opens_max_five"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -218,10 +220,10 @@
   "blocked_features": [
     "live_supabase_migration_and_provider_verification_requires_database_or_project_credentials_and_target_configuration"
   ],
-  "test_status": "Search commands: typecheck, lint, 163 tests and production build passed; isolated device keyboard navigation and unsaved reminder draft verified. Managed UI, cross-module search and comprehensive accessibility remain unverified.",
-  "latest_commit_sha": "1395c4cef51b77d29fac5358c164ba5039b9bce9",
-  "latest_confirmed_pushed_commit_sha": "1395c4cef51b77d29fac5358c164ba5039b9bce9",
-  "checkpoint_note": "Last verified pushed SHA before search command commit; full search, dashboard, assistant, design system, themes and roadmap remain incomplete.",
+  "test_status": "Recent search: typecheck, lint, 165 tests and production build passed; focused owner/session and history tests passed; isolated device remember and clear UI verified. Live account switching and managed Supabase remain unverified.",
+  "latest_commit_sha": "f8befd648cbd3924440106d79640537614a25316",
+  "latest_confirmed_pushed_commit_sha": "f8befd648cbd3924440106d79640537614a25316",
+  "checkpoint_note": "Last verified pushed SHA before tab-local recent searches commit; full search, dashboard, assistant, design system, themes and roadmap remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -278,5 +280,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Continue remaining cross-module search and UI/theme improvements, then proceed through unfinished functional phases."
+  "next_executable_step": "Continue cross-module search, complete module theme and design-system coverage, dashboard and assistant improvements, and unfinished functional phases."
 }

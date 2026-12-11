@@ -44,6 +44,8 @@ export const providerNames: Record<string, string> = {
   mistral: "Mistral",
 };
 export type Account = {
+  /** Authenticated owner, used only to isolate browser-session UI state. */
+  userId?: string;
   name: string;
   preferences: Preferences;
   access: Access;

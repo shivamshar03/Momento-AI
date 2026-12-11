@@ -138,3 +138,6 @@ Reviewed AI-memory restoration compares the editable current snapshot and update
 
 
 Appearance selection is browser-local (`memento.appearance`), independent of account and workspace data. A same-origin head script applies the saved light/dark/system choice before the body; system changes are observed in the browser. It does not contain personal data or require a database migration. Coverage of legacy module styling is still being expanded.
+
+
+Recent memory searches are an in-memory workspace UI feature: at most five queries that opened a record are retained until reload. The session response exposes the authenticated owner ID so the UI can isolate this ephemeral state across managed account changes; no query history is stored in localStorage or a database. Older session responses lacking the ID do not enable managed history.

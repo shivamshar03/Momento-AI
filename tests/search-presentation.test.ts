@@ -27,3 +27,19 @@ test("search commands reflect workspace permissions and match labels", async () 
   assert.deepEqual(searchCommands("reminder", { writable: true, ai: true }).map((command) => command.id), ["reminders", "reminder"]);
   assert.equal(searchCommands("assistant", { writable: true, ai: false }).length, 0);
 });
+test("recent searches are bounded, deduplicated and ignore blank queries", async () => {
+  const { rememberSearch } = await import("../src/lib/search-presentation");
+  assert.deepEqual(rememberSearch(["one", "Two"], "  TWO  "), ["TWO", "one"]);
+  assert.deepEqual(rememberSearch(["one"], "   "), ["one"]);
+  assert.equal(rememberSearch(["1", "2", "3", "4", "5"], "6").length, 5);
+});
+
+test("recent search history is isolated between authenticated owners and device mode", async () => {
+  const { rememberForScope, recentForScope } = await import("../src/lib/search-presentation");
+  const first = rememberForScope(null, "account:first", "private query");
+  assert.deepEqual(recentForScope(first, "account:second"), []);
+  assert.deepEqual(recentForScope(first, "device"), []);
+  assert.deepEqual(recentForScope(first, null), []);
+  const second = rememberForScope(first, "account:second", "other query");
+  assert.deepEqual(second.entries, ["other query"]);
+});

@@ -43,3 +43,17 @@ export function searchCommands(query: string, access: { writable: boolean; ai: b
   const term = query.trim().toLocaleLowerCase();
   return term ? commands.filter((command) => command.label.toLocaleLowerCase().includes(term)) : commands;
 }
+/** Only explicit record opens are remembered, and only for the current tab session. */
+export function rememberSearch(previous: string[], query: string) {
+  const value = query.trim();
+  if (!value) return previous;
+  const key = value.toLocaleLowerCase();
+  return [value, ...previous.filter((entry) => entry.toLocaleLowerCase() !== key)].slice(0, 5);
+}
+export type ScopedSearchHistory = { scope: string; entries: string[] };
+export function recentForScope(history: ScopedSearchHistory | null, scope: string | null) {
+  return scope && history?.scope === scope ? history.entries : [];
+}
+export function rememberForScope(history: ScopedSearchHistory | null, scope: string, query: string): ScopedSearchHistory {
+  return { scope, entries: rememberSearch(recentForScope(history, scope), query) };
+}

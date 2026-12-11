@@ -550,3 +550,10 @@ Typecheck, lint, all 162 tests and the production build passed; tests cover lite
 The existing search dialog now offers matching commands for implemented views and unsaved note, reminder and Quick Capture forms. Commands participate in the same keyboard navigation as search results, and are hidden while record type or collection filters are active. Creation commands require workspace write access; the assistant command requires AI access. They reuse existing navigation and editors, so selecting a creation command does not save a record. Managed memory search and pagination remain unchanged. No migration is required.
 
 Typecheck, lint, all 163 tests and the production build passed. Permission and label filtering have automated coverage. In an isolated device-mode browser, keyboard commands opened an unsaved reminder form and navigated to Tasks. Managed-mode UI, cross-module record search, recent search history, full command coverage and comprehensive accessibility remain unverified or incomplete.
+
+
+### Tab-local recent searches — search increment
+
+Searches used to open a record appear in a deduplicated list of up to five recent queries while the workspace remains open in the current tab. Users can repeat or clear the list; it is held in memory and is lost on reload, not persisted to browser storage. Commands and searches that do not open records are not recorded. Connected workspaces scope the list to the authenticated owner ID returned by the session endpoint; a missing owner ID disables recent history in managed mode. Scope changes hide and clear the prior list. No database migration is required.
+
+Typecheck, lint, all 165 tests and the production build passed; focused tests cover bounded history, owner/device separation and the session owner ID. An isolated device-mode browser test opened a matching record, showed its recent query and cleared it. Live account switching and managed Supabase behavior remain unverified. Cross-module search and the full command palette remain incomplete.
