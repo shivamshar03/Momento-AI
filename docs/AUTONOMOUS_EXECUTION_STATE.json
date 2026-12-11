@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_to_5_increments_phase_1_incomplete",
-  "current_feature": "reviewed_ai_memory_in_place_restore",
+  "current_feature": "responsive_navigation_foundation",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -107,7 +107,8 @@
     "task_calendar_counts_and_day_pagination",
     "task_dependencies_managed_and_device",
     "task_focus_timer_transient",
-    "reviewed_ai_memory_in_place_restore_with_stale_guard"
+    "reviewed_ai_memory_in_place_restore_with_stale_guard",
+    "responsive_grouped_navigation_and_mobile_actions"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -189,7 +190,8 @@
     "subtasks_first_100_no_auto_parent_completion",
     "task_history_latest_100_no_backfill_subtask_history_or_restore",
     "task_dependencies_advisory_first_100_no_auto_blocking",
-    "focus_timer_no_persistence_background_alerts_or_automatic_breaks"
+    "focus_timer_no_persistence_background_alerts_or_automatic_breaks",
+    "ui_shell_tokens_only_no_complete_design_system_dark_theme_or_full_accessibility_audit"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -204,10 +206,10 @@
   "blocked_features": [
     "live_supabase_migration_and_provider_verification_requires_database_or_project_credentials_and_target_configuration"
   ],
-  "test_status": "AI-memory restoration: typecheck, lint, all 152 tests and production build passed; isolated device-mode review, restore and history verified. Live Supabase and concurrent requests remain unverified.",
-  "latest_commit_sha": "84143503419af5a094ea7b337fbf09f5fde1b1db",
-  "latest_confirmed_pushed_commit_sha": "84143503419af5a094ea7b337fbf09f5fde1b1db",
-  "checkpoint_note": "Last verified pushed SHA before AI-memory restoration commit; phases remain incomplete.",
+  "test_status": "Responsive shell: typecheck, lint, 153 tests and production build passed; isolated device-mode desktop collapse and mobile navigation/focus tested; dashboard width checked at six requested sizes. Managed UI, dark mode and full accessibility audit unverified.",
+  "latest_commit_sha": "6b9d2d26aafa4a96bf3b84d19e1bdc4266ecf2bc",
+  "latest_confirmed_pushed_commit_sha": "6b9d2d26aafa4a96bf3b84d19e1bdc4266ecf2bc",
+  "checkpoint_note": "Last verified pushed SHA before responsive navigation commit; UI redesign and functional phases remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -264,5 +266,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Commit and push AI-memory restoration after validation; continue remaining roadmap."
+  "next_executable_step": "Continue shared design system and accessible light/dark theme, then dashboard and assistant improvements alongside remaining roadmap."
 }

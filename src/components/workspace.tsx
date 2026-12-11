@@ -62,6 +62,7 @@ import { Tasks } from "./tasks";
 import type { TransactionInput } from "@/lib/finance";
 import type { AiMemoryInput } from "@/lib/ai-memory";
 import { Button } from "./ui/button";
+import { navigationGroups, visibleNavigation } from "@/lib/navigation";
 
 const navigation: [string, LucideIcon][] = [
   ["Overview", LayoutGrid],
@@ -134,6 +135,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
   const [view, setView] = useState("Overview"),
     [overlay, setOverlay] = useState<Overlay>(null),
     [mobile, setMobile] = useState(false),
+    [collapsed, setCollapsed] = useState(false),
     [toast, setToast] = useState(""),
     [loadError, setLoadError] = useState(""),
     [requestId, setRequestId] = useState("");
@@ -155,6 +157,18 @@ export default function Workspace({ managed }: { managed: boolean }) {
   const [now, setNow] = useState<Date | null>(null),
     [notifications, setNotifications] = useState<Memory[]>([]);
   const pending = useRef(false);
+  const mobileReturnFocus = useRef<HTMLElement | null>(null);
+  const openMobileNavigation = () => {
+    mobileReturnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setMobile(true);
+  };
+  useEffect(() => {
+    if (!mobile) return;
+    document.querySelector<HTMLButtonElement>("#workspace-navigation .nav-item")?.focus();
+    const resize = () => { if (window.innerWidth > 730) setMobile(false); };
+    window.addEventListener("resize", resize);
+    return () => { window.removeEventListener("resize", resize); mobileReturnFocus.current?.focus(); };
+  }, [mobile]);
   const report = (s: string) => setToast(s);
   const reload = () => {
     setLoadError("");
@@ -355,49 +369,46 @@ export default function Workspace({ managed }: { managed: boolean }) {
   if (managed && login)
     return <Account onSuccess={() => window.location.reload()} />;
   return (
-    <div className={"app-shell" + (preferences.compact ? " compact" : "")}>
+    <div className={"app-shell" + (preferences.compact ? " compact" : "") + (collapsed ? " nav-collapsed" : "")}>
       {mobile && (
         <button
           className="scrim"
           aria-label="Close navigation"
+          tabIndex={-1}
           onClick={() => setMobile(false)}
         />
       )}
-      <aside className={"sidebar " + (mobile ? "opened" : "")}>
+      <aside id="workspace-navigation" className={"sidebar " + (mobile ? "opened" : "")}>
         <Brand />
         <div className="side-main">
-          <div className="side-label">Workspace</div>
-          <nav>
-            {navigation
-              .filter(([label]) => (label !== "Ask Memento" && label !== "AI memories") || access.ai)
-              .map(([label, Icon]) => (
-                <button
-                  key={label}
-                  className={"nav-item " + (view === label ? "selected" : "")}
-                  onClick={() => go(label)}
-                  aria-current={view === label ? "page" : undefined}
-                >
-                  <Icon size={18} />
-                  <span>{label}</span>
-                  {label === "All memories" && <small>{all.length}</small>}
-                  {label === "Reminders" && openReminders.length > 0 && (
-                    <small>{openReminders.length}</small>
-                  )}
-                </button>
-              ))}
-          </nav>
+          {navigationGroups.map((group) => (
+            <div className="nav-group" key={group.label}>
+              <div className="side-label">{group.label}</div>
+              <nav aria-label={group.label}>
+                {visibleNavigation(navigation, group.items, access.ai).map(([label, Icon]) => (
+                  <button key={label} className={"nav-item " + (view === label ? "selected" : "")} onClick={() => go(label)} aria-current={view === label ? "page" : undefined} title={label}>
+                    <Icon size={18} /><span>{label}</span>
+                    {label === "All memories" && <small>{all.length}</small>}
+                    {label === "Reminders" && openReminders.length > 0 && <small>{openReminders.length}</small>}
+                  </button>
+                ))}
+              </nav>
+            </div>
+          ))}
           <div className="side-label collections-label">Collections</div>
-          <nav>
+          <nav aria-label="Collections">
             {collections.map((c) => (
               <button
                 className={
                   "nav-item collection-link " + (view === c ? "selected" : "")
                 }
                 key={c}
+                aria-label={`${c} collection`}
+                title={c}
                 onClick={() => go(c)}
               >
                 <i className={"dot " + color(c)} />
-                {c}
+                <span>{c}</span>
               </button>
             ))}
           </nav>
@@ -406,22 +417,25 @@ export default function Workspace({ managed }: { managed: boolean }) {
           {access.admin && (
             <button
               className="nav-item"
-              onClick={() => setOverlay({ type: "admin" })}
+              title="Administration"
+              onClick={() => { setMobile(false); setOverlay({ type: "admin" }); }}
             >
               <Shield size={18} />
-              Administration
+              <span>Administration</span>
             </button>
           )}
           <button
             className="nav-item"
-            onClick={() => setOverlay({ type: "settings" })}
+            title="Settings"
+            onClick={() => { setMobile(false); setOverlay({ type: "settings" }); }}
           >
             <Settings2 size={18} />
-            Settings
+            <span>Settings</span>
           </button>
           <button
             className="profile"
-            onClick={() => setOverlay({ type: "settings" })}
+            aria-label={`${name} workspace settings`}
+            onClick={() => { setMobile(false); setOverlay({ type: "settings" }); }}
           >
             <span className="avatar">
               {managed ? name.slice(0, 1).toUpperCase() : <Layers3 size={20} />}
@@ -436,13 +450,22 @@ export default function Workspace({ managed }: { managed: boolean }) {
           </button>
         </div>
       </aside>
-      <div className="main">
+      <nav className="mobile-bottom-nav" aria-label="Quick navigation" inert={mobile || undefined}>
+        <button onClick={() => go("Overview")} aria-current={view === "Overview" ? "page" : undefined}><LayoutGrid size={20} /><span>Home</span></button>
+        <button onClick={() => go("Tasks")} aria-current={view === "Tasks" ? "page" : undefined}><ListChecks size={20} /><span>Tasks</span></button>
+        {access.writable ? <button onClick={() => setOverlay({ type: "capture" })}><Plus size={20} /><span>Capture</span></button> : <button onClick={() => go("Reminders")} aria-current={view === "Reminders" ? "page" : undefined}><Bell size={20} /><span>Reminders</span></button>}
+        <button onClick={() => setOverlay({ type: "search" })}><Search size={20} /><span>Search</span></button>
+        <button onClick={openMobileNavigation} aria-expanded={mobile} aria-controls="workspace-navigation"><Menu size={20} /><span>More</span></button>
+      </nav>
+      <div className="main" inert={mobile || undefined}>
         <header className="topbar">
           <div className="crumb">
-            <PanelLeft size={17} className="desktop-only" />
+            <button className="sidebar-toggle desktop-only" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed} title={collapsed ? "Expand sidebar" : "Collapse sidebar"}><PanelLeft size={17} /></button>
             <button
               className="mobile-menu"
-              onClick={() => setMobile(true)}
+              aria-expanded={mobile}
+              aria-controls="workspace-navigation"
+              onClick={openMobileNavigation}
               aria-label="Open navigation"
             >
               <Menu size={20} />
@@ -454,13 +477,14 @@ export default function Workspace({ managed }: { managed: boolean }) {
           <div className="top-actions">
             <button
               className="search-trigger"
+              aria-label="Search workspace"
               onClick={() => setOverlay({ type: "search" })}
             >
               <Search size={15} />
               <span>Search workspace...</span>
               <kbd>⌘ K</kbd>
             </button>
-            {access.writable && <Button variant="outline" onClick={() => setOverlay({ type: "capture" })}>Quick capture</Button>}
+            {access.writable && <Button className="top-capture" variant="outline" onClick={() => setOverlay({ type: "capture" })}>Quick capture</Button>}
             <div className="top-divider" />
             <button
               className="bell-trigger"

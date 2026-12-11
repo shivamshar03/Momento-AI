@@ -1710,3 +1710,43 @@ p {
 .people-row { flex-wrap: wrap; }
 .people-row .reminder-copy { flex: 1 1 150px; overflow-wrap: anywhere; }
 .people-actions { flex-wrap: wrap; flex-shrink: 1; max-width: 100%; }
+
+/* Shared shell tokens and responsive navigation. */
+:root {
+  --surface: #ffffff;
+  --surface-subtle: #f8f8fb;
+  --accent-soft: #eee9fb;
+  --focus-ring: #6842c9;
+  --radius-control: 7px;
+  --space-navigation: 12px;
+}
+:focus-visible { outline-color: var(--focus-ring); }
+.sidebar, .topbar { background: var(--surface); }
+.side-main { padding-top: 12px; overscroll-behavior: contain; }
+.nav-group + .nav-group { margin-top: 20px; }
+.collections-label { margin-top: 20px; }
+.sidebar-toggle { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-control); color: #625d70; }
+.sidebar-toggle:hover { background: var(--surface-subtle); }
+.mobile-bottom-nav { display: none; }
+@media (min-width: 731px) {
+  .nav-collapsed { --side: 64px; }
+  .nav-collapsed .brand { padding: 0; justify-content: center; overflow: hidden; }
+  .nav-collapsed .brand strong, .nav-collapsed .brand .ai-label,
+  .nav-collapsed .side-label, .nav-collapsed .nav-item span, .nav-collapsed .nav-item small,
+  .nav-collapsed .profile > span:not(.avatar), .nav-collapsed .profile > svg { display: none; }
+  .nav-collapsed .side-main, .nav-collapsed .sidebar-foot { padding-left: 8px; padding-right: 8px; }
+  .nav-collapsed .nav-item { justify-content: center; padding: 0; }
+  .nav-collapsed .collection-link .dot { margin: 0; }
+  .nav-collapsed .profile { justify-content: center; padding-left: 0; padding-right: 0; }
+}
+@media (max-width: 730px) {
+  .sidebar-toggle, .top-capture { display: none; }
+  .crumb { min-width: 0; }
+  .crumb strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mobile-bottom-nav { position: fixed; z-index: 8; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; padding: 4px 4px max(4px, env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
+  .mobile-bottom-nav button { min-width: 54px; min-height: 48px; flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; color: #625d70; font-size: 10px; }
+  .mobile-bottom-nav button[aria-current="page"] { color: #5c38b7; font-weight: 700; }
+  .main { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+  .mobile-menu { width: 44px; height: 44px; }
+  .toast { bottom: calc(72px + env(safe-area-inset-bottom)); }
+}
