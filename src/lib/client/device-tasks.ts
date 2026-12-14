@@ -1,5 +1,5 @@
 import { calendarDate } from "../calendar-date";
-import { taskInput, subtaskInput, taskChanged, taskCalendarCounts, overdueTaskPreview, type TaskHistory, type Subtask, type SubtaskInput, type Task, type TaskInput } from "../tasks";
+import { taskInput, taskSearchInput, subtaskInput, taskChanged, taskCalendarCounts, overdueTaskPreview, type TaskHistory, type Subtask, type SubtaskInput, type Task, type TaskInput } from "../tasks";
 let connection: Promise<IDBDatabase> | undefined;
 function database() { if (!connection) connection = new Promise((resolve, reject) => {
  let blocked = false; const request = indexedDB.open("memento-tasks-v1", 4);
@@ -29,3 +29,13 @@ export async function deviceAddDependency(taskId:string, dependencyId:string) { 
 export async function deviceRemoveDependency(taskId:string, dependencyId:string) { const db = await database(), tx = db.transaction("dependencies","readwrite"), done = complete(tx); tx.objectStore("dependencies").delete([taskId,dependencyId]); await done; }
 
 export async function deviceOverdueTasks(day: string) { const db = await database(), rows = await read<Task[]>(db.transaction("tasks").objectStore("tasks").getAll()); return overdueTaskPreview(rows, day); }
+
+export async function deviceTaskSearch(query: string, page: number) {
+ const value = taskSearchInput.parse({ query, page }), db = await database(), rows = await read<Task[]>(db.transaction("tasks").objectStore("tasks").getAll());
+ const matches = rows.filter((task) => task.title.toLocaleLowerCase().includes(value.query.toLocaleLowerCase())).sort((a,b) => b.updated.localeCompare(a.updated) || b.id.localeCompare(a.id));
+ return { items: matches.slice(page * 25, page * 25 + 25), nextPage: matches.length > (page + 1) * 25 ? page + 1 : null };
+}
+export async function deviceTaskSearchSummary(query: string, page: number) {
+ const result = await deviceTaskSearch(query, page);
+ return { items: result.items.map(({ id,title,status,due_date }) => ({ id,title,status,due_date })), nextPage: result.nextPage };
+}

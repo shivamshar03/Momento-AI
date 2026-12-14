@@ -144,3 +144,6 @@ Recent memory searches are an in-memory workspace UI feature: at most five queri
 
 
 Global People search sends the query in a POST body and returns only ID, name and relationship from owner-filtered, paginated records. Search UI state is scoped to the current session owner; selecting a result opens the existing People name-filtered view, which retains its existing query transport. Device mode searches local People records.
+
+
+Task title search uses a validated POST body and owner-filtered pages. Global results omit task notes and priority; the Tasks view separately requests full task records. Device mode filters local tasks. The task calendar is intentionally not filtered by the list search.

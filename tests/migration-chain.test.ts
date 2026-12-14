@@ -40,6 +40,11 @@ test("non-destructive migration chain preserves records and isolates two users",
     await db.query("delete from public.tasks where id=$1", [dependencyTasks[1].id]); assert.equal((await db.query("select * from public.task_dependencies")).rows.length,0);
     await db.query("delete from public.tasks where id in ($1,$2)", [dependencyTasks[0].id,dependencyTasks[2].id]);
     const task = (await db.query<{id: string}>("insert into public.tasks(owner,title,status,priority,due_date) values ($1,'Private task','todo','high','2027-01-01') returning id", [alice])).rows[0];
+    const taskTitleSearch = "select id,title,status,due_date from public.tasks where owner=$1 and title ilike $2 order by updated desc,id desc limit 26";
+    assert.equal((await db.query(taskTitleSearch, [alice,"%Private%"])).rows.length, 1);
+    await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({ sub:bob })]);
+    assert.equal((await db.query(taskTitleSearch, [alice,"%Private%"])).rows.length, 0);
+    await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({ sub:alice })]);
     const overdueQuery = "select id,title,status,due_date from public.tasks where owner=$1 and status <> 'done' and due_date < $2 order by due_date asc,id desc limit 6";
     assert.equal((await db.query(overdueQuery, [alice,"2027-01-02"])).rows.length, 1);
     await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({ sub:bob })]);

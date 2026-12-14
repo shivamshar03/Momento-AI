@@ -57,7 +57,7 @@ export function recentForScope(history: ScopedSearchHistory | null, scope: strin
 export function rememberForScope(history: ScopedSearchHistory | null, scope: string, query: string): ScopedSearchHistory {
   return { scope, entries: rememberSearch(recentForScope(history, scope), query) };
 }
-/** People search accepts 120 UTF-16 code units; avoid cutting a surrogate pair. */
-export function personSearchTerm(name: string) {
+/** Search accepts 120 UTF-16 code units; avoid cutting a surrogate pair. */
+export function boundedSearchTerm(name: string) {
   return name.slice(0, 120).replace(/[\uD800-\uDBFF]$/, "");
 }

@@ -25,3 +25,6 @@ export function overdueTaskPreview(tasks: Task[], day: string): { items: Overdue
     .sort((a, b) => a.due_date! < b.due_date! ? -1 : a.due_date! > b.due_date! ? 1 : a.id < b.id ? 1 : a.id > b.id ? -1 : 0);
   return { items: rows.slice(0, 5).map(({ id, title, status, due_date }) => ({ id, title, status, due_date })), more: rows.length > 5 };
 }
+
+export const taskSearchInput = z.object({ query: z.string().trim().min(1).max(120), page: z.number().int().min(0).max(10000), summary: z.boolean().default(false) }).strict();
+export type TaskSearchSummary = Pick<Task, "id" | "title" | "status" | "due_date">;

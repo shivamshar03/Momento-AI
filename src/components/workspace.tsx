@@ -64,7 +64,7 @@ import type { AiMemoryInput } from "@/lib/ai-memory";
 import { Button } from "./ui/button";
 import { navigationGroups, visibleNavigation } from "@/lib/navigation";
 import { dashboardDay, dashboardGreeting } from "@/lib/dashboard";
-import { personSearchTerm, recentForScope, rememberForScope } from "@/lib/search-presentation";
+import { boundedSearchTerm, recentForScope, rememberForScope } from "@/lib/search-presentation";
 
 const navigation: [string, LucideIcon][] = [
   ["Overview", LayoutGrid],
@@ -137,6 +137,8 @@ export default function Workspace({ managed }: { managed: boolean }) {
   useEffect(() => { setRecentSearches((current) => current && current.scope !== recentScope ? null : current); }, [recentScope]);
   const [peopleSearch, setPeopleSearch] = useState<{ scope: string; query: string } | null>(null);
   useEffect(() => { setPeopleSearch((current) => current && current.scope !== recentScope ? null : current); }, [recentScope]);
+  const [taskSearch, setTaskSearch] = useState<{ scope: string; query: string } | null>(null);
+  useEffect(() => { setTaskSearch((current) => current && current.scope !== recentScope ? null : current); }, [recentScope]);
   const [financeDraft, setFinanceDraft] = useState<TransactionInput | undefined>();
   const [memorySuggestion, setMemorySuggestion] = useState<string | undefined>();
   const [memoryDraft, setMemoryDraft] = useState<AiMemoryInput | undefined>();
@@ -588,7 +590,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
               )}
             </section>
           ) : view === "Tasks" ? (
-            <Tasks managed={managed} writable={access.writable} />
+            <Tasks key={recentScope || "unavailable"} searchSelection={recentScope && taskSearch?.scope === recentScope ? taskSearch : null} managed={managed} writable={access.writable} />
           ) : view === "People" ? (
             <People key={recentScope || "unavailable"} searchSelection={recentScope && peopleSearch?.scope === recentScope ? peopleSearch : null} managed={managed} writable={access.writable} reviewReminder={(draft) => setOverlay({ type: "editor", kind: "Reminder", draft })} />
           ) : view === "Locations" ? (
@@ -737,7 +739,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
         </div>
       )}
       {overlay?.type === "search" && (
-        <SearchDialog close={() => setOverlay(null)} select={show} selectPerson={(name) => { go("People"); if (recentScope) setPeopleSearch({ scope: recentScope, query: personSearchTerm(name) }); }} navigate={go} create={create} capture={() => setOverlay({ type: "capture" })} recent={recentForScope(recentSearches, recentScope)} remember={(query) => { if (recentScope) setRecentSearches((current) => rememberForScope(current, recentScope, query)); }} clearRecent={() => setRecentSearches(null)} />
+        <SearchDialog close={() => setOverlay(null)} select={show} selectPerson={(name) => { go("People"); if (recentScope) setPeopleSearch({ scope: recentScope, query: boundedSearchTerm(name) }); }} selectTask={(title) => { go("Tasks"); if (recentScope) setTaskSearch({ scope: recentScope, query: boundedSearchTerm(title) }); }} navigate={go} create={create} capture={() => setOverlay({ type: "capture" })} recent={recentForScope(recentSearches, recentScope)} remember={(query) => { if (recentScope) setRecentSearches((current) => rememberForScope(current, recentScope, query)); }} clearRecent={() => setRecentSearches(null)} />
       )}
       {overlay?.type === "capture" && access.writable && <QuickCapture collection={preferences.collection} close={() => setOverlay(null)} review={(draft) => setOverlay({ type: "editor", kind: draft.kind, draft })} saved={() => { setOverlay(null); report("Capture saved to your workspace"); }} />}
       {overlay?.type === "editor" && access.writable && (

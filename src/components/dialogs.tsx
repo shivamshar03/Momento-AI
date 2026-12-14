@@ -30,6 +30,7 @@ import {
 } from "@/lib/memory";
 import { useWorkspace, download, json } from "@/lib/client/workspace";
 import { Button } from "./ui/button";
+import { SearchTaskResults } from "./search-task-results";
 import { devicePeopleSearch } from "@/lib/client/device-people";
 import { searchCommands, searchResultIndex, searchTitleSegments } from "@/lib/search-presentation";
 import { InventoryDetails } from "./inventory-details";
@@ -478,6 +479,7 @@ export function SearchDialog({
   close,
   select,
   selectPerson,
+  selectTask,
   navigate,
   create,
   capture,
@@ -488,6 +490,7 @@ export function SearchDialog({
   close: () => void;
   select: (id: string) => void;
   selectPerson: (name: string) => void;
+  selectTask: (title: string) => void;
   navigate: (view: string) => void;
   create: (kind: Kind) => void;
   capture: () => void;
@@ -603,8 +606,9 @@ export function SearchDialog({
       }}>
         {!q.trim() && recent.length > 0 && <div className="search-commands"><h3>Recent searches</h3><small>Kept in this tab until reload; only searches used to open a record are listed.</small>{recent.map((query) => <button type="button" key={query} data-search-result onClick={() => { changeQuery(query); searchInputRef.current?.focus(); }}><span><strong>{query}</strong></span></button>)}<button type="button" className="text-link" onClick={() => { clearRecent(); searchInputRef.current?.focus(); }}>Clear recent searches</button></div>}
         {commands.length > 0 && <div className="search-commands"><h3>Commands</h3>{commands.map((command) => <button type="button" key={command.id} data-search-result onClick={() => runCommand(command.id)}><span><strong>{command.label}</strong><small>{command.group}</small></span></button>)}</div>}
-        {q.trim().length > 120 && !kindFilter && !collectionFilter && <p>People search accepts up to 120 characters.</p>}
+        {q.trim().length > 120 && !kindFilter && !collectionFilter && <p>People and task search accept up to 120 characters.</p>}
         {!!q.trim() && q.trim().length <= 120 && !kindFilter && !collectionFilter && <div className="search-people"><h3>People</h3>{peopleLoading && <p role="status">Searching people…</p>}{peopleError && <p role="alert">People search is unavailable. <button type="button" className="text-link" onClick={() => setPeopleRetry((value) => value + 1)}>Try again</button></p>}{!peopleScope && <p>People search requires an updated session. Refresh the workspace to try again.</p>}{peopleScope && !peopleLoading && !peopleError && !visiblePeople.length && <p>No people match.</p>}{visiblePeople.map((person) => <button type="button" key={person.id} data-search-result onClick={() => selectPerson(person.name)}><span><strong>{person.name}</strong><small>{person.relationship || "Person"} · Search in People</small></span></button>)}{visiblePeopleNext !== null && <Button type="button" variant="outline" disabled={peopleLoading} onClick={() => setPeoplePage(visiblePeopleNext)}>Show more people</Button>}</div>}
+        {!!q.trim() && q.trim().length <= 120 && !kindFilter && !collectionFilter && <SearchTaskResults key={`${peopleScope}:${q.trim()}`} query={q.trim()} managed={managed} scope={peopleScope} select={selectTask} />}
         {error && <p className="error" role="alert">{error}</p>}
         {loading && q ? (
           <p role="status">Searching…</p>
