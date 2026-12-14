@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_to_5_increments_phase_1_incomplete",
-  "current_feature": "dashboard_recent_goal_progress",
+  "current_feature": "dashboard_recent_habit_checkins",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -123,7 +123,8 @@
     "palette_semantic_opt_in_and_body_based_search",
     "owner_scoped_paginated_global_journal_title_search",
     "palette_commands_cover_workspace_navigation",
-    "dashboard_owner_scoped_recent_goal_progress_preview"
+    "dashboard_owner_scoped_recent_goal_progress_preview",
+    "dashboard_owner_scoped_recent_habit_checkin_preview"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -221,7 +222,8 @@
     "legacy_get_and_other_assistant_paths_retain_existing_embedding_behavior",
     "global_journal_title_only_selection_opens_filtered_list_other_modules_pending",
     "palette_navigation_commands_only_fixed_creation_actions_cross_module_search_incomplete",
-    "dashboard_goals_first_three_from_first_page_general_goals_link_habit_preview_pending"
+    "dashboard_goals_first_three_from_first_page_general_goals_link_habit_preview_pending",
+    "dashboard_habits_first_three_from_first_page_general_habits_link"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -236,10 +238,10 @@
   "blocked_features": [
     "live_supabase_migration_and_provider_verification_requires_database_or_project_credentials_and_target_configuration"
   ],
-  "test_status": "Dashboard goals: typecheck, lint, 178 tests and production build passed; bounded preview covered. Device UI verified with a saved sample goal. Live managed mode and account switching unverified.",
-  "latest_commit_sha": "d1c9b9dc53d60bde59a567318d6c3b8882982ef5",
-  "latest_confirmed_pushed_commit_sha": "d1c9b9dc53d60bde59a567318d6c3b8882982ef5",
-  "checkpoint_note": "Last verified push before the recent goal progress dashboard commit; full dashboard, UI transformation and functional roadmap remain incomplete.",
+  "test_status": "Dashboard habits: typecheck, lint, 179 tests and production build passed; bounded preview covered. Device UI verified with a saved sample habit and check-in. Live managed mode and account switching unverified.",
+  "latest_commit_sha": "e6fefb8da894fc9c7a40440cf475462cdffdf53a",
+  "latest_confirmed_pushed_commit_sha": "e6fefb8da894fc9c7a40440cf475462cdffdf53a",
+  "checkpoint_note": "Last verified push before the recent habit dashboard commit; full dashboard, UI transformation and functional roadmap remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",

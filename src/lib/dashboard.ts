@@ -16,3 +16,8 @@ export function dashboardTaskPreview<T>(items: T[], nextPage: number | null) {
 export function dashboardGoalPreview<T>(items: T[], nextPage: number | null) {
   return { items: items.slice(0, 3), more: items.length > 3 || nextPage !== null };
 }
+
+/** Display recent habits without treating a partial page as a complete count. */
+export function dashboardHabitPreview<T>(items: T[], nextPage: number | null) {
+  return { items: items.slice(0, 3), more: items.length > 3 || nextPage !== null };
+}

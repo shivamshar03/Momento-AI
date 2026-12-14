@@ -159,3 +159,6 @@ Palette navigation commands derive their destinations from the shared sidebar na
 
 
 The overview's recent goals preview uses the existing first owner-filtered goals page or local goals store and displays at most three records. Its state is keyed to the active owner and opens the general Goals view.
+
+
+The overview's recent habits preview uses the existing first owner-filtered habits page or local store, with check-ins and schedules evaluated for the device date. It displays at most three records and is keyed to the active owner.

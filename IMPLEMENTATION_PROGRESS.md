@@ -613,3 +613,10 @@ Typecheck, lint, all 177 tests and the production build passed. Automated covera
 The overview displays up to three recently updated goals, including completed goals, with their saved progress, target and calculated percentage. It uses the first page of the existing owner-filtered goal endpoint or local goal store, indicates when additional records exist, and opens the general Goals view. It resets the preview on owner changes, supports retry if loading fails, and does not send goal data to an AI provider. No migration is required beyond the existing goal schema and compatibility fallback.
 
 Typecheck, lint, all 178 tests and the production build passed. Automated coverage checks preview bounds and additional pages. An isolated device-mode browser created a sample goal, displayed its 4/10 progress and opened Goals from the overview. Live managed mode and account switching remain unverified; goal-specific detail navigation, habit progress and the complete dashboard redesign remain incomplete. Existing migrations 004–052 remain unverified in production.
+
+
+### Recent habit check-ins — dashboard increment
+
+The overview displays up to three recently updated habits, including archived ones, with check-in and schedule status for the device's current calendar date. It uses the first page of the existing owner-filtered habits endpoint or local habit store, indicates when more records exist and opens the general Habits view. Preview state resets on owner changes, errors can be retried, and no habit data is sent to an AI provider. No migration is required beyond the existing habits schema and schedule compatibility fallback.
+
+Typecheck, lint, all 179 tests and the production build passed. Automated coverage checks preview bounds and additional pages. In an isolated device-mode browser, a sample habit was created and checked in, the correct status appeared on the dashboard and its row opened Habits. Live managed mode and account switching remain unverified; habit-specific navigation and the complete dashboard redesign remain incomplete. Migrations 004–052 remain unverified in production.

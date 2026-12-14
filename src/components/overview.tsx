@@ -21,6 +21,7 @@ import { age, color, dueLabel, FolderArt, MemoryIcon, Tag } from "./visuals";
 import { SubscriptionOverview } from "./subscription-overview";
 import { TodayTasks } from "./today-tasks";
 import { GoalOverview } from "./goal-overview";
+import { HabitOverview } from "./habit-overview";
 
 export function AssistantBanner({ onAsk }: { onAsk: (q: string) => void }) {
   const [q, setQ] = useState("");
@@ -256,6 +257,7 @@ export default function Overview({
         </section>
       </div>
       <GoalOverview key={goalScope || "unavailable"} managed={managed} scope={goalScope} go={go} />
+      <HabitOverview key={goalScope || "unavailable"} managed={managed} scope={goalScope} day={day} go={go} />
       <SubscriptionOverview managed={managed} go={go} />
       <WarrantyOverview managed={managed} open={open} />
       <LoanOverview managed={managed} open={open} />
