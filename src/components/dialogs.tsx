@@ -30,6 +30,7 @@ import {
 } from "@/lib/memory";
 import { useWorkspace, download, json } from "@/lib/client/workspace";
 import { Button } from "./ui/button";
+import { SemanticSearchChoice } from "./semantic-search-choice";
 import { SearchTaskResults } from "./search-task-results";
 import { devicePeopleSearch } from "@/lib/client/device-people";
 import { searchCommands, searchResultIndex, searchTitleSegments } from "@/lib/search-presentation";
@@ -507,6 +508,7 @@ export function SearchDialog({
     [remote, setRemote] = useState<Memory[]>([]),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(false),
+    [semantic, setSemantic] = useState(false),
     [kindFilter, setKindFilter] = useState(""),
     [collectionFilter, setCollectionFilter] = useState(""),
     [visible, setVisible] = useState(20),
@@ -519,10 +521,8 @@ export function SearchDialog({
     setError("");
     const timer = setTimeout(async () => {
       try {
-        const params = new URLSearchParams({ q, page: String(page) });
-        if (kindFilter) params.set("kind", kindFilter);
-        if (collectionFilter) params.set("collection", collectionFilter);
-        const results = await json<{ items: Memory[]; nextPage: number | null }>("/api/search?" + params, { signal: controller.signal });
+        const body = { question: q, page, semantic, ...(kindFilter ? { kind: kindFilter } : {}), ...(collectionFilter ? { collection: collectionFilter } : {}) };
+        const results = await json<{ items: Memory[]; nextPage: number | null }>("/api/search", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: controller.signal });
         if (!controller.signal.aborted) { setRemote((current) => page === 0 ? results.items : [...current, ...results.items]); setNextPage(results.nextPage); }
       } catch (e) {
         if (!controller.signal.aborted) setError(message(e));
@@ -534,7 +534,7 @@ export function SearchDialog({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [q, managed, kindFilter, collectionFilter, page]);
+  }, [q, managed, kindFilter, collectionFilter, page, semantic]);
   useEffect(() => {
     setPeople([]); setPeopleOwner(null); setPeoplePage(0); setPeopleNext(null); setPeopleError(false); setPeopleLoading(false);
   }, [peopleScope]);
@@ -595,6 +595,7 @@ export function SearchDialog({
         <label>Type<select value={kindFilter} onChange={(event) => { setKindFilter(event.target.value); setPeople([]); setPeoplePage(0); setPeopleNext(null); setPeopleLoading(false); setPeopleError(false); setRemote([]); setVisible(20); setPage(0); setNextPage(null); if (managed && q.trim()) setLoading(true); }}><option value="">All types</option>{kinds.map((kind) => <option key={kind} value={kind}>{kind}</option>)}</select></label>
         <label>Collection<select value={collectionFilter} onChange={(event) => { setCollectionFilter(event.target.value); setPeople([]); setPeoplePage(0); setPeopleNext(null); setPeopleLoading(false); setPeopleError(false); setRemote([]); setVisible(20); setPage(0); setNextPage(null); if (managed && q.trim()) setLoading(true); }}><option value="">All collections</option>{collections.map((collection) => <option key={collection} value={collection}>{collection}</option>)}</select></label>
       </div>
+      {managed && <SemanticSearchChoice enabled={semantic} onChange={(enabled) => { setSemantic(enabled); setRemote([]); setPage(0); setNextPage(null); setError(""); if (q.trim()) setLoading(true); }} />}
       <small>Use the up and down arrow keys to move between results.</small>
       <div className="search-results" ref={resultsRef} onKeyDown={(event) => {
         if (!(event.target instanceof HTMLButtonElement)) return;
@@ -630,7 +631,7 @@ export function SearchDialog({
         )}
       </div>
       {managed && q.trim() ? nextPage !== null && <Button variant="outline" disabled={loading} onClick={() => setPage(nextPage)}>Show more results</Button> : filtered.length > visible && <Button variant="outline" onClick={() => setVisible(visible + 20)}>Show more results</Button>}
-      {managed && q.trim() && <small>Semantic matches appear first when available, followed by ranked text matches.</small>}
+      {managed && q.trim() && semantic && <small>Semantic matches appear first when available, followed by ranked text matches.</small>}
     </Dialog>
   );
 }

@@ -127,3 +127,6 @@ Task calendar counts and date queries are owner scoped and do not send task cont
 Task dependency edges are owner scoped. Managed inserts go through a restricted owner-checked function; direct client inserts are not granted. Device edges are unencrypted browser-profile data.
 
 Historical AI-memory restoration requires a review and explicit save. Approval for provider or local assistant use starts off; the existing sensitive-memory review applies if re-enabled. Conditional updates reject changed snapshots.
+
+
+Managed palette memory queries are sent in a POST body and semantic retrieval is off until the user enables it for that dialog. Enabling it can send the query to the configured embedding service. Legacy GET search clients and other assistant paths preserve their existing behavior and should be reviewed separately.

@@ -49,6 +49,7 @@ export const searchSchema = z.object({
   question: z.string().trim().min(1).max(600),
 });
 export const searchRequestSchema = searchSchema.extend({ kind: z.enum(kinds).optional(), collection: z.enum(collections).optional() });
+export const pagedSearchRequestSchema = searchRequestSchema.extend({ page: z.number().int().min(0).max(10000), semantic: z.boolean().default(false) }).strict();
 const skip = new Set(
   "a an the i my me you to in is are what where was did of for about and it do put saved find have can tell left keep show".split(
     " ",

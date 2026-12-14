@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { closest, listMemories, searchLexical, getMemory, type SearchFilter } from "./repository";
-import { mergeSearchResults, searchPageWindow } from "../search";
+import { mergeSearchResults, pagedSearch } from "../search";
 import { db } from "./db";
 import { providerBase } from "./providers";
 import { unseal } from "./secrets";
@@ -48,17 +48,17 @@ export async function retrieve(owner: string, q: string, filter: SearchFilter = 
   return mergeSearchResults(lexical, await closest(owner, vector, filter));
 }
 /** Stable database pages for lexical matches, with top semantic matches on the first page. */
-export async function retrievePage(owner: string, q: string, filter: SearchFilter, page: number) {
-  let semantic: Awaited<ReturnType<typeof closest>> = [];
-  if (embeddingsEnabled()) {
-    let vector: number[] | undefined;
-    try { vector = await embed(q); } catch { /* Fall back to text search. */ }
-    if (vector) semantic = await closest(owner, vector, filter);
-  }
-  const window = searchPageWindow(page, semantic.length);
-  const lexical = await searchLexical(owner, q, filter, { offset: window.offset, limit: window.limit + 1, exclude: semantic.map((row) => row.id) });
-  return { items: [...(page === 0 ? semantic : []), ...lexical.slice(0, window.limit)], nextPage: lexical.length > window.limit ? page + 1 : null };
+export async function retrievePage(owner: string, q: string, filter: SearchFilter, page: number, semanticEnabled = true) {
+  return pagedSearch({ page, useSemantic: semanticEnabled && embeddingsEnabled(),
+    semantic: async () => {
+      let vector: number[];
+      try { vector = await embed(q); } catch { return []; }
+      return closest(owner, vector, filter);
+    },
+    lexical: (options) => searchLexical(owner, q, filter, options),
+  });
 }
+
 export async function recall(
   owner: string,
   question: string,

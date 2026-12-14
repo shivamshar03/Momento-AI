@@ -1831,3 +1831,5 @@ html[data-theme="dark"] .search-results mark { color: #1b1720; background: #e7ca
   .module-panel > .btn + .btn { margin-left: 4px; }
 }
 .search-people h3 { margin: 12px 0 3px; color: var(--muted); font-size: 12px; font-weight: 650; }
+.search-semantic { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.search-semantic input { margin-top: 3px; accent-color: var(--purple); }

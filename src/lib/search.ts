@@ -16,3 +16,16 @@ export function searchPageWindow(page: number, semanticCount: number, size = 20)
   const firstCount = page === 0 ? semanticCount : 0;
   return { offset: Math.max(0, page * size - semanticCount), limit: size - firstCount };
 }
+
+/** Keep lexical pagination independent of the optional semantic provider. */
+export async function pagedSearch<T extends { id: string }>({ page, useSemantic, semantic, lexical }: {
+  page: number;
+  useSemantic: boolean;
+  semantic: () => Promise<T[]>;
+  lexical: (options: { offset: number; limit: number; exclude: string[] }) => Promise<T[]>;
+}) {
+  const semanticRows = useSemantic ? await semantic() : [];
+  const window = searchPageWindow(page, semanticRows.length);
+  const textRows = await lexical({ offset: window.offset, limit: window.limit + 1, exclude: semanticRows.map((row) => row.id) });
+  return { items: [...(page === 0 ? semanticRows : []), ...textRows.slice(0, window.limit)], nextPage: textRows.length > window.limit ? page + 1 : null };
+}

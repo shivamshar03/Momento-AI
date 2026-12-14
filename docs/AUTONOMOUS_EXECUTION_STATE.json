@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_to_5_increments_phase_1_incomplete",
-  "current_feature": "global_task_title_search",
+  "current_feature": "explicit_palette_semantic_search_choice",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -119,7 +119,8 @@
     "owner_scoped_bounded_overdue_task_dashboard_preview",
     "shared_module_heading_spacing_and_date_controls",
     "owner_scoped_paginated_global_people_name_search",
-    "owner_scoped_paginated_global_and_workspace_task_title_search"
+    "owner_scoped_paginated_global_and_workspace_task_title_search",
+    "palette_semantic_opt_in_and_body_based_search"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -213,7 +214,8 @@
     "overdue_task_preview_five_items_device_date_general_tasks_link",
     "module_hierarchy_foundation_only_full_redesign_and_accessibility_incomplete",
     "global_people_name_only_selection_opens_filtered_list_other_modules_pending",
-    "global_task_title_only_selection_opens_filtered_list_other_modules_pending"
+    "global_task_title_only_selection_opens_filtered_list_other_modules_pending",
+    "legacy_get_and_other_assistant_paths_retain_existing_embedding_behavior"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -228,10 +230,10 @@
   "blocked_features": [
     "live_supabase_migration_and_provider_verification_requires_database_or_project_credentials_and_target_configuration"
   ],
-  "test_status": "Task search: typecheck, lint, all 171 tests and production build passed; input, literal matching, device pagination/minimal summary and two-user RLS tested; isolated device UI verified selection and unsaved edit preservation. Live managed search and account switching unverified.",
-  "latest_commit_sha": "5160d59d1024691bc37835f7dfbcf8d493a2c9dc",
-  "latest_confirmed_pushed_commit_sha": "5160d59d1024691bc37835f7dfbcf8d493a2c9dc",
-  "checkpoint_note": "Last verified pushed SHA before task search commit; full search, UI transformation and functional roadmap remain incomplete.",
+  "test_status": "Semantic search privacy: typecheck, lint, 174 tests and production build passed; default-off disclosure, validation and provider-call guard tested; device search UI checked. Live managed Supabase/embedding service remains unverified.",
+  "latest_commit_sha": "f0ba93a84757047033ce76479dc417c07cf67a6d",
+  "latest_confirmed_pushed_commit_sha": "f0ba93a84757047033ce76479dc417c07cf67a6d",
+  "checkpoint_note": "Last verified pushed SHA before palette semantic consent commit; complete privacy audit, search, UI transformation and functional roadmap remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -288,5 +290,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Continue owner-scoped cross-module search, module theme and accessibility improvements, and unfinished functional phases."
+  "next_executable_step": "Continue privacy-aware cross-module search, module theme and accessibility improvements, and unfinished functional phases."
 }

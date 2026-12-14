@@ -147,3 +147,6 @@ Global People search sends the query in a POST body and returns only ID, name an
 
 
 Task title search uses a validated POST body and owner-filtered pages. Global results omit task notes and priority; the Tasks view separately requests full task records. Device mode filters local tasks. The task calendar is intentionally not filtered by the list search.
+
+
+The managed global search palette uses a body-based POST and defaults to lexical memory search; its per-dialog semantic opt-in discloses that the query may be sent to the configured embedding service. Existing GET clients keep their previous behavior for compatibility. Other assistant retrieval paths retain their existing provider behavior.

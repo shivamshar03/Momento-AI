@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { searchRequestSchema } from "../src/lib/memory";
+import { pagedSearchRequestSchema, searchRequestSchema } from "../src/lib/memory";
 import { mergeSearchResults, searchPageWindow } from "../src/lib/search";
 import { PGlite } from "@electric-sql/pglite";
 import { readFile } from "node:fs/promises";
@@ -37,4 +37,22 @@ test("search page windows account for semantic matches without repeating text of
   assert.deepEqual(searchPageWindow(1, 5), { offset: 15, limit: 20 });
   assert.deepEqual(searchPageWindow(2, 5), { offset: 35, limit: 20 });
   assert.deepEqual(searchPageWindow(1, 0), { offset: 20, limit: 20 });
+});
+
+test("paged search never calls semantic provider unless explicitly enabled", async () => {
+  const { pagedSearch } = await import("../src/lib/search");
+  let semanticCalls = 0;
+  const semantic = async () => { semanticCalls++; return [{ id: "semantic" }]; };
+  const lexical = async () => [{ id: "text" }];
+  assert.deepEqual(await pagedSearch({ page: 0, useSemantic: false, semantic, lexical }), { items: [{ id: "text" }], nextPage: null });
+  assert.equal(semanticCalls, 0);
+  assert.deepEqual(await pagedSearch({ page: 0, useSemantic: true, semantic, lexical }), { items: [{ id: "semantic" }, { id: "text" }], nextPage: null });
+  assert.equal(semanticCalls, 1);
+});
+
+
+test("body search defaults to no semantic provider and rejects unrecognized input", () => {
+  assert.equal(pagedSearchRequestSchema.parse({ question: "private query", page: 0 }).semantic, false);
+  assert.equal(pagedSearchRequestSchema.parse({ question: "query", page: 0, semantic: true }).semantic, true);
+  assert.equal(pagedSearchRequestSchema.safeParse({ question: "query", page: 0, owner: "other" }).success, false);
 });
