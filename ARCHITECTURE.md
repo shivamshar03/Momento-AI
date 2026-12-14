@@ -153,3 +153,6 @@ The managed global search palette uses a body-based POST and defaults to lexical
 
 
 Global Journal title search uses a validated POST body and owner-filtered pagination, returning only ID, title and entry date. Device mode filters local journal records; selection opens the existing filtered Journal list. The endpoint uses migration 026 and the managed list's existing text search uses migration 029; production deployment of both remains unverified.
+
+
+Palette navigation commands derive their destinations from the shared sidebar navigation groups, with AI views filtered by access. Creation actions remain gated by write permission.

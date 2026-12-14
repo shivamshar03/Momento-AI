@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_to_5_increments_phase_1_incomplete",
-  "current_feature": "global_journal_title_search",
+  "current_feature": "palette_navigation_commands_for_all_workspace_views",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -121,7 +121,8 @@
     "owner_scoped_paginated_global_people_name_search",
     "owner_scoped_paginated_global_and_workspace_task_title_search",
     "palette_semantic_opt_in_and_body_based_search",
-    "owner_scoped_paginated_global_journal_title_search"
+    "owner_scoped_paginated_global_journal_title_search",
+    "palette_commands_cover_workspace_navigation"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -217,7 +218,8 @@
     "global_people_name_only_selection_opens_filtered_list_other_modules_pending",
     "global_task_title_only_selection_opens_filtered_list_other_modules_pending",
     "legacy_get_and_other_assistant_paths_retain_existing_embedding_behavior",
-    "global_journal_title_only_selection_opens_filtered_list_other_modules_pending"
+    "global_journal_title_only_selection_opens_filtered_list_other_modules_pending",
+    "palette_navigation_commands_only_fixed_creation_actions_cross_module_search_incomplete"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -232,10 +234,10 @@
   "blocked_features": [
     "live_supabase_migration_and_provider_verification_requires_database_or_project_credentials_and_target_configuration"
   ],
-  "test_status": "Global journal title search: typecheck, lint, 176 tests and production build passed; validation, device pagination, minimal fields and two-user RLS covered. Device UI search and filtered Journal navigation verified; live managed mode and account switching unverified.",
-  "latest_commit_sha": "6e87a821f58376fbab36ca4d22905746c0e33ee5",
-  "latest_confirmed_pushed_commit_sha": "6e87a821f58376fbab36ca4d22905746c0e33ee5",
-  "checkpoint_note": "Last verified push before the journal title search commit; full search, UI transformation and functional roadmap remain incomplete.",
+  "test_status": "Palette navigation: typecheck, lint, 177 tests and production build passed; permission and sidebar destination coverage tested; isolated device UI checked. Live managed mode remains unverified.",
+  "latest_commit_sha": "6f52e5fdab2c64e1660697d3ec2b1504770b653d",
+  "latest_confirmed_pushed_commit_sha": "6f52e5fdab2c64e1660697d3ec2b1504770b653d",
+  "checkpoint_note": "Last verified push before the palette navigation command commit; full UI transformation and functional roadmap remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",

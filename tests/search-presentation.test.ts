@@ -49,3 +49,16 @@ test("person search terms respect the existing limit without splitting surrogate
   assert.equal(boundedSearchTerm("a".repeat(119) + "😀"), "a".repeat(119));
   assert.equal(boundedSearchTerm("A Person"), "A Person");
 });
+
+
+test("palette commands cover visible workspace destinations without exposing disabled AI", async () => {
+  const { searchCommands } = await import("../src/lib/search-presentation");
+  const { navigationGroups } = await import("../src/lib/navigation");
+  for (const ai of [false, true]) {
+    const expected = navigationGroups.flatMap((group) => group.items).filter((view) => ai || (view !== "Ask Memento" && view !== "AI memories"));
+    const commands = searchCommands("", { writable: true, ai });
+    assert.deepEqual(commands.filter((command) => command.group === "Navigate").map((command) => command.view), expected);
+    assert.equal(new Set(commands.map((command) => command.id)).size, commands.length);
+    assert.equal(searchCommands("journal", { writable: false, ai }).find((command) => command.view === "Journal")?.group, "Navigate");
+  }
+});

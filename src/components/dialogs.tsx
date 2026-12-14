@@ -34,7 +34,7 @@ import { SemanticSearchChoice } from "./semantic-search-choice";
 import { SearchJournalResults } from "./search-journal-results";
 import { SearchTaskResults } from "./search-task-results";
 import { devicePeopleSearch } from "@/lib/client/device-people";
-import { searchCommands, searchResultIndex, searchTitleSegments } from "@/lib/search-presentation";
+import { searchCommands, searchResultIndex, searchTitleSegments, type SearchCommand } from "@/lib/search-presentation";
 import { InventoryDetails } from "./inventory-details";
 import { prepareCapture } from "@/lib/capture";
 import { captureBatch } from "@/lib/capture-batch";
@@ -569,12 +569,13 @@ export function SearchDialog({
     setQ(value); setVisible(20); setPage(0); setNextPage(null); setRemote([]); setError(""); setPeople([]); setPeoplePage(0); setPeopleNext(null); setPeopleError(false); setPeopleLoading(false);
     setLoading(managed && Boolean(value.trim()));
   }
-  function runCommand(id: string) {
-    const views: Record<string, string> = { overview: "Overview", tasks: "Tasks", reminders: "Reminders", people: "People", finance: "Finance", assistant: "Ask Memento" };
-    if (views[id]) navigate(views[id]);
-    else if (id === "note") create("Note");
-    else if (id === "reminder") create("Reminder");
-    else if (id === "capture") capture();
+  const defaultCommandIds = ["overview", "tasks", "reminders", "people", "finance", "assistant"];
+  const shownCommands = q.trim() ? commands : [...defaultCommandIds.flatMap((id) => commands.filter((command) => command.id === id)), ...commands.filter((command) => command.group === "Create")];
+  function runCommand(command: SearchCommand) {
+    if (command.view) navigate(command.view);
+    else if (command.id === "note") create("Note");
+    else if (command.id === "reminder") create("Reminder");
+    else if (command.id === "capture") capture();
   }
   return (
     <Dialog title="Search workspace" close={close} initialFocusRef={searchInputRef}>
@@ -587,11 +588,11 @@ export function SearchDialog({
         <input
           autoFocus
           ref={searchInputRef}
-          aria-label="Search memories and reminders"
+          aria-label="Search workspace"
           value={q}
           maxLength={600}
           onChange={(e) => changeQuery(e.target.value)}
-          placeholder="Search memories and reminders…"
+          placeholder="Search your workspace…"
         />
       </div>
       <div className="editor field-pair">
@@ -609,7 +610,7 @@ export function SearchDialog({
         if (next >= 0) { event.preventDefault(); buttons[next].focus(); }
       }}>
         {!q.trim() && recent.length > 0 && <div className="search-commands"><h3>Recent searches</h3><small>Kept in this tab until reload; only searches used to open a record are listed.</small>{recent.map((query) => <button type="button" key={query} data-search-result onClick={() => { changeQuery(query); searchInputRef.current?.focus(); }}><span><strong>{query}</strong></span></button>)}<button type="button" className="text-link" onClick={() => { clearRecent(); searchInputRef.current?.focus(); }}>Clear recent searches</button></div>}
-        {commands.length > 0 && <div className="search-commands"><h3>Commands</h3>{commands.map((command) => <button type="button" key={command.id} data-search-result onClick={() => runCommand(command.id)}><span><strong>{command.label}</strong><small>{command.group}</small></span></button>)}</div>}
+        {commands.length > 0 && <div className="search-commands"><h3>Commands</h3>{shownCommands.map((command) => <button type="button" key={command.id} data-search-result onClick={() => runCommand(command)}><span><strong>{command.label}</strong><small>{command.group}</small></span></button>)}{!q.trim() && commands.length > shownCommands.length && <small>Type a destination or action to find more commands.</small>}</div>}
         {q.trim().length > 120 && !kindFilter && !collectionFilter && <p>People, task and journal title search accept up to 120 characters.</p>}
         {!!q.trim() && q.trim().length <= 120 && !kindFilter && !collectionFilter && <div className="search-people"><h3>People</h3>{peopleLoading && <p role="status">Searching people…</p>}{peopleError && <p role="alert">People search is unavailable. <button type="button" className="text-link" onClick={() => setPeopleRetry((value) => value + 1)}>Try again</button></p>}{!peopleScope && <p>People search requires an updated session. Refresh the workspace to try again.</p>}{peopleScope && !peopleLoading && !peopleError && !visiblePeople.length && <p>No people match.</p>}{visiblePeople.map((person) => <button type="button" key={person.id} data-search-result onClick={() => selectPerson(person.name)}><span><strong>{person.name}</strong><small>{person.relationship || "Person"} · Search in People</small></span></button>)}{visiblePeopleNext !== null && <Button type="button" variant="outline" disabled={peopleLoading} onClick={() => setPeoplePage(visiblePeopleNext)}>Show more people</Button>}</div>}
         {!!q.trim() && q.trim().length <= 120 && !kindFilter && !collectionFilter && <SearchTaskResults key={`${peopleScope}:${q.trim()}`} query={q.trim()} managed={managed} scope={peopleScope} select={selectTask} />}

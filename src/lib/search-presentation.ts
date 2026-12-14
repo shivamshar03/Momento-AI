@@ -1,3 +1,5 @@
+import { navigationGroups } from "./navigation";
+
 /** Literal matching keeps user-provided search text out of regular expressions. */
 export function searchTitleSegments(title: string, query: string) {
   const needle = query.trim().toLocaleLowerCase();
@@ -24,22 +26,21 @@ export function searchResultIndex(current: number, key: string, count: number) {
   return -1;
 }
 
-export type SearchCommand = { id: string; label: string; group: "Navigate" | "Create" };
-/** Commands expose only implemented views and actions authorized in this workspace. */
+export type SearchCommand = { id: string; label: string; group: "Navigate" | "Create"; view?: string };
+/** Commands share the actual navigation destinations and respect workspace permissions. */
 export function searchCommands(query: string, access: { writable: boolean; ai: boolean }): SearchCommand[] {
-  const commands: SearchCommand[] = [
-    { id: "overview", label: "Go to overview", group: "Navigate" },
-    { id: "tasks", label: "Go to tasks", group: "Navigate" },
-    { id: "reminders", label: "Go to reminders", group: "Navigate" },
-    { id: "people", label: "Go to people", group: "Navigate" },
-    { id: "finance", label: "Go to finance", group: "Navigate" },
-    ...(access.ai ? [{ id: "assistant", label: "Open AI assistant", group: "Navigate" as const }] : []),
-    ...(access.writable ? [
-      { id: "note", label: "Create note", group: "Create" as const },
-      { id: "reminder", label: "Create reminder", group: "Create" as const },
-      { id: "capture", label: "Open quick capture", group: "Create" as const },
-    ] : []),
-  ];
+  const destinations = navigationGroups.flatMap((group) => group.items)
+    .filter((view) => access.ai || (view !== "Ask Memento" && view !== "AI memories"))
+    .map((view): SearchCommand => ({
+      id: view === "Ask Memento" ? "assistant" : view.toLowerCase().replaceAll(" ", "-"),
+      label: view === "Ask Memento" ? "Open AI assistant" : `Go to ${view.toLowerCase()}`,
+      group: "Navigate", view,
+    }));
+  const commands: SearchCommand[] = [...destinations, ...(access.writable ? [
+    { id: "note", label: "Create note", group: "Create" as const },
+    { id: "reminder", label: "Create reminder", group: "Create" as const },
+    { id: "capture", label: "Open quick capture", group: "Create" as const },
+  ] : [])];
   const term = query.trim().toLocaleLowerCase();
   return term ? commands.filter((command) => command.label.toLocaleLowerCase().includes(term)) : commands;
 }
