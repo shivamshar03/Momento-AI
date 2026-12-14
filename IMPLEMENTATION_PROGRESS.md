@@ -606,3 +606,10 @@ Typecheck, lint, all 176 tests and the production build passed. Tests cover vali
 The command palette now derives navigation destinations from the same groups as the sidebar, including the personal management, productivity and exploration views. AI destinations remain conditional on AI access, and creation shortcuts still require write access. The initial palette shows a bounded set of navigation shortcuts plus the existing creation actions; typing filters all available commands. The search field label now reflects that the palette searches more than memories. Commands navigate to existing views without creating data. No migration is required.
 
 Typecheck, lint, all 177 tests and the production build passed. Automated coverage compares command destinations with navigation groups and checks AI permission filtering. An isolated device-mode browser verified searching for and opening the Journal destination by keyboard. Live managed permissions, a full accessibility audit, additional creation commands and other cross-module record search remain unverified or incomplete.
+
+
+### Recent goal progress — dashboard increment
+
+The overview displays up to three recently updated goals, including completed goals, with their saved progress, target and calculated percentage. It uses the first page of the existing owner-filtered goal endpoint or local goal store, indicates when additional records exist, and opens the general Goals view. It resets the preview on owner changes, supports retry if loading fails, and does not send goal data to an AI provider. No migration is required beyond the existing goal schema and compatibility fallback.
+
+Typecheck, lint, all 178 tests and the production build passed. Automated coverage checks preview bounds and additional pages. An isolated device-mode browser created a sample goal, displayed its 4/10 progress and opened Goals from the overview. Live managed mode and account switching remain unverified; goal-specific detail navigation, habit progress and the complete dashboard redesign remain incomplete. Existing migrations 004–052 remain unverified in production.

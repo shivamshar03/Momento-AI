@@ -20,6 +20,7 @@ import { useWorkspace, json } from "@/lib/client/workspace";
 import { age, color, dueLabel, FolderArt, MemoryIcon, Tag } from "./visuals";
 import { SubscriptionOverview } from "./subscription-overview";
 import { TodayTasks } from "./today-tasks";
+import { GoalOverview } from "./goal-overview";
 
 export function AssistantBanner({ onAsk }: { onAsk: (q: string) => void }) {
   const [q, setQ] = useState("");
@@ -169,6 +170,8 @@ export default function Overview({
 }) {
   const access = useWorkspace((s) => s.access);
   const managed = useWorkspace((s) => s.managed);
+  const account = useWorkspace((s) => s.account);
+  const goalScope = managed ? (account?.userId ? `account:${account.userId}` : null) : "device";
   const records = items.filter((m) => m.kind !== "Reminder");
   const reminders = items
     .filter((m) => m.kind === "Reminder" && !m.done)
@@ -252,6 +255,7 @@ export default function Overview({
           )}
         </section>
       </div>
+      <GoalOverview key={goalScope || "unavailable"} managed={managed} scope={goalScope} go={go} />
       <SubscriptionOverview managed={managed} go={go} />
       <WarrantyOverview managed={managed} open={open} />
       <LoanOverview managed={managed} open={open} />

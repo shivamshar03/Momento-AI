@@ -16,3 +16,11 @@ test("dashboard task preview is bounded and reports additional pages", () => {
   assert.deepEqual(dashboardTaskPreview([1, 2, 3, 4, 5, 6], null), { items: [1, 2, 3, 4, 5], more: true });
   assert.equal(dashboardTaskPreview([1], 1).more, true);
 });
+
+
+test("goal preview is bounded and indicates additional records", async () => {
+  const { dashboardGoalPreview } = await import("../src/lib/dashboard");
+  assert.deepEqual(dashboardGoalPreview([1, 2, 3, 4], null), { items: [1, 2, 3], more: true });
+  assert.deepEqual(dashboardGoalPreview([1, 2], null), { items: [1, 2], more: false });
+  assert.deepEqual(dashboardGoalPreview([1], 1), { items: [1], more: true });
+});

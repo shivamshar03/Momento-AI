@@ -11,3 +11,8 @@ export function dashboardGreeting(date: Date, workspaceName: string) {
 export function dashboardTaskPreview<T>(items: T[], nextPage: number | null) {
   return { items: items.slice(0, 5), more: items.length > 5 || nextPage !== null };
 }
+
+/** Preview the existing most recently updated goal page without implying a total. */
+export function dashboardGoalPreview<T>(items: T[], nextPage: number | null) {
+  return { items: items.slice(0, 3), more: items.length > 3 || nextPage !== null };
+}

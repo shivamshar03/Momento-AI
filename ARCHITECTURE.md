@@ -156,3 +156,6 @@ Global Journal title search uses a validated POST body and owner-filtered pagina
 
 
 Palette navigation commands derive their destinations from the shared sidebar navigation groups, with AI views filtered by access. Creation actions remain gated by write permission.
+
+
+The overview's recent goals preview uses the existing first owner-filtered goals page or local goals store and displays at most three records. Its state is keyed to the active owner and opens the general Goals view.
