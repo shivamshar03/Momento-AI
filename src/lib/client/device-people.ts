@@ -69,3 +69,8 @@ export async function devicePeopleNames(ids: string[]): Promise<{ id: string; na
   const wanted = new Set(ids);
   return people.filter((person) => wanted.has(person.id)).map(({ id, name }) => ({ id, name }));
 }
+
+export async function devicePeopleSearch(query: string, page: number) {
+  const result = await devicePeople(query, page);
+  return { items: result.items.map(({ id, name, relationship }) => ({ id, name, relationship })), nextPage: result.nextPage };
+}

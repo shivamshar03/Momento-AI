@@ -8,10 +8,14 @@ import { Button } from "./ui/button";
 import { message } from "./dialogs";
 import { PeopleInteractions } from "./people-interactions";
 
-export function People({ managed, writable, reviewReminder }: { managed: boolean; writable: boolean; reviewReminder: (draft: Input) => void }) {
+export function People({ managed, writable, reviewReminder, searchSelection = null }: { managed: boolean; writable: boolean; reviewReminder: (draft: Input) => void; searchSelection?: { query: string } | null }) {
   const [extendedAvailable, setExtendedAvailable] = useState(true), [consentAvailable, setConsentAvailable] = useState(true);
   const [interactionPerson, setInteractionPerson] = useState<Person | null>(null);
-  const [items, setItems] = useState<Person[]>([]), [query, setQuery] = useState(""), [page, setPage] = useState(0), [nextPage, setNextPage] = useState<number | null>(null), [loading, setLoading] = useState(false), [editing, setEditing] = useState<Person | null>(null), [creating, setCreating] = useState(false), [confirm, setConfirm] = useState<string | null>(null), [busy, setBusy] = useState(false), [status, setStatus] = useState("");
+  const [items, setItems] = useState<Person[]>([]), [query, setQuery] = useState(searchSelection?.query || ""), [page, setPage] = useState(0), [nextPage, setNextPage] = useState<number | null>(null), [loading, setLoading] = useState(false), [editing, setEditing] = useState<Person | null>(null), [creating, setCreating] = useState(false), [confirm, setConfirm] = useState<string | null>(null), [busy, setBusy] = useState(false), [status, setStatus] = useState("");
+  useEffect(() => {
+    if (!searchSelection) return;
+    setQuery(searchSelection.query); setPage(0); setNextPage(null); setItems([]);
+  }, [searchSelection]);
   useEffect(() => {
     const controller = new AbortController();
     const timer = setTimeout(() => {

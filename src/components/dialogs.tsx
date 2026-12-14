@@ -30,6 +30,7 @@ import {
 } from "@/lib/memory";
 import { useWorkspace, download, json } from "@/lib/client/workspace";
 import { Button } from "./ui/button";
+import { devicePeopleSearch } from "@/lib/client/device-people";
 import { searchCommands, searchResultIndex, searchTitleSegments } from "@/lib/search-presentation";
 import { InventoryDetails } from "./inventory-details";
 import { prepareCapture } from "@/lib/capture";
@@ -476,6 +477,7 @@ export function Detail({
 export function SearchDialog({
   close,
   select,
+  selectPerson,
   navigate,
   create,
   capture,
@@ -485,6 +487,7 @@ export function SearchDialog({
 }: {
   close: () => void;
   select: (id: string) => void;
+  selectPerson: (name: string) => void;
   navigate: (view: string) => void;
   create: (kind: Kind) => void;
   capture: () => void;
@@ -492,9 +495,11 @@ export function SearchDialog({
   remember: (query: string) => void;
   clearRecent: () => void;
 }) {
-  const { items, managed, access } = useWorkspace();
+  const { items, managed, access, account } = useWorkspace();
+  const peopleScope = managed ? (account?.userId ? `account:${account.userId}` : null) : "device";
   const resultsRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const [people, setPeople] = useState<{ id: string; name: string; relationship: string }[]>([]), [peopleOwner, setPeopleOwner] = useState<string | null>(null), [peoplePage, setPeoplePage] = useState(0), [peopleNext, setPeopleNext] = useState<number | null>(null), [peopleLoading, setPeopleLoading] = useState(false), [peopleError, setPeopleError] = useState(false), [peopleRetry, setPeopleRetry] = useState(0);
   const [q, setQ] = useState(""),
     [remote, setRemote] = useState<Memory[]>([]),
     [error, setError] = useState(""),
@@ -527,6 +532,24 @@ export function SearchDialog({
       controller.abort();
     };
   }, [q, managed, kindFilter, collectionFilter, page]);
+  useEffect(() => {
+    setPeople([]); setPeopleOwner(null); setPeoplePage(0); setPeopleNext(null); setPeopleError(false); setPeopleLoading(false);
+  }, [peopleScope]);
+  useEffect(() => {
+    const query = q.trim();
+    if (!query || query.length > 120 || kindFilter || collectionFilter || !peopleScope) return;
+    const controller = new AbortController();
+    setPeopleLoading(true); setPeopleError(false);
+    const timer = setTimeout(() => {
+      (managed ? json<{ items: { id: string; name: string; relationship: string }[]; nextPage: number | null }>("/api/people/search", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query, page: peoplePage }), signal: controller.signal }) : devicePeopleSearch(query, peoplePage))
+        .then((result) => { if (!controller.signal.aborted) { setPeople((current) => peoplePage === 0 ? result.items : [...current, ...result.items]); setPeopleOwner(peopleScope); setPeopleNext(result.nextPage); } })
+        .catch(() => { if (!controller.signal.aborted) setPeopleError(true); })
+        .finally(() => { if (!controller.signal.aborted) setPeopleLoading(false); });
+    }, 250);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [q, managed, kindFilter, collectionFilter, peoplePage, peopleRetry, peopleScope]);
+  const visiblePeople = peopleScope && peopleOwner === peopleScope ? people : [];
+  const visiblePeopleNext = peopleScope && peopleOwner === peopleScope ? peopleNext : null;
   const found =
     managed && q.trim()
       ? remote
@@ -537,7 +560,7 @@ export function SearchDialog({
   const filtered = found.filter((item) => (!kindFilter || item.kind === kindFilter) && (!collectionFilter || item.collection === collectionFilter));
   const commands = !kindFilter && !collectionFilter ? searchCommands(q, access) : [];
   function changeQuery(value: string) {
-    setQ(value); setVisible(20); setPage(0); setNextPage(null); setRemote([]); setError("");
+    setQ(value); setVisible(20); setPage(0); setNextPage(null); setRemote([]); setError(""); setPeople([]); setPeoplePage(0); setPeopleNext(null); setPeopleError(false); setPeopleLoading(false);
     setLoading(managed && Boolean(value.trim()));
   }
   function runCommand(id: string) {
@@ -566,8 +589,8 @@ export function SearchDialog({
         />
       </div>
       <div className="editor field-pair">
-        <label>Type<select value={kindFilter} onChange={(event) => { setKindFilter(event.target.value); setRemote([]); setVisible(20); setPage(0); setNextPage(null); if (managed && q.trim()) setLoading(true); }}><option value="">All types</option>{kinds.map((kind) => <option key={kind} value={kind}>{kind}</option>)}</select></label>
-        <label>Collection<select value={collectionFilter} onChange={(event) => { setCollectionFilter(event.target.value); setRemote([]); setVisible(20); setPage(0); setNextPage(null); if (managed && q.trim()) setLoading(true); }}><option value="">All collections</option>{collections.map((collection) => <option key={collection} value={collection}>{collection}</option>)}</select></label>
+        <label>Type<select value={kindFilter} onChange={(event) => { setKindFilter(event.target.value); setPeople([]); setPeoplePage(0); setPeopleNext(null); setPeopleLoading(false); setPeopleError(false); setRemote([]); setVisible(20); setPage(0); setNextPage(null); if (managed && q.trim()) setLoading(true); }}><option value="">All types</option>{kinds.map((kind) => <option key={kind} value={kind}>{kind}</option>)}</select></label>
+        <label>Collection<select value={collectionFilter} onChange={(event) => { setCollectionFilter(event.target.value); setPeople([]); setPeoplePage(0); setPeopleNext(null); setPeopleLoading(false); setPeopleError(false); setRemote([]); setVisible(20); setPage(0); setNextPage(null); if (managed && q.trim()) setLoading(true); }}><option value="">All collections</option>{collections.map((collection) => <option key={collection} value={collection}>{collection}</option>)}</select></label>
       </div>
       <small>Use the up and down arrow keys to move between results.</small>
       <div className="search-results" ref={resultsRef} onKeyDown={(event) => {
@@ -580,6 +603,8 @@ export function SearchDialog({
       }}>
         {!q.trim() && recent.length > 0 && <div className="search-commands"><h3>Recent searches</h3><small>Kept in this tab until reload; only searches used to open a record are listed.</small>{recent.map((query) => <button type="button" key={query} data-search-result onClick={() => { changeQuery(query); searchInputRef.current?.focus(); }}><span><strong>{query}</strong></span></button>)}<button type="button" className="text-link" onClick={() => { clearRecent(); searchInputRef.current?.focus(); }}>Clear recent searches</button></div>}
         {commands.length > 0 && <div className="search-commands"><h3>Commands</h3>{commands.map((command) => <button type="button" key={command.id} data-search-result onClick={() => runCommand(command.id)}><span><strong>{command.label}</strong><small>{command.group}</small></span></button>)}</div>}
+        {q.trim().length > 120 && !kindFilter && !collectionFilter && <p>People search accepts up to 120 characters.</p>}
+        {!!q.trim() && q.trim().length <= 120 && !kindFilter && !collectionFilter && <div className="search-people"><h3>People</h3>{peopleLoading && <p role="status">Searching people…</p>}{peopleError && <p role="alert">People search is unavailable. <button type="button" className="text-link" onClick={() => setPeopleRetry((value) => value + 1)}>Try again</button></p>}{!peopleScope && <p>People search requires an updated session. Refresh the workspace to try again.</p>}{peopleScope && !peopleLoading && !peopleError && !visiblePeople.length && <p>No people match.</p>}{visiblePeople.map((person) => <button type="button" key={person.id} data-search-result onClick={() => selectPerson(person.name)}><span><strong>{person.name}</strong><small>{person.relationship || "Person"} · Search in People</small></span></button>)}{visiblePeopleNext !== null && <Button type="button" variant="outline" disabled={peopleLoading} onClick={() => setPeoplePage(visiblePeopleNext)}>Show more people</Button>}</div>}
         {error && <p className="error" role="alert">{error}</p>}
         {loading && q ? (
           <p role="status">Searching…</p>

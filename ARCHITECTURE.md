@@ -141,3 +141,6 @@ Appearance selection is browser-local (`memento.appearance`), independent of acc
 
 
 Recent memory searches are an in-memory workspace UI feature: at most five queries that opened a record are retained until reload. The session response exposes the authenticated owner ID so the UI can isolate this ephemeral state across managed account changes; no query history is stored in localStorage or a database. Older session responses lacking the ID do not enable managed history.
+
+
+Global People search sends the query in a POST body and returns only ID, name and relationship from owner-filtered, paginated records. Search UI state is scoped to the current session owner; selecting a result opens the existing People name-filtered view, which retains its existing query transport. Device mode searches local People records.

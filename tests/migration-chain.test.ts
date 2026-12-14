@@ -227,6 +227,12 @@ test("non-destructive migration chain preserves records and isolates two users",
     await assert.rejects(db.query("insert into public.inventory_locations(owner,parent_id,name) values ($1,$2,'Forbidden')", [bob,root.id]));
     await assert.rejects(db.query("insert into public.inventory_locations(id,owner,parent_id,name) values ('00000000-0000-4000-8000-000000000010',$1,'00000000-0000-4000-8000-000000000011','A'),('00000000-0000-4000-8000-000000000011',$1,'00000000-0000-4000-8000-000000000010','B')", [alice]));
     const person = (await db.query<{ id: string }>("insert into public.people(owner,name,relationship) values ($1,'Asha','Friend') returning id", [alice])).rows[0];
+    const personSearch = "select id,name,relationship from public.people where owner=$1 and name ilike $2 order by updated desc,id asc limit 21";
+    const alicePeople = (await db.query<{ id: string; name: string; relationship: string }>(personSearch, [alice,"%ash%"])).rows;
+    assert.equal(alicePeople.length, 1); assert.deepEqual(Object.keys(alicePeople[0]).sort(), ["id", "name", "relationship"]);
+    await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({ sub:bob })]);
+    assert.equal((await db.query(personSearch, [alice,"%ash%"])).rows.length, 0);
+    await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({ sub:alice })]);
     await db.query("insert into public.people_interactions(owner,person_id,occurred_at,kind) values ($1,$2,now(),'Meeting')", [alice,person.id]);
     await assert.rejects(db.query("insert into public.people_interactions(owner,person_id,occurred_at,kind) values ($1,$2,now(),'Forbidden')", [bob,person.id]));
     await assert.rejects(db.query("insert into public.people(owner,name) values ($1,'Forbidden')", [bob]));

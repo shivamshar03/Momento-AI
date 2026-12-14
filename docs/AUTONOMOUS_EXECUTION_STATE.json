@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_to_5_increments_phase_1_incomplete",
-  "current_feature": "shared_module_hierarchy",
+  "current_feature": "global_people_name_search",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -117,7 +117,8 @@
     "search_commands_for_authorized_navigation_and_unsaved_creation",
     "ephemeral_owner_scoped_recent_record_searches",
     "owner_scoped_bounded_overdue_task_dashboard_preview",
-    "shared_module_heading_spacing_and_date_controls"
+    "shared_module_heading_spacing_and_date_controls",
+    "owner_scoped_paginated_global_people_name_search"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -209,7 +210,8 @@
     "search_commands_fixed_subset_no_recent_searches_or_cross_module_record_results",
     "recent_searches_tab_memory_only_record_opens_max_five",
     "overdue_task_preview_five_items_device_date_general_tasks_link",
-    "module_hierarchy_foundation_only_full_redesign_and_accessibility_incomplete"
+    "module_hierarchy_foundation_only_full_redesign_and_accessibility_incomplete",
+    "global_people_name_only_selection_opens_filtered_list_other_modules_pending"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -224,10 +226,10 @@
   "blocked_features": [
     "live_supabase_migration_and_provider_verification_requires_database_or_project_credentials_and_target_configuration"
   ],
-  "test_status": "Shared module hierarchy: typecheck, lint, 167 tests and production build passed; isolated device Finance inspected in both themes and Habit editor overflow checked at six widths. Other modules, populated charts, managed UI and full a11y remain unverified.",
-  "latest_commit_sha": "c813c65d8156dcfd2dda4cb333b78dab49e53d59",
-  "latest_confirmed_pushed_commit_sha": "c813c65d8156dcfd2dda4cb333b78dab49e53d59",
-  "checkpoint_note": "Last verified pushed SHA before shared module hierarchy commit; full module redesign and functional roadmap remain incomplete.",
+  "test_status": "Global People search: typecheck, lint, all 169 tests and production build passed; device pagination/minimal fields, query length and two-user RLS tested; isolated device UI verified result selection and unsaved edit preservation. Live managed search and account switching unverified.",
+  "latest_commit_sha": "b17e01da5c80222cded8c0d28528d129851128d3",
+  "latest_confirmed_pushed_commit_sha": "b17e01da5c80222cded8c0d28528d129851128d3",
+  "checkpoint_note": "Last verified pushed SHA before global People search commit; full cross-module search, UI transformation and functional roadmap remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -284,5 +286,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Continue module-specific visual/accessibility improvements, complete cross-module search and dashboard/assistant work, and proceed through remaining functional phases."
+  "next_executable_step": "Continue owner-scoped cross-module search, finish module theme and accessibility work, and progress unfinished functional phases."
 }

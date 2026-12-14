@@ -43,3 +43,9 @@ test("recent search history is isolated between authenticated owners and device 
   const second = rememberForScope(first, "account:second", "other query");
   assert.deepEqual(second.entries, ["other query"]);
 });
+
+test("person search terms respect the existing limit without splitting surrogate pairs", async () => {
+  const { personSearchTerm } = await import("../src/lib/search-presentation");
+  assert.equal(personSearchTerm("a".repeat(119) + "😀"), "a".repeat(119));
+  assert.equal(personSearchTerm("A Person"), "A Person");
+});

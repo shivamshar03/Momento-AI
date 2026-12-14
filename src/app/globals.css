@@ -1830,3 +1830,4 @@ html[data-theme="dark"] .search-results mark { color: #1b1720; background: #e7ca
   .module-panel { padding: 16px; }
   .module-panel > .btn + .btn { margin-left: 4px; }
 }
+.search-people h3 { margin: 12px 0 3px; color: var(--muted); font-size: 12px; font-weight: 650; }
