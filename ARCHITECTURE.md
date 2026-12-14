@@ -150,3 +150,6 @@ Task title search uses a validated POST body and owner-filtered pages. Global re
 
 
 The managed global search palette uses a body-based POST and defaults to lexical memory search; its per-dialog semantic opt-in discloses that the query may be sent to the configured embedding service. Existing GET clients keep their previous behavior for compatibility. Other assistant retrieval paths retain their existing provider behavior.
+
+
+Global Journal title search uses a validated POST body and owner-filtered pagination, returning only ID, title and entry date. Device mode filters local journal records; selection opens the existing filtered Journal list. The endpoint uses migration 026 and the managed list's existing text search uses migration 029; production deployment of both remains unverified.

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { deviceList } from "./device";
 import { calendarDate } from "../calendar-date";
-import { journalInput, journalCalendarCounts, journalTagInput, type JournalEntry, type JournalInput, type JournalTag } from "../journal";
+import { journalInput, journalTitleSearchInput, journalCalendarCounts, journalTagInput, type JournalEntry, type JournalInput, type JournalTag } from "../journal";
 let connection: Promise<IDBDatabase> | undefined;
 function database() {
   if (!connection) connection = new Promise((resolve, reject) => {
@@ -59,4 +59,10 @@ export async function deviceLinkJournalFile(entryId: string, fileId: string) {
 }
 export async function deviceUnlinkJournalFile(entryId: string, fileId: string) {
   z.string().uuid().parse(entryId); z.string().uuid().parse(fileId); const db = await database(), tx = db.transaction("files", "readwrite"), done = complete(tx); tx.objectStore("files").delete([entryId, fileId]); await done;
+}
+
+export async function deviceJournalTitleSearch(query: string, page: number) {
+  const value = journalTitleSearchInput.parse({ query, page }), db = await database(), rows = await read<JournalEntry[]>(db.transaction("entries").objectStore("entries").getAll());
+  const matches = rows.filter((entry) => entry.title.toLocaleLowerCase().includes(value.query.toLocaleLowerCase())).sort((a,b) => b.entry_date.localeCompare(a.entry_date) || b.id.localeCompare(a.id));
+  return { items: matches.slice(page * 25, page * 25 + 25).map(({ id,title,entry_date }) => ({ id,title,entry_date })), nextPage: matches.length > (page + 1) * 25 ? page + 1 : null };
 }

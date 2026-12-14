@@ -10,14 +10,15 @@ import { JournalTags } from "./journal-tags";
 import { JournalFiles } from "./journal-files";
 import { BasicMarkdown } from "./basic-markdown";
 function today() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
-export function Journal({ managed, writable }: { managed: boolean; writable: boolean }) {
+export function Journal({ managed, writable, searchSelection = null }: { managed: boolean; writable: boolean; searchSelection?: { query: string } | null }) {
   const [draftContent, setDraftContent] = useState(""), [draftPreview, setDraftPreview] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [fileEntry, setFileEntry] = useState<string | null>(null);
   const [tagEntry, setTagEntry] = useState<string | null>(null);
   const [showCalendar, setShowCalendar] = useState(false);
-  const [tag, setTag] = useState(""), [mood, setMood] = useState(""), [query, setQuery] = useState(""), [items, setItems] = useState<JournalEntry[]>([]), [page, setPage] = useState(0), [next, setNext] = useState<number | null>(null), [reload, setReload] = useState(0), [shown, setShown] = useState<string | null>(null);
+  const [tag, setTag] = useState(""), [mood, setMood] = useState(""), [query, setQuery] = useState(searchSelection?.query || ""), [items, setItems] = useState<JournalEntry[]>([]), [page, setPage] = useState(0), [next, setNext] = useState<number | null>(null), [reload, setReload] = useState(0), [shown, setShown] = useState<string | null>(null);
   const [editing, setEditing] = useState<JournalEntry | null>(null), [creating, setCreating] = useState(false), [confirm, setConfirm] = useState<string | null>(null), [loading, setLoading] = useState(true), [failed, setFailed] = useState(false), [busy, setBusy] = useState(false), [status, setStatus] = useState("");
+  useEffect(() => { if (searchSelection) { setQuery(searchSelection.query); setMood(""); setTag(""); setPage(0); setItems([]); setNext(null); setShown(null); } }, [searchSelection]);
   useEffect(() => { let active = true; const controller = new AbortController(); setLoading(true); setFailed(false); setStatus("");
     const timer = setTimeout(() => { (managed ? ((query.trim() || mood || tag.trim()) ? json<{ items: JournalEntry[]; nextPage: number | null }>("/api/journal/search", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: query.trim(), mood, tag: tag.trim(), page }), signal: controller.signal }) : json<{ items: JournalEntry[]; nextPage: number | null }>(`/api/journal?page=${page}`, { signal: controller.signal })) : deviceJournal(page, query, mood, tag)).then((result) => { if (active) { setItems(result.items); setNext(result.nextPage); } }).catch((error) => { if (active) { setItems([]); setNext(null); setFailed(true); setStatus(message(error)); } }).finally(() => { if (active) setLoading(false); }); }, 250); return () => { active = false; controller.abort(); clearTimeout(timer); };
   }, [managed, page, query, mood, tag, reload]);

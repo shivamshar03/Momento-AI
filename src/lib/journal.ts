@@ -19,3 +19,6 @@ export function journalCalendarCounts(entries: JournalEntry[], month: string): J
 export const journalTag = z.string().trim().min(1).max(40);
 export const journalTagInput = z.object({ label: journalTag }).strict();
 export type JournalTag = { entry_id: string; label: string; created: string };
+
+export const journalTitleSearchInput = z.object({ query: z.string().trim().min(1).max(120), page: z.number().int().min(0).max(10000) }).strict();
+export type JournalSearchSummary = Pick<JournalEntry, "id" | "title" | "entry_date">;

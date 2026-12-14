@@ -139,6 +139,8 @@ export default function Workspace({ managed }: { managed: boolean }) {
   useEffect(() => { setPeopleSearch((current) => current && current.scope !== recentScope ? null : current); }, [recentScope]);
   const [taskSearch, setTaskSearch] = useState<{ scope: string; query: string } | null>(null);
   useEffect(() => { setTaskSearch((current) => current && current.scope !== recentScope ? null : current); }, [recentScope]);
+  const [journalSearch, setJournalSearch] = useState<{ scope: string; query: string } | null>(null);
+  useEffect(() => { setJournalSearch((current) => current && current.scope !== recentScope ? null : current); }, [recentScope]);
   const [financeDraft, setFinanceDraft] = useState<TransactionInput | undefined>();
   const [memorySuggestion, setMemorySuggestion] = useState<string | undefined>();
   const [memoryDraft, setMemoryDraft] = useState<AiMemoryInput | undefined>();
@@ -604,7 +606,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
           ) : view === "Habits" ? (
             <Habits managed={managed} writable={access.writable} reviewReminder={(draft) => setOverlay({ type: "editor", kind: "Reminder", draft })} />
           ) : view === "Journal" ? (
-            <Journal managed={managed} writable={access.writable} />
+            <Journal key={recentScope || "unavailable"} searchSelection={recentScope && journalSearch?.scope === recentScope ? journalSearch : null} managed={managed} writable={access.writable} />
           ) : view === "Timeline" ? (
             <Timeline items={items} open={show} />
           ) : view === "Connections" ? (
@@ -739,7 +741,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
         </div>
       )}
       {overlay?.type === "search" && (
-        <SearchDialog close={() => setOverlay(null)} select={show} selectPerson={(name) => { go("People"); if (recentScope) setPeopleSearch({ scope: recentScope, query: boundedSearchTerm(name) }); }} selectTask={(title) => { go("Tasks"); if (recentScope) setTaskSearch({ scope: recentScope, query: boundedSearchTerm(title) }); }} navigate={go} create={create} capture={() => setOverlay({ type: "capture" })} recent={recentForScope(recentSearches, recentScope)} remember={(query) => { if (recentScope) setRecentSearches((current) => rememberForScope(current, recentScope, query)); }} clearRecent={() => setRecentSearches(null)} />
+        <SearchDialog close={() => setOverlay(null)} select={show} selectPerson={(name) => { go("People"); if (recentScope) setPeopleSearch({ scope: recentScope, query: boundedSearchTerm(name) }); }} selectTask={(title) => { go("Tasks"); if (recentScope) setTaskSearch({ scope: recentScope, query: boundedSearchTerm(title) }); }} selectJournal={(title) => { go("Journal"); if (recentScope) setJournalSearch({ scope: recentScope, query: boundedSearchTerm(title) }); }} navigate={go} create={create} capture={() => setOverlay({ type: "capture" })} recent={recentForScope(recentSearches, recentScope)} remember={(query) => { if (recentScope) setRecentSearches((current) => rememberForScope(current, recentScope, query)); }} clearRecent={() => setRecentSearches(null)} />
       )}
       {overlay?.type === "capture" && access.writable && <QuickCapture collection={preferences.collection} close={() => setOverlay(null)} review={(draft) => setOverlay({ type: "editor", kind: draft.kind, draft })} saved={() => { setOverlay(null); report("Capture saved to your workspace"); }} />}
       {overlay?.type === "editor" && access.writable && (
