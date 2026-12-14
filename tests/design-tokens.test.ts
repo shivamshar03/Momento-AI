@@ -29,3 +29,12 @@ test("dark palette maintains text contrast for standard surfaces", () => {
     assert.ok(contrast(color(foreground, dark), color(background, dark)) >= 4.5, `${foreground} on ${background} must reach 4.5:1`);
   }
 });
+
+test("graph marks remain distinguishable from their surface in both themes", () => {
+  const dark = css.slice(css.indexOf('html[data-theme="dark"]'));
+  for (const source of [css, dark]) {
+    for (const mark of ["graph-edge", "graph-node", "focus"]) {
+      assert.ok(contrast(color(mark, source), color("surface", source)) >= 3, `${mark} must contrast with the surface`);
+    }
+  }
+});

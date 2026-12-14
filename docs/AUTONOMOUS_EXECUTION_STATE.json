@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_to_5_increments_phase_1_incomplete",
-  "current_feature": "dashboard_recent_habit_checkins",
+  "current_feature": "shared_theme_aware_calendars_and_charts",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -124,7 +124,8 @@
     "owner_scoped_paginated_global_journal_title_search",
     "palette_commands_cover_workspace_navigation",
     "dashboard_owner_scoped_recent_goal_progress_preview",
-    "dashboard_owner_scoped_recent_habit_checkin_preview"
+    "dashboard_owner_scoped_recent_habit_checkin_preview",
+    "theme_aware_calendar_grid_finance_controls_and_graph"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -223,7 +224,8 @@
     "global_journal_title_only_selection_opens_filtered_list_other_modules_pending",
     "palette_navigation_commands_only_fixed_creation_actions_cross_module_search_incomplete",
     "dashboard_goals_first_three_from_first_page_general_goals_link_habit_preview_pending",
-    "dashboard_habits_first_three_from_first_page_general_habits_link"
+    "dashboard_habits_first_three_from_first_page_general_habits_link",
+    "design_system_shared_calendars_finance_controls_graph_remaining_modules_and_full_a11y_pending"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -238,10 +240,10 @@
   "blocked_features": [
     "live_supabase_migration_and_provider_verification_requires_database_or_project_credentials_and_target_configuration"
   ],
-  "test_status": "Dashboard habits: typecheck, lint, 179 tests and production build passed; bounded preview covered. Device UI verified with a saved sample habit and check-in. Live managed mode and account switching unverified.",
-  "latest_commit_sha": "e6fefb8da894fc9c7a40440cf475462cdffdf53a",
-  "latest_confirmed_pushed_commit_sha": "e6fefb8da894fc9c7a40440cf475462cdffdf53a",
-  "checkpoint_note": "Last verified push before the recent habit dashboard commit; full dashboard, UI transformation and functional roadmap remain incomplete.",
+  "test_status": "Shared UI: typecheck, lint, 180 tests and production build passed; selected graph and focus token contrast tested. Device browser inspected Journal calendar and populated Finance charts in light/dark, Connections graph in both themes; Journal dark and Finance both themes had no document overflow at requested widths. Live managed mode and comprehensive accessibility unverified.",
+  "latest_commit_sha": "a2635c9e1fac47a2cd5a7e1b5ded7973656c9089",
+  "latest_confirmed_pushed_commit_sha": "a2635c9e1fac47a2cd5a7e1b5ded7973656c9089",
+  "checkpoint_note": "Last verified push before shared calendar and chart styling commit; complete application-wide design system, themes and roadmap remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -298,5 +300,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Continue dashboard, privacy-aware cross-module search, module theme and accessibility improvements, and unfinished functional phases."
+  "next_executable_step": "Continue the design-system and dark-theme migration across remaining module controls and surfaces, inspect populated modules and overlays in both themes, then consolidate the dashboard."
 }

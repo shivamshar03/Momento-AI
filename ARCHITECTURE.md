@@ -162,3 +162,6 @@ The overview's recent goals preview uses the existing first owner-filtered goals
 
 
 The overview's recent habits preview uses the existing first owner-filtered habits page or local store, with check-ins and schedules evaluated for the device date. It displays at most three records and is keyed to the active owner.
+
+
+Calendar grids, native module controls, finance progress bars and Connections graph marks share semantic theme tokens; these visual changes do not alter stored records or calculations.

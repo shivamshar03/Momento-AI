@@ -18,6 +18,8 @@
   --color-danger: #a82b4c;
   --color-danger-soft: #fff0f1;
   --color-focus: #6842c9;
+  --color-graph-edge: #8c75c9;
+  --color-graph-node: #7451ce;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -57,6 +59,8 @@ html[data-theme="dark"] {
   --color-danger: #ffd0d6;
   --color-danger-soft: #562d38;
   --color-focus: #d3c1ff;
+  --color-graph-edge: #b6a5df;
+  --color-graph-node: #bba3fc;
   --shadow-surface: none;
   --shadow-dialog: 0 20px 90px #00000099;
 }
