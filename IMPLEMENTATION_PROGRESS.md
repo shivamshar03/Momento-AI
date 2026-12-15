@@ -648,3 +648,10 @@ Typecheck, lint, all 180 tests and the production build passed. In an isolated d
 Collection label text and backgrounds now use centralized colors with at least 4.5:1 contrast, while collection identity remains visible through the label and dot. Memory icons reuse the corresponding darker foreground. Memory and reminder hover surfaces use the active theme instead of a fixed light background. Existing data and actions are unchanged; no migration is required. This does not complete the application-wide theme or accessibility work.
 
 Typecheck, lint, all 181 tests and the production build passed. Automated tests check all four collection label text/background token pairs. An isolated device-mode browser displayed populated All memories in both light and dark themes. Live managed mode, the full hover interaction, all components and comprehensive screen-reader, contrast and accessibility checks remain unverified. Migrations 004–052 remain unverified in production.
+
+
+### Responsive status feedback — design-system increment
+
+Workspace status messages can wrap long content on narrow screens, and the dismiss control has a descriptive accessible label and a 36-pixel minimum target. Existing status announcement, dismissal and timeout behavior are preserved. No migration is required; the full design-system and accessibility work remain incomplete.
+
+Typecheck, lint, all 181 tests and the production build passed. In an isolated device-mode browser at 360 pixels, completing a sample reminder showed the status inside the viewport with a 36-pixel-high dismiss control and its accessible label. Long-message rendering, dismissal interaction, managed mode and comprehensive accessibility remain unverified. Migrations 004–052 remain unverified in production.

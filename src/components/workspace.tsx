@@ -734,8 +734,8 @@ export default function Workspace({ managed }: { managed: boolean }) {
       </div>
       {toast && (
         <div className="toast" role="status">
-          {toast}
-          <button onClick={() => setToast("")} aria-label="Dismiss">
+          <span>{toast}</span>
+          <button onClick={() => setToast("")} aria-label="Dismiss notification">
             <X size={14} />
           </button>
         </div>

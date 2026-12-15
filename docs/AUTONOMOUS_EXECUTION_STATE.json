@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_to_5_increments_phase_1_incomplete",
-  "current_feature": "collection_tag_contrast_and_theme_hover",
+  "current_feature": "responsive_status_feedback",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -128,7 +128,8 @@
     "theme_aware_calendar_grid_finance_controls_and_graph",
     "responsive_theme_aware_module_record_rows",
     "theme_aware_compound_input_focus_and_dialog_controls",
-    "accessible_collection_label_tokens_and_theme_hover"
+    "accessible_collection_label_tokens_and_theme_hover",
+    "responsive_accessible_status_feedback"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -231,7 +232,8 @@
     "design_system_shared_calendars_finance_controls_graph_remaining_modules_and_full_a11y_pending",
     "module_record_rows_improved_full_module_redesign_and_accessibility_pending",
     "dialog_focus_and_controls_improved_full_accessibility_and_theme_audit_pending",
-    "collection_label_contrast_tested_full_color_and_hover_audit_pending"
+    "collection_label_contrast_tested_full_color_and_hover_audit_pending",
+    "toast_wrapping_and_label_improved_long_message_and_full_accessibility_unverified"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -246,10 +248,10 @@
   "blocked_features": [
     "live_supabase_migration_and_provider_verification_requires_database_or_project_credentials_and_target_configuration"
   ],
-  "test_status": "Collection colors: typecheck, lint, 181 tests and production build passed; all four collection label token pairs meet 4.5:1. Device browser inspected populated All memories in light and dark; full hover, managed mode and comprehensive accessibility remain unverified.",
-  "latest_commit_sha": "027ee9d301c49679d2e6d6bf0be10986d5dd98f8",
-  "latest_confirmed_pushed_commit_sha": "027ee9d301c49679d2e6d6bf0be10986d5dd98f8",
-  "checkpoint_note": "Last verified push before collection contrast and hover commit; complete design system, theme and roadmap remain incomplete.",
+  "test_status": "Status feedback: typecheck, lint, 181 tests and production build passed. Device browser verified a reminder completion status at 360px, within viewport with 36px dismiss control and accessible label. Long-message rendering, managed mode and full accessibility remain unverified.",
+  "latest_commit_sha": "6ec9a05c47fe2f79ef76c9e2052e7a012ad68887",
+  "latest_confirmed_pushed_commit_sha": "6ec9a05c47fe2f79ef76c9e2052e7a012ad68887",
+  "checkpoint_note": "Last verified push before status feedback styling commit; complete design system, theme and roadmap remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",

@@ -174,3 +174,6 @@ Search and assistant compound input containers expose the shared focus ring when
 
 
 Collection labels use semantic foreground/background tokens with tested text contrast. Memory and reminder hover surfaces follow the current theme.
+
+
+Workspace status messages use a responsive, wrapping feedback surface and a labeled dismiss control; their existing status announcement and timeout behavior are unchanged.
