@@ -180,3 +180,6 @@ Workspace status messages use a responsive, wrapping feedback surface and a labe
 
 
 The overview groups the existing goal/habit and upcoming subscription/warranty/lending previews into responsive surfaces. The underlying owner-scoped or device data sources and actions remain unchanged.
+
+
+Dashboard goal selection carries an owner-scoped in-memory ID to the Goals view. Managed mode re-reads by ID and owner with the existing classification fallback; device mode reads the local record. The selected view can return to the paginated list and does not place the ID in the URL.

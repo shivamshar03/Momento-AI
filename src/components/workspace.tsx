@@ -141,6 +141,8 @@ export default function Workspace({ managed }: { managed: boolean }) {
   useEffect(() => { setTaskSearch((current) => current && current.scope !== recentScope ? null : current); }, [recentScope]);
   const [journalSearch, setJournalSearch] = useState<{ scope: string; query: string } | null>(null);
   useEffect(() => { setJournalSearch((current) => current && current.scope !== recentScope ? null : current); }, [recentScope]);
+  const [goalSelection, setGoalSelection] = useState<{ scope: string; id: string } | null>(null);
+  useEffect(() => { setGoalSelection((current) => current && current.scope !== recentScope ? null : current); }, [recentScope]);
   const [financeDraft, setFinanceDraft] = useState<TransactionInput | undefined>();
   const [memorySuggestion, setMemorySuggestion] = useState<string | undefined>();
   const [memoryDraft, setMemoryDraft] = useState<AiMemoryInput | undefined>();
@@ -278,6 +280,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
     return () => clearTimeout(timer);
   }, [toast]);
   const go = (value: string) => {
+    if (value === "Goals") setGoalSelection(null);
     window.location.hash = encodeURIComponent(value);
     setView(value);
     setMobile(false);
@@ -549,6 +552,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
               onAsk={askQuestion}
               toggle={toggle}
               addReminder={() => create("Reminder")}
+              openGoal={(id) => { go("Goals"); if (recentScope) setGoalSelection({ scope: recentScope, id }); }}
               day={now ? dashboardDay(now) : ""}
             />
           ) : view === "Reminders" ? (
@@ -602,7 +606,7 @@ export default function Workspace({ managed }: { managed: boolean }) {
           ) : view === "Subscriptions" ? (
             <Subscriptions managed={managed} writable={access.writable} reviewReminder={(draft) => setOverlay({ type: "editor", kind: "Reminder", draft })} reviewExpense={(draft) => { setFinanceDraft(draft); go("Finance"); }} />
           ) : view === "Goals" ? (
-            <Goals managed={managed} writable={access.writable} reviewReminder={(draft) => setOverlay({ type: "editor", kind: "Reminder", draft })} />
+            <Goals key={recentScope || "unavailable"} selection={recentScope && goalSelection?.scope === recentScope ? goalSelection : null} managed={managed} writable={access.writable} reviewReminder={(draft) => setOverlay({ type: "editor", kind: "Reminder", draft })} />
           ) : view === "Habits" ? (
             <Habits managed={managed} writable={access.writable} reviewReminder={(draft) => setOverlay({ type: "editor", kind: "Reminder", draft })} />
           ) : view === "Journal" ? (

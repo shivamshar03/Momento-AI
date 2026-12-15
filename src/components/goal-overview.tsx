@@ -6,7 +6,7 @@ import { json } from "@/lib/client/workspace";
 import { goalPercent, type Goal } from "@/lib/goals";
 import { dashboardGoalPreview } from "@/lib/dashboard";
 
-export function GoalOverview({ managed, scope, go }: { managed: boolean; scope: string | null; go: (view: string) => void }) {
+export function GoalOverview({ managed, scope, go, openGoal }: { managed: boolean; scope: string | null; go: (view: string) => void; openGoal: (id: string) => void }) {
   const [items, setItems] = useState<Goal[]>([]), [more, setMore] = useState(false), [loading, setLoading] = useState(false), [failed, setFailed] = useState(false), [retry, setRetry] = useState(0);
   useEffect(() => {
     if (!scope) return;
@@ -23,7 +23,7 @@ export function GoalOverview({ managed, scope, go }: { managed: boolean; scope: 
       {scope && loading && <p role="status">Loading goals…</p>}
       {scope && failed && <p role="alert">Goals are unavailable. <button className="text-link" onClick={() => setRetry((value) => value + 1)}>Try again</button></p>}
       {scope && !loading && !failed && !items.length && <p>No goals yet.</p>}
-      {scope && !loading && !failed && items.map((goal) => <button className="today-task" key={goal.id} onClick={() => go("Goals")}><span>{goal.title}</span><small>{goal.completed ? "Completed · " : ""}{goal.progress} / {goal.target}{goal.unit ? ` ${goal.unit}` : ""} · {goalPercent(goal)}%</small></button>)}
+      {scope && !loading && !failed && items.map((goal) => <button className="today-task" key={goal.id} onClick={() => openGoal(goal.id)}><span>{goal.title}</span><small>{goal.completed ? "Completed · " : ""}{goal.progress} / {goal.target}{goal.unit ? ` ${goal.unit}` : ""} · {goalPercent(goal)}%</small></button>)}
       {scope && !loading && !failed && more && <p>More goals are available in Goals.</p>}
     </div>
   </section>;

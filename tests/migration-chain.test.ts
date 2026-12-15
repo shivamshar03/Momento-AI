@@ -200,6 +200,11 @@ test("non-destructive migration chain preserves records and isolates two users",
     assert.equal(days.length, 1); assert.equal(days[0].day, "2026-12-04"); assert.equal(String(days[0].entry_count), "27");
     await assert.rejects(db.query("select * from public.memento_journal_calendar_counts('2026-12-02','2027-01-01')"));
     await db.query("delete from public.journal_entries where title like 'Match %'");
+    const goalById = "select id,title,description,target,progress,unit,target_date,completed,created,updated from public.goals where owner=$1 and id=$2";
+    assert.equal((await db.query(goalById, [alice,goal.id])).rows.length, 1);
+    await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({ sub:bob })]);
+    assert.equal((await db.query(goalById, [alice,goal.id])).rows.length, 0);
+    await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({ sub:alice })]);
     assert.deepEqual((await db.query<{priority: string; horizon: string}>("select priority,horizon from public.goals where id=$1", [goal.id])).rows[0], { priority: "", horizon: "" });
     await db.query("update public.goals set priority='high',horizon='long' where id=$1", [goal.id]);
     await db.query("update public.goals set title='Read more' where id=$1", [goal.id]);

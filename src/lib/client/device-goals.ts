@@ -17,6 +17,11 @@ export async function deviceGoals(page: number) {
   const db = await database(), rows = await read<Goal[]>(db.transaction("goals").objectStore("goals").getAll()); rows.sort((a, b) => b.updated.localeCompare(a.updated) || b.id.localeCompare(a.id));
   return { items: rows.slice(page * 25, page * 25 + 25).map((row) => ({ ...row, priority: row.priority ?? "", horizon: row.horizon ?? "" })), nextPage: rows.length > (page + 1) * 25 ? page + 1 : null };
 }
+export async function deviceGetGoal(id: string) {
+  z.string().uuid().parse(id); const db = await database(), row = await read<Goal | undefined>(db.transaction("goals").objectStore("goals").get(id));
+  if (!row) throw new Error("Goal not found.");
+  return { item: { ...row, priority: row.priority ?? "", horizon: row.horizon ?? "" }, classification_available: true };
+}
 export async function deviceSaveGoal(input: GoalInput, id?: string) {
   const value = goalInput.parse(input), db = await database(), tx = db.transaction(["goals", "history"], "readwrite"), done = complete(tx), store = tx.objectStore("goals"), old = id ? await read<Goal | undefined>(store.get(id)) : undefined;
   if (id && !old) { await done; throw new Error("Goal not found."); }

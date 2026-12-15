@@ -159,6 +159,7 @@ export default function Overview({
   onAsk,
   toggle,
   addReminder,
+  openGoal,
   day,
 }: {
   items: Memory[];
@@ -167,6 +168,7 @@ export default function Overview({
   onAsk: (q: string) => void;
   toggle: (m: Memory) => void;
   addReminder: () => void;
+  openGoal: (id: string) => void;
   day: string;
 }) {
   const access = useWorkspace((s) => s.access);
@@ -259,7 +261,7 @@ export default function Overview({
       <section className="overview-group" aria-labelledby="overview-progress-heading">
         <div className="overview-group-heading"><h2 id="overview-progress-heading">Goals and habits</h2><p>Your recent progress and check-ins.</p></div>
         <div className="overview-progress-grid">
-          <GoalOverview key={goalScope || "unavailable"} managed={managed} scope={goalScope} go={go} />
+          <GoalOverview key={goalScope || "unavailable"} managed={managed} scope={goalScope} go={go} openGoal={openGoal} />
           <HabitOverview key={goalScope || "unavailable"} managed={managed} scope={goalScope} day={day} go={go} />
         </div>
       </section>
