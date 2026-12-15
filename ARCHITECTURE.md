@@ -165,3 +165,6 @@ The overview's recent habits preview uses the existing first owner-filtered habi
 
 
 Calendar grids, native module controls, finance progress bars and Connections graph marks share semantic theme tokens; these visual changes do not alter stored records or calculations.
+
+
+Personal-management record rows share responsive wrapping, token-based action styling and hover surfaces; the styles do not change the underlying module actions.

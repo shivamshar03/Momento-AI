@@ -1908,3 +1908,58 @@ html[data-theme="dark"] .search-results mark { color: #1b1720; background: #e7ca
   margin: var(--space-3) 0;
 }
 .module-filter-grid label { display: grid; gap: 5px; color: var(--muted); font-size: 13px; font-weight: 600; }
+
+/* Module records can contain long descriptions and several actions. */
+.module-panel .reminder-row {
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  border-color: var(--line);
+}
+.module-panel .reminder-copy {
+  flex: 1 1 260px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.module-panel .reminder-copy:hover { background: transparent; }
+.module-panel .reminder-copy strong {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.module-panel .reminder-copy small { flex-wrap: wrap; color: var(--muted); line-height: 1.5; }
+.module-panel .reminder-copy > p { margin: var(--space-2) 0; line-height: 1.5; }
+.module-panel .reminder-copy > button:not(.text-link) {
+  min-height: 36px;
+  margin-right: var(--space-3);
+  color: var(--purple);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+.module-panel .snooze-actions {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-width: 100%;
+  margin-left: 0;
+}
+.module-panel .snooze-actions button {
+  min-height: 36px;
+  max-width: 100%;
+  padding: 6px 10px;
+  color: var(--ink);
+  background: var(--surface-subtle);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.module-panel .snooze-actions button:hover { background: var(--accent-soft); }
+.module-panel .snooze-actions label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
+@media (max-width: 540px) {
+  .module-panel .snooze-actions { width: 100%; }
+  .module-panel .snooze-actions button { min-height: 40px; }
+}
