@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_to_5_increments_phase_1_incomplete",
-  "current_feature": "responsive_status_feedback",
+  "current_feature": "dashboard_related_preview_groups",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -129,7 +129,8 @@
     "responsive_theme_aware_module_record_rows",
     "theme_aware_compound_input_focus_and_dialog_controls",
     "accessible_collection_label_tokens_and_theme_hover",
-    "responsive_accessible_status_feedback"
+    "responsive_accessible_status_feedback",
+    "dashboard_grouped_progress_and_upcoming_previews"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -233,7 +234,8 @@
     "module_record_rows_improved_full_module_redesign_and_accessibility_pending",
     "dialog_focus_and_controls_improved_full_accessibility_and_theme_audit_pending",
     "collection_label_contrast_tested_full_color_and_hover_audit_pending",
-    "toast_wrapping_and_label_improved_long_message_and_full_accessibility_unverified"
+    "toast_wrapping_and_label_improved_long_message_and_full_accessibility_unverified",
+    "dashboard_grouped_existing_previews_finance_direct_record_navigation_and_full_redesign_pending"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -248,10 +250,10 @@
   "blocked_features": [
     "live_supabase_migration_and_provider_verification_requires_database_or_project_credentials_and_target_configuration"
   ],
-  "test_status": "Status feedback: typecheck, lint, 181 tests and production build passed. Device browser verified a reminder completion status at 360px, within viewport with 36px dismiss control and accessible label. Long-message rendering, managed mode and full accessibility remain unverified.",
-  "latest_commit_sha": "6ec9a05c47fe2f79ef76c9e2052e7a012ad68887",
-  "latest_confirmed_pushed_commit_sha": "6ec9a05c47fe2f79ef76c9e2052e7a012ad68887",
-  "checkpoint_note": "Last verified push before status feedback styling commit; complete design system, theme and roadmap remain incomplete.",
+  "test_status": "Dashboard grouping: typecheck, lint, 181 tests and production build passed. Device browser inspected populated goals/habits and empty upcoming previews in light/dark, verified goal navigation and no document overflow at six requested widths. Populated upcoming items, managed mode and comprehensive accessibility remain unverified.",
+  "latest_commit_sha": "3dce4980c59518984c382b26762cfd714554b04c",
+  "latest_confirmed_pushed_commit_sha": "3dce4980c59518984c382b26762cfd714554b04c",
+  "checkpoint_note": "Last verified push before grouped dashboard commit; full dashboard, design system, themes and roadmap remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -308,5 +310,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Continue design-system and dark-theme migration across remaining modules and overlays, followed by dashboard consolidation and assistant redesign."
+  "next_executable_step": "Continue application-wide design and theme work and dashboard consolidation, including finance and direct authorized record navigation, then improve assistant and remaining modules."
 }

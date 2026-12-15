@@ -655,3 +655,10 @@ Typecheck, lint, all 181 tests and the production build passed. Automated tests 
 Workspace status messages can wrap long content on narrow screens, and the dismiss control has a descriptive accessible label and a 36-pixel minimum target. Existing status announcement, dismissal and timeout behavior are preserved. No migration is required; the full design-system and accessibility work remain incomplete.
 
 Typecheck, lint, all 181 tests and the production build passed. In an isolated device-mode browser at 360 pixels, completing a sample reminder showed the status inside the viewport with a 36-pixel-high dismiss control and its accessible label. Long-message rendering, dismissal interaction, managed mode and comprehensive accessibility remain unverified. Migrations 004–052 remain unverified in production.
+
+
+### Grouped dashboard previews — dashboard increment
+
+The overview combines existing goal and habit previews into a single Goals and habits surface, and subscriptions, warranties and lending previews into a Coming up surface. Related panels use a two-column layout on wider screens and stack on smaller screens, with a nested heading hierarchy. Existing data requests, record links, loading and error states and refresh actions remain in place. Goal and habit selections still open their general module views. No migration is required. This is a dashboard increment, not completion of the requested redesign.
+
+Typecheck, lint, all 181 tests and the production build passed. In an isolated device-mode browser, saved goal and habit previews and empty upcoming states were inspected in light and dark modes; the goal action opened Goals. The dashboard had no document-level horizontal overflow at requested widths 360, 390, 768, 1024, 1440 and 1920 pixels in both themes. Populated upcoming records, live managed mode, direct goal and habit detail navigation and comprehensive accessibility remain unverified or incomplete. Migrations 004–052 remain unverified in production.

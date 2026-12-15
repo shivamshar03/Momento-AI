@@ -2015,3 +2015,33 @@ html[data-theme="dark"] .search-results mark { color: #1b1720; background: #e7ca
   border-radius: var(--radius-control);
 }
 .toast > button:hover { background: #ffffff24; }
+
+
+/* Related dashboard previews share two surfaces instead of a stack of cards. */
+.overview-group {
+  margin-top: var(--space-6);
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-surface);
+  box-shadow: var(--shadow-surface);
+}
+.overview-group-heading { padding: 18px 20px 14px; border-bottom: 1px solid var(--line); }
+.overview-group-heading h2 { font-size: 17px; font-weight: 650; letter-spacing: -0.02em; }
+.overview-group-heading p { margin-top: 4px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.overview-progress-grid, .overview-upcoming-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.overview-progress-grid > .today-tasks { margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+.overview-progress-grid > .today-tasks + .today-tasks { border-left: 1px solid var(--line); }
+.overview-progress-grid .panel-head h3, .overview-detail > h3 { font-size: 15px; font-weight: 650; line-height: 1.4; }
+.overview-detail { min-width: 0; padding: 18px 20px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.overview-detail:first-child { grid-row: span 2; border-right: 1px solid var(--line); border-bottom: 0; }
+.overview-detail:last-child { border-bottom: 0; }
+.overview-detail p { margin-top: 8px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.overview-detail section { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.overview-detail h4 { font-size: 13px; font-weight: 650; }
+.overview-detail > .text-link { display: inline-block; margin-top: 12px; }
+@media (max-width: 730px) {
+  .overview-progress-grid, .overview-upcoming-grid { grid-template-columns: minmax(0, 1fr); }
+  .overview-progress-grid > .today-tasks + .today-tasks { border-left: 0; border-top: 1px solid var(--line); }
+  .overview-detail:first-child { grid-row: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+}

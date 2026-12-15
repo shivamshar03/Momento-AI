@@ -17,7 +17,7 @@ export function HabitOverview({ managed, scope, day, go }: { managed: boolean; s
       .catch(() => { if (active) setFailed(true); }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; controller.abort(); };
   }, [managed, scope, day, retry]);
-  return <section className="list-panel today-tasks"><div className="panel-head"><div><CheckCircle2 size={17} /><h2>Recent habits</h2></div><button onClick={() => go("Habits")}>View habits<ChevronRight size={14} /></button></div>
+  return <section className="list-panel today-tasks"><div className="panel-head"><div><CheckCircle2 size={17} /><h3>Recent habits</h3></div><button onClick={() => go("Habits")}>View habits<ChevronRight size={14} /></button></div>
     <div className="today-tasks-content"><p className="today-tasks-hint">Check-ins for {day || "today"}, based on your device date. Recently updated habits include archived ones.</p>
       {!scope && <p>Habits require an updated session. Refresh the workspace to try again.</p>}
       {scope && (!day || loading) && <p role="status">Loading habits…</p>}

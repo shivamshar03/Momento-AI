@@ -256,11 +256,21 @@ export default function Overview({
           )}
         </section>
       </div>
-      <GoalOverview key={goalScope || "unavailable"} managed={managed} scope={goalScope} go={go} />
-      <HabitOverview key={goalScope || "unavailable"} managed={managed} scope={goalScope} day={day} go={go} />
-      <SubscriptionOverview managed={managed} go={go} />
-      <WarrantyOverview managed={managed} open={open} />
-      <LoanOverview managed={managed} open={open} />
+      <section className="overview-group" aria-labelledby="overview-progress-heading">
+        <div className="overview-group-heading"><h2 id="overview-progress-heading">Goals and habits</h2><p>Your recent progress and check-ins.</p></div>
+        <div className="overview-progress-grid">
+          <GoalOverview key={goalScope || "unavailable"} managed={managed} scope={goalScope} go={go} />
+          <HabitOverview key={goalScope || "unavailable"} managed={managed} scope={goalScope} day={day} go={go} />
+        </div>
+      </section>
+      <section className="overview-group" aria-labelledby="overview-upcoming-heading">
+        <div className="overview-group-heading"><h2 id="overview-upcoming-heading">Coming up</h2><p>Renewals and items that may need your attention.</p></div>
+        <div className="overview-upcoming-grid">
+          <SubscriptionOverview managed={managed} go={go} />
+          <WarrantyOverview managed={managed} open={open} />
+          <LoanOverview managed={managed} open={open} />
+        </div>
+      </section>
     </>
   );
 }

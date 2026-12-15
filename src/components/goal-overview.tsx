@@ -17,7 +17,7 @@ export function GoalOverview({ managed, scope, go }: { managed: boolean; scope: 
       .catch(() => { if (active) setFailed(true); }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; controller.abort(); };
   }, [managed, scope, retry]);
-  return <section className="list-panel today-tasks"><div className="panel-head"><div><Target size={17} /><h2>Recent goals</h2></div><button onClick={() => go("Goals")}>View goals<ChevronRight size={14} /></button></div>
+  return <section className="list-panel today-tasks"><div className="panel-head"><div><Target size={17} /><h3>Recent goals</h3></div><button onClick={() => go("Goals")}>View goals<ChevronRight size={14} /></button></div>
     <div className="today-tasks-content"><p className="today-tasks-hint">Recently updated goals, including completed goals.</p>
       {!scope && <p>Goals require an updated session. Refresh the workspace to try again.</p>}
       {scope && loading && <p role="status">Loading goals…</p>}

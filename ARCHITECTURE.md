@@ -177,3 +177,6 @@ Collection labels use semantic foreground/background tokens with tested text con
 
 
 Workspace status messages use a responsive, wrapping feedback surface and a labeled dismiss control; their existing status announcement and timeout behavior are unchanged.
+
+
+The overview groups the existing goal/habit and upcoming subscription/warranty/lending previews into responsive surfaces. The underlying owner-scoped or device data sources and actions remain unchanged.
