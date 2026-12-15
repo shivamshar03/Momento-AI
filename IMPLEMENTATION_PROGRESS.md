@@ -641,3 +641,10 @@ Typecheck, lint, all 180 tests and the production build passed. In an isolated d
 The global-search and assistant compound inputs now show the theme focus ring when their input receives keyboard focus. Dialog labels, file-selection controls and password controls use shared theme tokens, and dialog footers wrap on smaller screens. No data handling, authentication flow or database migration changed. This is a targeted improvement; the full design-system, theme and accessibility milestones remain incomplete.
 
 Typecheck, lint, all 180 tests and the production build passed. In an isolated device-mode browser, Ctrl+K focused global search and displayed the theme focus ring in both light and dark modes; Escape closed the dialog. The dark search dialog had no document-level horizontal overflow at requested widths 360, 390, 768, 1024, 1440 and 1920 pixels. Account/password controls, file upload controls, other dialogs, managed mode and comprehensive accessibility remain unverified. Migrations 004–052 remain unverified in production.
+
+
+### Collection label contrast and hover surfaces — design-system increment
+
+Collection label text and backgrounds now use centralized colors with at least 4.5:1 contrast, while collection identity remains visible through the label and dot. Memory icons reuse the corresponding darker foreground. Memory and reminder hover surfaces use the active theme instead of a fixed light background. Existing data and actions are unchanged; no migration is required. This does not complete the application-wide theme or accessibility work.
+
+Typecheck, lint, all 181 tests and the production build passed. Automated tests check all four collection label text/background token pairs. An isolated device-mode browser displayed populated All memories in both light and dark themes. Live managed mode, the full hover interaction, all components and comprehensive screen-reader, contrast and accessibility checks remain unverified. Migrations 004–052 remain unverified in production.

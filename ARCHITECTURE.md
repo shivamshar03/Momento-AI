@@ -171,3 +171,6 @@ Personal-management record rows share responsive wrapping, token-based action st
 
 
 Search and assistant compound input containers expose the shared focus ring when their text input is keyboard-focused; dialog controls use the shared light and dark tokens.
+
+
+Collection labels use semantic foreground/background tokens with tested text contrast. Memory and reminder hover surfaces follow the current theme.

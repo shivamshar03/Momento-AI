@@ -180,7 +180,8 @@ button svg,
 .work,
 .note {
   --tone: var(--work);
-  --soft: #f0e9fb;
+  --semantic-ink: var(--color-tag-work);
+  --soft: var(--color-tag-work-bg);
   --mid: #cab4ea;
   --front: #a783db;
   --shadow: #9270c8;
@@ -188,7 +189,8 @@ button svg,
 .personal,
 .item {
   --tone: var(--personal);
-  --soft: #e6f3ed;
+  --semantic-ink: var(--color-tag-personal);
+  --soft: var(--color-tag-personal-bg);
   --mid: #a9d6c0;
   --front: #79b69c;
   --shadow: #63a78a;
@@ -196,7 +198,8 @@ button svg,
 .ideas,
 .link {
   --tone: var(--ideas);
-  --soft: #fbefdf;
+  --semantic-ink: var(--color-tag-ideas);
+  --soft: var(--color-tag-ideas-bg);
   --mid: #f1c78e;
   --front: #e6ac68;
   --shadow: #d89c57;
@@ -204,13 +207,15 @@ button svg,
 .learning,
 .file {
   --tone: var(--learning);
-  --soft: #e7effb;
+  --semantic-ink: var(--color-tag-learning);
+  --soft: var(--color-tag-learning-bg);
   --mid: #abcbed;
   --front: #7aa5d9;
   --shadow: #6896cc;
 }
 .reminder {
   --tone: #9a71be;
+  --semantic-ink: var(--color-tag-work);
   --soft: #f1eafa;
 }
 .sidebar-foot {
@@ -752,7 +757,7 @@ p {
 }
 .memory-row:hover,
 .reminder-copy:hover {
-  background: #fbfaff;
+  background: var(--surface-subtle);
 }
 .memory-icon {
   flex-shrink: 0;
@@ -762,7 +767,7 @@ p {
   height: 36px;
   border: 1px solid color-mix(in srgb, var(--tone) 10%, transparent);
   border-radius: 8px;
-  color: var(--tone);
+  color: var(--semantic-ink, var(--ink));
   background: var(--soft);
 }
 .row-copy {
@@ -801,13 +806,14 @@ p {
   align-items: center;
   gap: 5px;
   border-radius: 5px;
-  color: var(--tone);
+  color: var(--semantic-ink, var(--ink));
   background: var(--soft);
   padding: 3px 7px;
   font-size: 10.5px;
   font-weight: 600;
 }
 .tag i {
+  background: currentColor;
   width: 5px;
   height: 5px;
 }

@@ -38,3 +38,10 @@ test("graph marks remain distinguishable from their surface in both themes", () 
     }
   }
 });
+
+
+test("collection tag text contrasts with its background", () => {
+  for (const name of ["work", "personal", "ideas", "learning"]) {
+    assert.ok(contrast(color(`tag-${name}`), color(`tag-${name}-bg`)) >= 4.5, `${name} tag must reach 4.5:1`);
+  }
+});

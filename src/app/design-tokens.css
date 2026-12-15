@@ -20,6 +20,14 @@
   --color-focus: #6842c9;
   --color-graph-edge: #8c75c9;
   --color-graph-node: #7451ce;
+  --color-tag-work: #533a85;
+  --color-tag-work-bg: #f0e9fb;
+  --color-tag-personal: #24654f;
+  --color-tag-personal-bg: #e6f3ed;
+  --color-tag-ideas: #805018;
+  --color-tag-ideas-bg: #fbefdf;
+  --color-tag-learning: #315b88;
+  --color-tag-learning-bg: #e7effb;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
