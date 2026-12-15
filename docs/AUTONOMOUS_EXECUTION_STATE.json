@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_to_5_increments_phase_1_incomplete",
-  "current_feature": "dashboard_direct_habit_navigation",
+  "current_feature": "conversation_history_and_thread_presentation",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -132,7 +132,9 @@
     "responsive_accessible_status_feedback",
     "dashboard_grouped_progress_and_upcoming_previews",
     "dashboard_owner_scoped_direct_goal_navigation",
-    "dashboard_owner_scoped_direct_habit_navigation"
+    "dashboard_owner_scoped_direct_habit_navigation",
+    "owner_scoped_open_conversation_retained_during_history_filter",
+    "conversation_history_and_message_surface_styling"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -239,7 +241,8 @@
     "toast_wrapping_and_label_improved_long_message_and_full_accessibility_unverified",
     "dashboard_grouped_existing_previews_finance_direct_record_navigation_and_full_redesign_pending",
     "dashboard_goal_direct_navigation_habit_and_other_records_pending",
-    "dashboard_goal_habit_direct_navigation_other_records_pending"
+    "dashboard_goal_habit_direct_navigation_other_records_pending",
+    "assistant_conversation_history_styling_and_filter_retention_full_redesign_streaming_provider_status_pending"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -254,10 +257,10 @@
   "blocked_features": [
     "live_supabase_migration_and_provider_verification_requires_database_or_project_credentials_and_target_configuration"
   ],
-  "test_status": "Direct habit navigation: typecheck, lint, 181 tests and final production build passed. Device tests cover ID/date validation, date-specific check-ins and deleted records; PGlite checks two-user isolation. Device browser verified selecting one of multiple habits and returning to all; live managed mode and account switching unverified.",
-  "latest_commit_sha": "5fbafb88c1ac50b62f3843818b3fd17e1b43c9c6",
-  "latest_confirmed_pushed_commit_sha": "5fbafb88c1ac50b62f3843818b3fd17e1b43c9c6",
-  "checkpoint_note": "Last verified push before direct habit navigation commit; full dashboard, theme, assistant and roadmap remain incomplete.",
+  "test_status": "Conversation increment: typecheck, lint, 182 tests and production build passed; selection fallback is covered. Device browser checked local answer, sources and retained unsaved follow-up during a no-match history filter. Dark mode had no document overflow at six widths; light mode checked at 390px. Live managed providers and account switching unverified.",
+  "latest_commit_sha": "453a858cd2ea4d8a7fed60cddbfdf2b50b081a73",
+  "latest_confirmed_pushed_commit_sha": "453a858cd2ea4d8a7fed60cddbfdf2b50b081a73",
+  "checkpoint_note": "Last verified push before conversation presentation and history retention commit; complete assistant, design system and roadmap remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -314,5 +317,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Continue design-system and dark-theme work, remaining dashboard record navigation and finance, and assistant redesign."
+  "next_executable_step": "Continue assistant redesign and provider status/recovery, remaining dashboard navigation and finance, and application-wide design and dark-theme work."
 }

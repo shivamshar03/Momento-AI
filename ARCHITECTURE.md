@@ -186,3 +186,6 @@ Dashboard goal selection carries an owner-scoped in-memory ID to the Goals view.
 
 
 Dashboard habit selection carries an owner-scoped in-memory ID to the Habits view. Managed mode re-reads the owner-filtered habit and selected-date check-in with the existing schedule fallback; device mode reads the local records. The selected view can return to the paginated list and does not place the ID in the URL.
+
+
+Conversation UI retains its selected conversation in memory when history filtering excludes it; owner changes remount the UI, and managed conversations require a session owner ID. History presentation changes do not alter persisted turns, source provenance or provider behavior.

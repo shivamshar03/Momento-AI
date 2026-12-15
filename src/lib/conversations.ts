@@ -3,6 +3,12 @@ import type { Input, AiUpdateProposal } from "./memory";
 export const conversationTitle = z.string().trim().min(1).max(150);
 export const conversationQuestion = z.string().trim().min(1).max(600);
 export type Conversation = { id: string; title: string; created: string; updated: string };
+/** Keep the open conversation available when the history filter hides it. */
+export function selectedConversation(list: Conversation[], selected: string | null, active: Conversation | null) {
+  if (!selected) return null;
+  return list.find((item) => item.id === selected) || (active?.id === selected ? active : null);
+}
+
 export type ConversationTurn = { id: string; question: string; answer: string; source_ids: string[]; created: string; ai_proposals?: Input[]; ai_update_proposals?: AiUpdateProposal[]; ai_deletion_proposals?: { id: string; title: string; kind: string }[]; ai_sources?: { id: string; title: string }[]; source_history_available?: boolean; people_sources?: { id: string; name: string }[]; people_source_history_available?: boolean };
 /** Keep context bounded and preserve complete question/answer pairs. */
 export function boundedContext<T extends { question: string; answer: string }>(turns: T[]) {

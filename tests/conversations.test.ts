@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
 import { readFile } from "node:fs/promises";
-import { boundedContext, conversationTitle, conversationQuestion, conversationSearchPattern, conversationSearch, resolveAiSourceTitles, resolvePeopleSourceNames, conversationMemoryText } from "../src/lib/conversations";
+import { boundedContext, conversationTitle, conversationQuestion, conversationSearchPattern, conversationSearch, resolveAiSourceTitles, resolvePeopleSourceNames, conversationMemoryText, selectedConversation } from "../src/lib/conversations";
 
 test("conversation context retains only eight bounded complete turns", () => {
   const turns = Array.from({length: 10}, (_, i) => ({ question: `${i}`.repeat(700), answer: "a".repeat(3000) }));
@@ -91,4 +91,15 @@ test("people source migration preserves older turns and resolves only visible pe
     assert.deepEqual((await db.query("select question,people_source_ids from public.ai_conversation_turns")).rows, [{ question: "Existing", people_source_ids: [] }]);
     assert.deepEqual(resolvePeopleSourceNames(["private", "visible"], [{ id: "visible", name: "Asha" }]), [{ id: "visible", name: "Asha" }]);
   } finally { await db.close(); }
+});
+
+
+test("open conversation survives history filtering without showing another selection", () => {
+  const active = { id: "first", title: "Original", created: "2026-01-01", updated: "2026-01-01" };
+  const updated = { ...active, title: "Renamed" };
+  const other = { ...active, id: "second" };
+  assert.equal(selectedConversation([other], active.id, active), active);
+  assert.equal(selectedConversation([updated], active.id, active), updated);
+  assert.equal(selectedConversation([other], "missing", active), null);
+  assert.equal(selectedConversation([active], null, active), null);
 });

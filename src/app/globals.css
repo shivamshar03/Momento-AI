@@ -2045,3 +2045,23 @@ html[data-theme="dark"] .search-results mark { color: #1b1720; background: #e7ca
   .overview-progress-grid > .today-tasks + .today-tasks { border-left: 0; border-top: 1px solid var(--line); }
   .overview-detail:first-child { grid-row: auto; border-right: 0; border-bottom: 1px solid var(--line); }
 }
+
+
+/* Conversation history and messages share the workspace surface system. */
+.conversation-panel { margin-top: var(--space-6); padding: 20px; }
+.conversation-panel > h3 { font-size: 19px; font-weight: 650; letter-spacing: -0.02em; }
+.conversation-panel > p { margin-top: var(--space-2); color: var(--muted); font-size: 13px; line-height: 1.55; max-width: 85ch; }
+.conversation-list { max-height: 420px; overflow-y: auto; overscroll-behavior: contain; margin-top: var(--space-3); }
+.conversation-list .reminder-row { padding: 2px 0; border: 0; }
+.conversation-list .reminder-copy { width: 100%; min-height: 48px; padding: 8px 10px; border-radius: var(--radius-control); }
+.conversation-list .reminder-copy strong { white-space: normal; overflow-wrap: anywhere; }
+.conversation-list .reminder-copy[aria-pressed="true"] { color: var(--ink); background: var(--accent-soft); }
+.conversation-main .answer > small { display: block; color: var(--muted); font-size: 12px; font-weight: 650; }
+.conversation-main .conversation-question { padding: 12px 14px; border-radius: var(--radius-surface); background: var(--surface-subtle); line-height: 1.5; font-size: 14px; white-space: pre-wrap; }
+.conversation-main .answer > .btn { margin: 8px 8px 0 0; white-space: normal; text-align: left; }
+.conversation-main .answer > p { line-height: 1.55; overflow-wrap: anywhere; }
+.conversation-main .editor textarea { min-height: 88px; line-height: 1.5; }
+@media (max-width: 730px) {
+  .conversation-panel { padding: 16px; }
+  .conversation-list { max-height: 240px; }
+}
