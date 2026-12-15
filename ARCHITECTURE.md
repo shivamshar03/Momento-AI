@@ -189,3 +189,6 @@ Dashboard habit selection carries an owner-scoped in-memory ID to the Habits vie
 
 
 Conversation UI retains its selected conversation in memory when history filtering excludes it; owner changes remount the UI, and managed conversations require a session owner ID. History presentation changes do not alter persisted turns, source provenance or provider behavior.
+
+
+The dashboard finance preview uses the existing owner-scoped monthly summary or local aggregate, keyed to the current owner and device calendar month. It does not convert currencies or send finance data to an AI provider.

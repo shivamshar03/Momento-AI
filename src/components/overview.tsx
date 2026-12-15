@@ -22,6 +22,7 @@ import { SubscriptionOverview } from "./subscription-overview";
 import { TodayTasks } from "./today-tasks";
 import { GoalOverview } from "./goal-overview";
 import { HabitOverview } from "./habit-overview";
+import { FinanceOverview } from "./finance-overview";
 
 export function AssistantBanner({ onAsk }: { onAsk: (q: string) => void }) {
   const [q, setQ] = useState("");
@@ -261,10 +262,11 @@ export default function Overview({
         </section>
       </div>
       <section className="overview-group" aria-labelledby="overview-progress-heading">
-        <div className="overview-group-heading"><h2 id="overview-progress-heading">Goals and habits</h2><p>Your recent progress and check-ins.</p></div>
+        <div className="overview-group-heading"><h2 id="overview-progress-heading">Your progress</h2><p>Recent goals, today’s habits and this month’s finances.</p></div>
         <div className="overview-progress-grid">
           <GoalOverview key={goalScope || "unavailable"} managed={managed} scope={goalScope} go={go} openGoal={openGoal} />
           <HabitOverview key={goalScope || "unavailable"} managed={managed} scope={goalScope} day={day} go={go} openHabit={openHabit} />
+          <FinanceOverview key={goalScope || "unavailable"} managed={managed} scope={goalScope} day={day} go={go} />
         </div>
       </section>
       <section className="overview-group" aria-labelledby="overview-upcoming-heading">
