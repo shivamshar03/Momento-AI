@@ -168,3 +168,6 @@ Calendar grids, native module controls, finance progress bars and Connections gr
 
 
 Personal-management record rows share responsive wrapping, token-based action styling and hover surfaces; the styles do not change the underlying module actions.
+
+
+Search and assistant compound input containers expose the shared focus ring when their text input is keyboard-focused; dialog controls use the shared light and dark tokens.

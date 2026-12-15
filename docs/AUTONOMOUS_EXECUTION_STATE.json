@@ -1,6 +1,6 @@
 {
   "current_phase": "phase_2_to_5_increments_phase_1_incomplete",
-  "current_feature": "responsive_theme_aware_module_record_rows",
+  "current_feature": "dialog_and_compound_input_accessibility",
   "completed_features": [
     "owner_scoped_hybrid_search",
     "local_reviewed_quick_capture",
@@ -126,7 +126,8 @@
     "dashboard_owner_scoped_recent_goal_progress_preview",
     "dashboard_owner_scoped_recent_habit_checkin_preview",
     "theme_aware_calendar_grid_finance_controls_and_graph",
-    "responsive_theme_aware_module_record_rows"
+    "responsive_theme_aware_module_record_rows",
+    "theme_aware_compound_input_focus_and_dialog_controls"
   ],
   "partial_features": [
     "saved_assistant_answers_are_independent_of_multi_turn_conversations",
@@ -227,7 +228,8 @@
     "dashboard_goals_first_three_from_first_page_general_goals_link_habit_preview_pending",
     "dashboard_habits_first_three_from_first_page_general_habits_link",
     "design_system_shared_calendars_finance_controls_graph_remaining_modules_and_full_a11y_pending",
-    "module_record_rows_improved_full_module_redesign_and_accessibility_pending"
+    "module_record_rows_improved_full_module_redesign_and_accessibility_pending",
+    "dialog_focus_and_controls_improved_full_accessibility_and_theme_audit_pending"
   ],
   "pending_features": [
     "multi_turn_conversation_history_and_context",
@@ -242,10 +244,10 @@
   "blocked_features": [
     "live_supabase_migration_and_provider_verification_requires_database_or_project_credentials_and_target_configuration"
   ],
-  "test_status": "Module record styling: typecheck, lint, 180 tests and production build passed. Device browser inspected populated habit, goal and task views; habit dark expanded calendar had no document overflow at six requested widths, goal at 390 and task board at 360/390. Light task board inspected. Managed mode and comprehensive accessibility unverified.",
-  "latest_commit_sha": "1ba0d2ca567b3a1b3e5841f8c9baf4ab4e21bcd9",
-  "latest_confirmed_pushed_commit_sha": "1ba0d2ca567b3a1b3e5841f8c9baf4ab4e21bcd9",
-  "checkpoint_note": "Last verified push before module record styling commit; full design system, themes and roadmap remain incomplete.",
+  "test_status": "Dialog styling: typecheck, lint, 180 tests and production build passed. Device browser verified search input focus outlines in light and dark, Escape dismissal, and dark search dialog overflow at six requested widths. Other dialogs, account flows and managed mode remain unverified.",
+  "latest_commit_sha": "0fe735ad4f2e3e1e502263d7bdd37d4c05bc4da9",
+  "latest_confirmed_pushed_commit_sha": "0fe735ad4f2e3e1e502263d7bdd37d4c05bc4da9",
+  "checkpoint_note": "Last verified push before dialog and compound input styling commit; complete design system, theme and roadmap remain incomplete.",
   "pending_migrations": [
     "database/004_search.sql: production application unverified",
     "database/005_assistant_history.sql: production application unverified",
@@ -302,5 +304,5 @@
     "configured AI provider for generated answers",
     "optional separate embedding provider"
   ],
-  "next_executable_step": "Continue the design-system and dark-theme migration across remaining module controls and surfaces, inspect populated modules and overlays in both themes, then consolidate the dashboard."
+  "next_executable_step": "Continue design-system and dark-theme migration across remaining modules and overlays, followed by dashboard consolidation and assistant redesign."
 }
