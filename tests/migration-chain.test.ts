@@ -178,6 +178,16 @@ test("non-destructive migration chain preserves records and isolates two users",
     await db.query("insert into public.habit_checkins(owner,habit_id,day) values ($1,$2,'2026-12-04') on conflict (owner,habit_id,day) do nothing", [alice,habit.id]);
     await db.query("insert into public.habit_checkins(owner,habit_id,day) values ($1,$2,'2026-12-04') on conflict (owner,habit_id,day) do nothing", [alice,habit.id]);
     assert.equal((await db.query("select * from public.habit_checkins")).rows.length, 1);
+    const habitById = "select id,title,notes,archived,created,updated from public.habits where owner=$1 and id=$2";
+    const checkByDay = "select habit_id from public.habit_checkins where owner=$1 and habit_id=$2 and day=$3";
+    assert.equal((await db.query(habitById, [alice,habit.id])).rows.length, 1);
+    assert.equal((await db.query(checkByDay, [alice,habit.id,"2026-12-04"])).rows.length, 1);
+    assert.equal((await db.query(checkByDay, [alice,habit.id,"2026-12-05"])).rows.length, 0);
+    await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({ sub:bob })]);
+    assert.equal((await db.query(habitById, [alice,habit.id])).rows.length, 0);
+    assert.equal((await db.query(checkByDay, [alice,habit.id,"2026-12-04"])).rows.length, 0);
+    await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({ sub:alice })]);
+
     await assert.rejects(db.query("insert into public.habit_checkins(owner,habit_id,day) values ($1,$2,'2026-12-05')", [bob,habit.id]));
     const entry = (await db.query<{id: string}>("insert into public.journal_entries(owner,title,entry_date,content,mood) values ($1,'Day','2026-12-04','Private','good') returning id", [alice])).rows[0];
     const journalTitleSearch = "select id,title,entry_date from public.journal_entries where owner=$1 and title ilike $2 order by entry_date desc,id desc limit 26";

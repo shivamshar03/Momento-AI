@@ -6,7 +6,7 @@ import { json } from "@/lib/client/workspace";
 import { habitScheduled, type Habit } from "@/lib/habits";
 import { dashboardHabitPreview } from "@/lib/dashboard";
 
-export function HabitOverview({ managed, scope, day, go }: { managed: boolean; scope: string | null; day: string; go: (view: string) => void }) {
+export function HabitOverview({ managed, scope, day, go, openHabit }: { managed: boolean; scope: string | null; day: string; go: (view: string) => void; openHabit: (id: string) => void }) {
   const [items, setItems] = useState<Habit[]>([]), [more, setMore] = useState(false), [loading, setLoading] = useState(false), [failed, setFailed] = useState(false), [retry, setRetry] = useState(0);
   useEffect(() => {
     if (!scope || !day) return;
@@ -23,7 +23,7 @@ export function HabitOverview({ managed, scope, day, go }: { managed: boolean; s
       {scope && (!day || loading) && <p role="status">Loading habits…</p>}
       {scope && failed && <p role="alert">Habits are unavailable. <button className="text-link" onClick={() => setRetry((value) => value + 1)}>Try again</button></p>}
       {scope && day && !loading && !failed && !items.length && <p>No habits yet.</p>}
-      {scope && day && !loading && !failed && items.map((habit) => <button className="today-task" key={habit.id} onClick={() => go("Habits")}><span>{habit.title}</span><small>{habit.archived ? "Archived · " : ""}{habit.checked ? "Checked in" : "Not checked in"} · {habitScheduled(habit.schedule_mask ?? 127, day) ? "Scheduled" : "Not scheduled"}</small></button>)}
+      {scope && day && !loading && !failed && items.map((habit) => <button className="today-task" key={habit.id} onClick={() => openHabit(habit.id)}><span>{habit.title}</span><small>{habit.archived ? "Archived · " : ""}{habit.checked ? "Checked in" : "Not checked in"} · {habitScheduled(habit.schedule_mask ?? 127, day) ? "Scheduled" : "Not scheduled"}</small></button>)}
       {scope && day && !loading && !failed && more && <p>More habits are available in Habits.</p>}
     </div>
   </section>;

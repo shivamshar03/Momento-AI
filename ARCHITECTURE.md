@@ -183,3 +183,6 @@ The overview groups the existing goal/habit and upcoming subscription/warranty/l
 
 
 Dashboard goal selection carries an owner-scoped in-memory ID to the Goals view. Managed mode re-reads by ID and owner with the existing classification fallback; device mode reads the local record. The selected view can return to the paginated list and does not place the ID in the URL.
+
+
+Dashboard habit selection carries an owner-scoped in-memory ID to the Habits view. Managed mode re-reads the owner-filtered habit and selected-date check-in with the existing schedule fallback; device mode reads the local records. The selected view can return to the paginated list and does not place the ID in the URL.

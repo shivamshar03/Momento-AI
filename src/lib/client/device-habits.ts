@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { monthBounds } from "../finance";
 import { habitInput, habitDay, streakWindow, habitStreak, historyWindow, habitHistory, habitScheduledStreak, type Habit, type HabitInput } from "../habits";
 type StoredHabit = Omit<Habit, "checked">;
@@ -18,6 +19,13 @@ export async function deviceHabits(page: number, day: string) {
   habitDay.parse(day); const db = await database(), tx = db.transaction(["habits", "checkins"]), rows = await read<StoredHabit[]>(tx.objectStore("habits").getAll()), checks = await read<Checkin[]>(tx.objectStore("checkins").index("day").getAll(day));
   rows.sort((a, b) => b.updated.localeCompare(a.updated) || b.id.localeCompare(a.id)); const checked = new Set(checks.map((row) => row.habit_id));
   return { items: rows.slice(page * 25, page * 25 + 25).map((row) => ({ ...row, schedule_mask: row.schedule_mask ?? 127, checked: checked.has(row.id) })), nextPage: rows.length > (page + 1) * 25 ? page + 1 : null };
+}
+export async function deviceHabitForDay(id: string, day: string) {
+  z.string().uuid().parse(id); habitDay.parse(day);
+  const db = await database(), tx = db.transaction(["habits", "checkins"]), habit = await read<StoredHabit | undefined>(tx.objectStore("habits").get(id));
+  if (!habit) throw new Error("Habit not found.");
+  const check = await read<Checkin | undefined>(tx.objectStore("checkins").get([id, day]));
+  return { item: { ...habit, schedule_mask: habit.schedule_mask ?? 127, checked: Boolean(check) }, schedule_available: true };
 }
 export async function deviceSaveHabit(input: HabitInput, id?: string) {
   const value = habitInput.parse(input), db = await database(), tx = db.transaction("habits", "readwrite"), done = complete(tx), store = tx.objectStore("habits"), old = id ? await read<StoredHabit | undefined>(store.get(id)) : undefined;
